@@ -242,7 +242,13 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private void ScheduleToastDismiss(string value)
     {
-        _toastCts?.Cancel();
+        var previous = _toastCts;
+        _toastCts = null;
+        if (previous is not null)
+        {
+            previous.Cancel();
+            previous.Dispose();
+        }
 
         if (string.IsNullOrWhiteSpace(value) || IsBusy)
             return;

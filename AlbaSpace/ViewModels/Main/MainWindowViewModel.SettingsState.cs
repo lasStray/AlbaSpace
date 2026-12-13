@@ -300,7 +300,7 @@ public partial class MainWindowViewModel : ViewModelBase
         ? "API не настроен"
         : string.IsNullOrWhiteSpace(ModelName) ? "API · Connected" : $"{ModelName} · Connected";
 
-    public string ApiDotColor => string.IsNullOrWhiteSpace(BaseUrl) ? "#2B2B2B" : "#2B2B2B";
+    public string ApiDotColor => string.IsNullOrWhiteSpace(BaseUrl) ? "#9CA3AF" : "#16A34A";
     public string ApiPillBackground => "#FFFFFF";
     public string ApiPillBorder => "#6F4CC4";
     public string ApiPillTextColor => "#2B2B2B";

@@ -34,8 +34,14 @@ public partial class DatabaseService
         await using var connection = await OpenConnectionAsync();
 
         var newId = await connection.ExecuteScalarAsync<int>("""
-            INSERT INTO Messages (ChatId, Role, Content, SequenceNumber, CreatedAt, GroupId, VariantIndex, IsSelected, IsPinned, GenerationSeconds)
-            VALUES (@ChatId, @Role, @Content, @SequenceNumber, @CreatedAt, @GroupId, @VariantIndex, 1, @IsPinned, @GenerationSeconds);
+            INSERT INTO Messages (
+                ChatId, Role, Content, SequenceNumber, CreatedAt, GroupId, VariantIndex, IsSelected, IsPinned, GenerationSeconds,
+                MicroSummary, IsMemoryPinned, IsExcludedFromMemory, IsHiddenFromContext
+            )
+            VALUES (
+                @ChatId, @Role, @Content, @SequenceNumber, @CreatedAt, @GroupId, @VariantIndex, 1, @IsPinned, @GenerationSeconds,
+                @MicroSummary, @IsMemoryPinned, @IsExcludedFromMemory, @IsHiddenFromContext
+            );
             SELECT last_insert_rowid();
             """, message);
 

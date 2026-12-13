@@ -49,10 +49,13 @@ public partial class MainWindowViewModel : ViewModelBase
         var systemItems = ordered.Where(m => m.InjectionPosition == 0 && m.Role == "system").Cast<IPromptItem>();
         var vars = new Dictionary<string, string>(StringComparer.Ordinal);
         var rawDesc = _currentChat?.CharacterDescription ?? "";
-        SillyTavernMacroProcessor.Context["description"] = rawDesc;
-        SillyTavernMacroProcessor.Context["personality"] = ExtractCharacterSection(rawDesc, "Характер");
-        SillyTavernMacroProcessor.Context["scenario"] = ExtractCharacterSection(rawDesc, "Сценарий");
-        var system = SillyTavernMacroProcessor.Apply(_promptCompiler.Compile(systemItems, SystemPrompt).Text, vars);
+        var macroContext = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["description"] = rawDesc,
+            ["personality"] = ExtractCharacterSection(rawDesc, "Характер"),
+            ["scenario"] = ExtractCharacterSection(rawDesc, "Сценарий")
+        };
+        var system = SillyTavernMacroProcessor.Apply(_promptCompiler.Compile(systemItems, SystemPrompt).Text, vars, macroContext);
         var htmlInstruction = BuildHtmlGenerationInstruction();
         if (!string.IsNullOrWhiteSpace(htmlInstruction))
         {
@@ -64,14 +67,14 @@ public partial class MainWindowViewModel : ViewModelBase
         var injections = new List<PromptInjection>();
         foreach (var m in ordered.Where(m => m.IsEnabled && (m.InjectionPosition != 0 || m.Role != "system")))
         {
-            var text = SillyTavernMacroProcessor.Apply(_promptMetadataProvider.RemoveMetadata(m.Content), vars);
+            var text = SillyTavernMacroProcessor.Apply(_promptMetadataProvider.RemoveMetadata(m.Content), vars, macroContext);
             if (!string.IsNullOrWhiteSpace(text))
                 injections.Add(new PromptInjection(m.Role, text, m.InjectionPosition, m.InjectionDepth, $"Архив: {m.Name}"));
         }
 
         if (!string.IsNullOrWhiteSpace(PostHistoryInstruction))
         {
-            var postText = SillyTavernMacroProcessor.Apply(PostHistoryInstruction.Trim(), vars);
+            var postText = SillyTavernMacroProcessor.Apply(PostHistoryInstruction.Trim(), vars, macroContext);
             if (!string.IsNullOrWhiteSpace(postText))
             {
                 var role = PostHistoryRole?.Trim().ToLowerInvariant() switch
