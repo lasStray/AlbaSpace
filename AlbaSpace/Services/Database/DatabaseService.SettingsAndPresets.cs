@@ -72,6 +72,8 @@ public partial class DatabaseService
                 PostHistoryInstruction = @PostHistoryInstruction,
                 PostHistoryRole = @PostHistoryRole,
                 PostHistoryDepth = @PostHistoryDepth,
+                DescriptionExpansionPrompt = @DescriptionExpansionPrompt,
+                FirstMessageExpansionPrompt = @FirstMessageExpansionPrompt,
                 ImageGenerationProvider = @ImageGenerationProvider,
                 ImageGenerationBaseUrl = @ImageGenerationBaseUrl,
                 ImageGenerationRawEndpoint = @ImageGenerationRawEndpoint,

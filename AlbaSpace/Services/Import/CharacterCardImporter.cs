@@ -20,15 +20,18 @@ public static class CharacterCardImporter
     {
         var extension = Path.GetExtension(path);
         if (extension.Equals(".json", StringComparison.OrdinalIgnoreCase))
-        {
-            using var document = JsonDocument.Parse(File.ReadAllText(path));
-            return ParseCard(document.RootElement, path);
-        }
+            return ParseJson(File.ReadAllText(path), path);
 
         if (extension.Equals(".png", StringComparison.OrdinalIgnoreCase))
             return LoadPngCard(path);
 
         throw new NotSupportedException("Поддерживаются только PNG- и JSON-карточки.");
+    }
+
+    public static CharacterCardData ParseJson(string json, string sourcePath = "", string? avatarPathOverride = null)
+    {
+        using var document = JsonDocument.Parse(json);
+        return ParseCard(document.RootElement, sourcePath, avatarPathOverride);
     }
 
     private static CharacterCardData LoadPngCard(string path)
@@ -167,7 +170,7 @@ public static class CharacterCardImporter
         return Encoding.UTF8.GetString(Convert.FromBase64String(base64));
     }
 
-    private static CharacterCardData ParseCard(JsonElement root, string sourcePath)
+    private static CharacterCardData ParseCard(JsonElement root, string sourcePath, string? avatarPathOverride = null)
     {
         var data = TryGetProperty(root, "data", out var nested) && nested.ValueKind == JsonValueKind.Object
             ? nested
@@ -209,11 +212,15 @@ public static class CharacterCardImporter
 
         var avatarReference = ReadText(data, "avatar");
         var avatarPath = string.Empty;
-        if (!string.IsNullOrWhiteSpace(avatarReference))
+        if (!string.IsNullOrWhiteSpace(avatarReference) && !Uri.TryCreate(avatarReference, UriKind.Absolute, out _))
         {
-            var candidatePath = Path.GetFullPath(avatarReference, Path.GetDirectoryName(sourcePath)!);
-            if (File.Exists(candidatePath))
-                avatarPath = candidatePath;
+            var baseDirectory = string.IsNullOrWhiteSpace(sourcePath) ? null : Path.GetDirectoryName(sourcePath);
+            if (baseDirectory is not null)
+            {
+                var candidatePath = Path.GetFullPath(avatarReference, baseDirectory);
+                if (File.Exists(candidatePath))
+                    avatarPath = candidatePath;
+            }
         }
 
         return new CharacterCardData
@@ -237,7 +244,9 @@ public static class CharacterCardImporter
             Sex = sex.Trim(),
             Gender = gender.Trim(),
             Genre = genre.Trim(),
-            AvatarPath = avatarPath
+            AvatarPath = !string.IsNullOrWhiteSpace(avatarPathOverride) && File.Exists(avatarPathOverride)
+                ? avatarPathOverride
+                : avatarPath
         };
     }
 

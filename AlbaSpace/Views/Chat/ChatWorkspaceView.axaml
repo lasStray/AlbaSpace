@@ -19,7 +19,7 @@
                     BorderBrush="{DynamicResource Theme.BorderBrush}"
                     BorderThickness="0,0,0,1"
                     Padding="12,0">
-                <Grid ColumnDefinitions="14*, Auto, *, Auto, 14*">
+                <Grid ColumnDefinitions="14*, Auto, *, Auto, Auto, 14*">
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                         <Button Classes="squareTool"
                                 ToolTip.Tip="База данных и контекст токенов"
@@ -126,6 +126,13 @@
                     </Button>
 
                     <Button Grid.Column="4"
+                            Classes="squareTool"
+                            ToolTip.Tip="Внутренний браузер: сайты с карточками и Fandom Wiki"
+                            Click="OpenInternalBrowser_Click">
+                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/globe.svg" Width="19" Height="19"/>
+                    </Button>
+
+                    <Button Grid.Column="5"
                             x:Name="RecentChatsButton"
                             Classes="squareTool"
                             HorizontalAlignment="Right"
@@ -629,6 +636,76 @@
             </StackPanel>
 
         </Grid>
+        </Border>
+
+        <Border x:Name="InternalBrowserOverlay" Grid.Row="0" Grid.RowSpan="3" ZIndex="1100"
+                Background="#B0000000" IsVisible="False">
+            <Border x:Name="BrowserWindowBorder" Width="1120" Height="780"
+                    MinWidth="560" MinHeight="420"
+                    HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Background="{DynamicResource Theme.SurfaceRaisedBrush}"
+                    BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1"
+                    CornerRadius="14" ClipToBounds="True">
+                <Grid RowDefinitions="Auto,Auto,*,Auto">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="16,12,12,8">
+                        <StackPanel Spacing="2" PointerPressed="BrowserHeader_PointerPressed">
+                            <TextBlock Text="Внутренний браузер" FontSize="17" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                            <TextBlock Text="Перетащите заголовок, чтобы переместить окно; угол — чтобы изменить размер."
+                                       FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="iconBtn" ToolTip.Tip="Закрыть браузер" Click="CloseInternalBrowser_Click">
+                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/close.svg" Width="16" Height="16"/>
+                        </Button>
+                    </Grid>
+                    <StackPanel Grid.Row="1" Spacing="8" Margin="12,0,12,8">
+                        <WrapPanel Orientation="Horizontal">
+                            <Button Classes="navTab" Content="Chub" Tag="https://chub.ai/characters" Click="BrowserSite_Click" Margin="0,0,6,0"/>
+                            <Button Classes="navTab" Content="Janitor AI" Tag="https://janitorai.com/" Click="BrowserSite_Click" Margin="0,0,6,0"/>
+                            <Button Classes="navTab" Content="Janny AI" Tag="https://jannyai.com/" Click="BrowserSite_Click" Margin="0,0,6,0"/>
+                            <Button Classes="navTab" Content="CharacterHub" Tag="https://characterhub.org/" Click="BrowserSite_Click" Margin="0,0,6,0"/>
+                            <Button Classes="navTab" Content="Character.AI" Tag="https://character.ai/" Click="BrowserSite_Click" Margin="0,0,6,0"/>
+                            <Button Classes="navTab" Content="Fandom Wiki" Tag="https://www.fandom.com/" Click="BrowserSite_Click" Margin="0,0,6,0"/>
+                            <WrapPanel x:Name="BrowserCustomSitesPanel" Orientation="Horizontal"/>
+                            <Button Classes="navTab" Content="＋ Сохранить сайт" ToolTip.Tip="Добавить текущий HTTPS-сайт в закладки; правый клик по закладке удаляет её"
+                                    Click="BrowserSaveSite_Click" Margin="0,0,6,0"/>
+                        </WrapPanel>
+                        <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="6">
+                            <Button x:Name="BrowserBackButton" Grid.Column="0" Classes="squareTool" ToolTip.Tip="Назад"
+                                    IsEnabled="False" Click="BrowserBack_Click">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/chevron-left.svg" Width="16" Height="16"/>
+                            </Button>
+                            <Button x:Name="BrowserForwardButton" Grid.Column="1" Classes="squareTool" ToolTip.Tip="Вперёд"
+                                    IsEnabled="False" Click="BrowserForward_Click">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/chevron-right.svg" Width="16" Height="16"/>
+                            </Button>
+                            <Button Grid.Column="2" Classes="squareTool" ToolTip.Tip="Обновить" Click="BrowserRefresh_Click">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/refresh.svg" Width="16" Height="16"/>
+                            </Button>
+                            <TextBox x:Name="BrowserAddressBox" Grid.Column="3" Classes="modern" Height="36"
+                                     Text="https://chub.ai/characters" VerticalContentAlignment="Center"
+                                     PlaceholderText="Введите HTTPS-адрес" KeyDown="BrowserAddress_KeyDown"/>
+                            <Button Grid.Column="4" Classes="accentCta" Content="Перейти" Padding="14,7" Click="BrowserGo_Click"/>
+                        </Grid>
+                    </StackPanel>
+                    <Border Grid.Row="2" Margin="12,0" CornerRadius="8" ClipToBounds="True"
+                            BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1">
+                        <NativeWebView x:Name="InternalBrowserWebView"/>
+                    </Border>
+                    <TextBlock x:Name="BrowserStatusText" Grid.Row="3" Margin="14,7"
+                               Text="Откройте один из сайтов или введите HTTPS-адрес."
+                               FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                               TextTrimming="CharacterEllipsis"/>
+                    <Border x:Name="BrowserResizeGrip" Grid.Row="2" Width="22" Height="22"
+                            HorizontalAlignment="Right" VerticalAlignment="Bottom" ZIndex="2"
+                            Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                            CornerRadius="6,0,0,0" Cursor="BottomRightCorner"
+                            PointerPressed="BrowserResizeGrip_PointerPressed" ToolTip.Tip="Изменить размер">
+                        <TextBlock Text="↘" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                    </Border>
+                </Grid>
+            </Border>
         </Border>
 
         <Border Grid.Row="0" Grid.RowSpan="3" ZIndex="1000" Background="#B0000000"

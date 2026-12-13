@@ -112,7 +112,9 @@ public partial class DatabaseService
                 HtmlPromptAlways TEXT NOT NULL DEFAULT '',
                 PostHistoryInstruction TEXT NOT NULL DEFAULT '',
                 PostHistoryRole TEXT NOT NULL DEFAULT 'system',
-                PostHistoryDepth INTEGER NOT NULL DEFAULT 1
+                PostHistoryDepth INTEGER NOT NULL DEFAULT 1,
+                DescriptionExpansionPrompt TEXT NOT NULL DEFAULT '',
+                FirstMessageExpansionPrompt TEXT NOT NULL DEFAULT ''
             );
             """);
 

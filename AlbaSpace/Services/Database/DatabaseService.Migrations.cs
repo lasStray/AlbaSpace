@@ -253,7 +253,9 @@ public partial class DatabaseService
             ("ImageGenerationGuidanceScale", "REAL NOT NULL DEFAULT 7"),
             ("ImageGenerationGuidanceRescale", "REAL NOT NULL DEFAULT 0"),
             ("ImageGenerationPollIntervalSeconds", "INTEGER NOT NULL DEFAULT 3"),
-            ("ImageGenerationPollTimeoutSeconds", "INTEGER NOT NULL DEFAULT 600")
+            ("ImageGenerationPollTimeoutSeconds", "INTEGER NOT NULL DEFAULT 600"),
+            ("DescriptionExpansionPrompt", "TEXT NOT NULL DEFAULT ''"),
+            ("FirstMessageExpansionPrompt", "TEXT NOT NULL DEFAULT ''")
         };
 
         foreach (var (columnName, definition) in extraGenerationColumns)

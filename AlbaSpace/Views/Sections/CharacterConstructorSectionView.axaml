@@ -4,8 +4,14 @@
              xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
              x:Class="AlbaSpace.Views.Sections.CharacterConstructorSectionView"
              x:DataType="vm:CharacterConstructorViewModel">
-    <Grid RowDefinitions="*, Auto">
-        <ScrollViewer Grid.Row="0" Padding="0,0,6,12">
+    <Grid RowDefinitions="Auto, *, Auto" RowSpacing="10">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <Button Grid.Column="0" Classes="navTab" Classes.active="{Binding !IsPromptSettingsTab}" HorizontalAlignment="Left"
+                    Content="Карточка персонажа" Command="{Binding ShowCharacterFieldsCommand}"/>
+            <Button Grid.Column="1" Classes="navTab" Classes.active="{Binding IsPromptSettingsTab}" HorizontalAlignment="Right"
+                    Content="Промпты" Command="{Binding ShowPromptSettingsCommand}"/>
+        </Grid>
+        <ScrollViewer Grid.Row="1" Padding="0,0,6,12" IsVisible="{Binding !IsPromptSettingsTab}">
             <StackPanel Spacing="14" MaxWidth="1020" HorizontalAlignment="Stretch">
                 <!-- Ошибка валидации -->
                 <Border IsVisible="{Binding HasValidationError}"
@@ -110,7 +116,7 @@
                             </StackPanel>
 
                             <Grid Grid.Row="1" RowDefinitions="Auto, *" RowSpacing="6">
-                                <Grid Grid.Row="0" ColumnDefinitions="*, Auto">
+                                <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10">
                                     <TextBlock Text="Описание персонажа"
                                                FontSize="12.5"
                                                FontWeight="SemiBold"
@@ -121,10 +127,14 @@
                                                FontSize="11"
                                                Foreground="{DynamicResource Theme.MutedForegroundBrush}"
                                                VerticalAlignment="Center"/>
+                                    <Button Grid.Column="2" Classes="subtle" Padding="10,5"
+                                            Content="Дополнить"
+                                            Command="{Binding ExpandDescriptionCommand}"
+                                            IsEnabled="{Binding !IsPromptBusy}"/>
                                 </Grid>
                                 <TextBox Grid.Row="1"
                                          Classes="inspectorBox"
-                                         Text="{Binding Description}"
+                                         Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
                                          AcceptsReturn="True"
                                          TextWrapping="Wrap"
                                          VerticalContentAlignment="Top"
@@ -133,6 +143,8 @@
                         </Grid>
                     </Grid>
                 </Border>
+                <TextBlock Text="{Binding PromptStatus}" IsVisible="{Binding HasPromptStatus}"
+                           FontSize="12" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
 
                 <!-- Сворачиваемая панель: Первое сообщение + альтернативные приветствия -->
                 <Border Classes="inspCard" Padding="0" ClipToBounds="True">
@@ -169,8 +181,14 @@
                                 BorderThickness="0,1,0,0"
                                 Padding="18,14,18,16">
                             <StackPanel Spacing="12">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                    <TextBlock Text="Текст первого сообщения" FontSize="12.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Theme.ForegroundBrush}" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Classes="subtle" Padding="10,5" Content="Дополнить"
+                                            Command="{Binding ExpandFirstMessageCommand}" IsEnabled="{Binding !IsPromptBusy}"/>
+                                </Grid>
                                 <TextBox Classes="inspectorBox"
-                                         Text="{Binding FirstMessage}"
+                                         Text="{Binding FirstMessage, UpdateSourceTrigger=PropertyChanged}"
                                          AcceptsReturn="True"
                                          TextWrapping="Wrap"
                                          MinHeight="116"
@@ -278,13 +296,30 @@
             </StackPanel>
         </ScrollViewer>
 
+        <ScrollViewer Grid.Row="1" Padding="0,0,6,12" IsVisible="{Binding IsPromptSettingsTab}">
+            <StackPanel Spacing="14" MaxWidth="1020" HorizontalAlignment="Stretch">
+                <Border Classes="inspCard" Padding="18">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Промпты дополнения" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                        <TextBlock Text="Шаблоны используются кнопками «Дополнить» у описания и первого сообщения. Маркер {{idea}} заменяется исходным текстом. Если маркер убрать, текст будет добавлен в конец шаблона автоматически." FontSize="12" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Дополнение описания" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                        <TextBox Classes="modern" Text="{Binding DescriptionExpansionPrompt, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" VerticalContentAlignment="Top" PlaceholderText="Инструкции модели; {{idea}} — исходный текст."/>
+                        <TextBlock Text="Дополнение первого сообщения" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                        <TextBox Classes="modern" Text="{Binding FirstMessageExpansionPrompt, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" VerticalContentAlignment="Top" PlaceholderText="Инструкции модели; {{idea}} — исходный текст."/>
+                        <Button Classes="subtle" HorizontalAlignment="Left" Padding="12,7" Content="Сохранить промпты" Command="{Binding SaveDescriptionPromptCommand}" IsEnabled="{Binding !IsPromptBusy}"/>
+                        <TextBlock Text="{Binding PromptStatus}" IsVisible="{Binding HasPromptStatus}" FontSize="12" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
         <!-- Нижняя панель с тремя кнопками -->
-        <Border Grid.Row="1"
+        <Border Grid.Row="2"
                 BorderBrush="{DynamicResource Theme.DividerBrush}"
                 BorderThickness="0,1,0,0"
                 Padding="0,14,0,0">
             <Grid ColumnDefinitions="*, Auto, *">
-                <Button Grid.Column="0"
+                <Button Grid.Column="0" IsVisible="{Binding !IsPromptSettingsTab}"
                         Classes="subtle"
                         HorizontalAlignment="Left"
                         Padding="14,9"
@@ -300,6 +335,7 @@
                         HorizontalAlignment="Center"
                         MinWidth="220"
                         Padding="24,10"
+                        IsVisible="{Binding !IsPromptSettingsTab}"
                         IsEnabled="{Binding !IsCreating}"
                         Command="{Binding CreateCharacterCommand}"
                         Content="{Binding PrimaryActionLabel}"/>

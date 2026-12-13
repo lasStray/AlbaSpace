@@ -80,6 +80,33 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
+    public async Task ImportCharacterCardJsonAsync(string json, string sourceName, string? avatarPath = null)
+    {
+        try
+        {
+            var card = CharacterCardImporter.ParseJson(json, avatarPathOverride: avatarPath);
+            if (OfferStartupMessageTranslation &&
+                !string.IsNullOrWhiteSpace(card.FirstMessage) &&
+                !IsLikelyRussian(card.FirstMessage))
+            {
+                _pendingCharacterCardImport = card;
+                _pendingCharacterCardImportPath = string.Empty;
+                StartupTranslationError = string.Empty;
+                OnPropertyChanged(nameof(PendingCharacterCardName));
+                OnPropertyChanged(nameof(PendingStartupMessage));
+                IsStartupTranslationPromptOpen = true;
+                StatusMessage = $"Карточка «{card.Name}» найдена на {sourceName}; выберите действие с первым сообщением.";
+                return;
+            }
+
+            await ImportCharacterCardDataAsync(card, string.Empty);
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Не удалось импортировать карточку из {sourceName}: {ex.Message}";
+        }
+    }
+
     public void EditGalleryCharacter(CharacterGalleryItem? item)
     {
         if (item is null || item.IsAddCard || item.LatestChat is null)
@@ -97,6 +124,41 @@ public partial class MainWindowViewModel : ViewModelBase
 
         var returnSection = IsSectionPanelOpen ? ActiveRailSection : null;
         OpenCharacterInEditor(target, returnSection);
+    }
+
+    private Task<string> ExpandCharacterDescriptionAsync(string prompt) =>
+        GeneratePromptExpansionTextAsync(prompt);
+
+    private async Task SaveCharacterDescriptionPromptAsync(string descriptionPrompt, string firstMessagePrompt)
+    {
+        _descriptionExpansionPrompt = string.IsNullOrWhiteSpace(descriptionPrompt)
+            ? CharacterConstructorViewModel.DefaultDescriptionExpansionPrompt
+            : descriptionPrompt.Trim();
+        _firstMessageExpansionPrompt = string.IsNullOrWhiteSpace(firstMessagePrompt)
+            ? CharacterConstructorViewModel.DefaultFirstMessageExpansionPrompt
+            : firstMessagePrompt.Trim();
+        await _db.SaveGenerationSettingsAsync(BuildGenerationSettings());
+    }
+
+    private async Task<string> GeneratePromptExpansionTextAsync(string prompt)
+    {
+        if (SelectedProfile is null || string.IsNullOrWhiteSpace(BaseUrl) || string.IsNullOrWhiteSpace(ModelName))
+            throw new InvalidOperationException("Сначала настройте и выберите активное подключение к текстовой модели.");
+
+        var history = new List<Message>
+        {
+            new() { Role = MessageRole.System, Content = "Выполни задачу из сообщения пользователя и верни только готовый текст. Не добавляй вступления и пояснения." },
+            new() { Role = MessageRole.User, Content = prompt }
+        };
+        var settings = BuildGenerationSettings();
+        settings.SystemPrompt = string.Empty;
+        settings.Injections.Clear();
+        settings.MaxTokens = Math.Max(settings.MaxTokens, 1200);
+        settings.SwipesPerGeneration = 1;
+        settings.StreamResponse = false;
+        settings.RequestReasoning = false;
+        settings.EnableTools = false;
+        return await _llm.SendChatAsync(BuildActiveProfile(), settings, history);
     }
 
     private void OpenLorebookFromCharacterEditor(Lorebook book)

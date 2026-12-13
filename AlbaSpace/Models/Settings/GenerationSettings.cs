@@ -68,6 +68,8 @@ public class GenerationSettings
     public string PostHistoryInstruction { get; set; } = string.Empty;
     public string PostHistoryRole { get; set; } = "system";
     public int PostHistoryDepth { get; set; } = 0;
+    public string DescriptionExpansionPrompt { get; set; } = string.Empty;
+    public string FirstMessageExpansionPrompt { get; set; } = string.Empty;
 
     public const string DefaultCharacterPromptTemplate = """
         Имя персонажа: {{char}}

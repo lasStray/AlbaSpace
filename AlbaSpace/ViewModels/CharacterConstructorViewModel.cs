@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using AlbaSpace.Models;
 using AlbaSpace.Services;
@@ -21,6 +22,8 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
     private readonly Action<string> _onNotify;
     private readonly Action _onModeChanged;
     private readonly Action<Lorebook> _onOpenLorebook;
+    private readonly Func<string, Task<string>> _onExpandDescriptionAsync;
+    private readonly Func<string, string, Task> _onSaveDescriptionPromptAsync;
 
     private string? _editingOriginalName;
     private string? _editingSourceJsonPath;
@@ -75,6 +78,25 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
     [ObservableProperty]
     private string _validationError = string.Empty;
 
+    [ObservableProperty] private bool _isPromptSettingsTab;
+    [ObservableProperty] private string _promptStatus = string.Empty;
+    [ObservableProperty] private bool _isPromptBusy;
+    [ObservableProperty] private string _descriptionExpansionPrompt = DefaultDescriptionExpansionPrompt;
+    private string _firstMessageExpansionPrompt = DefaultFirstMessageExpansionPrompt;
+    public string FirstMessageExpansionPrompt
+    {
+        get => _firstMessageExpansionPrompt;
+        set => SetProperty(ref _firstMessageExpansionPrompt, value);
+    }
+
+    public IAsyncRelayCommand ExpandFirstMessageCommand { get; }
+
+    public const string DefaultDescriptionExpansionPrompt = "Раскрой идею в цельное описание персонажа для ролевой карточки. Сохрани заданные факты и тон, добавь связные детали внешности, характера, привычек и манеры речи. Не противоречь исходным тезисам. Верни только готовое описание, без заголовков и пояснений.\n\nИсходный текст:\n{{idea}}";
+    public const string DefaultFirstMessageExpansionPrompt = "Улучши и разверни первое сообщение персонажа для ролевого чата. Сохрани исходные события, намерение, обращение и точку зрения персонажа; добавь атмосферные детали и естественную подачу, но не пиши за пользователя и не меняй смысл сцены. Верни только готовое первое сообщение, без пояснений.\n\nИсходный текст:\n{{idea}}";
+    public bool HasPromptStatus => !string.IsNullOrWhiteSpace(PromptStatus);
+
+    partial void OnPromptStatusChanged(string value) => OnPropertyChanged(nameof(HasPromptStatus));
+
     public ObservableCollection<ConstructorAlternateGreetingItem> AlternateGreetings { get; } = new();
     public ObservableCollection<Lorebook> LinkedLorebooks { get; } = new();
     public bool HasLinkedLorebooks => LinkedLorebooks.Count > 0;
@@ -85,7 +107,9 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
         Action<string?> onCloseRequested,
         Action<string> onNotify,
         Action onModeChanged,
-        Action<Lorebook> onOpenLorebook)
+        Action<Lorebook> onOpenLorebook,
+        Func<string, Task<string>> onExpandDescriptionAsync,
+        Func<string, string, Task> onSaveDescriptionPromptAsync)
     {
         _onCharacterCreatedAsync = onCharacterCreatedAsync;
         _onCharacterUpdatedAsync = onCharacterUpdatedAsync;
@@ -93,6 +117,9 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
         _onNotify = onNotify;
         _onModeChanged = onModeChanged;
         _onOpenLorebook = onOpenLorebook;
+        _onExpandDescriptionAsync = onExpandDescriptionAsync;
+        _onSaveDescriptionPromptAsync = onSaveDescriptionPromptAsync;
+        ExpandFirstMessageCommand = new AsyncRelayCommand(ExpandFirstMessageAsync);
 
         AlternateGreetings.CollectionChanged += (_, _) =>
         {
@@ -275,6 +302,109 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
     private void CloseAdvanced() => IsAdvancedOpen = false;
 
     [RelayCommand]
+    private Task ExpandDescriptionAsync() => ExpandFieldAsync(
+        Description,
+        DescriptionExpansionPrompt,
+        value => Description = value,
+        "описания");
+
+    private Task ExpandFirstMessageAsync() => ExpandFieldAsync(
+        FirstMessage,
+        FirstMessageExpansionPrompt,
+        value => FirstMessage = value,
+        "первого сообщения");
+
+    private async Task ExpandFieldAsync(string source, string template, Action<string> setValue, string fieldName)
+    {
+        if (string.IsNullOrWhiteSpace(source))
+        {
+            PromptStatus = $"Сначала заполните поле {fieldName}.";
+            return;
+        }
+
+        await RunPromptActionAsync(async () =>
+        {
+            var prompt = template.Contains("{{idea}}", StringComparison.OrdinalIgnoreCase)
+                ? template.Replace("{{idea}}", source.Trim(), StringComparison.OrdinalIgnoreCase)
+                : template.Trim() + "\n\nИсходный текст:\n" + source.Trim();
+            var expanded = CleanExpandedText(await _onExpandDescriptionAsync(prompt));
+            if (string.IsNullOrWhiteSpace(expanded))
+                throw new InvalidDataException("Модель вернула пустой текст. Повторите запрос или измените промпт.");
+            if (string.Equals(expanded.Trim(), source.Trim(), StringComparison.Ordinal))
+                throw new InvalidDataException("Модель вернула исходный текст без изменений. Попробуйте ещё раз или уточните промпт.");
+            setValue(expanded);
+            PromptStatus = $"Дополнение {fieldName} готово. Проверьте результат перед сохранением.";
+        });
+    }
+
+    [RelayCommand]
+    private async Task SaveDescriptionPromptAsync()
+    {
+        try
+        {
+            DescriptionExpansionPrompt = string.IsNullOrWhiteSpace(DescriptionExpansionPrompt)
+                ? DefaultDescriptionExpansionPrompt
+                : DescriptionExpansionPrompt.Trim();
+            FirstMessageExpansionPrompt = string.IsNullOrWhiteSpace(FirstMessageExpansionPrompt)
+                ? DefaultFirstMessageExpansionPrompt
+                : FirstMessageExpansionPrompt.Trim();
+            await _onSaveDescriptionPromptAsync(DescriptionExpansionPrompt, FirstMessageExpansionPrompt);
+            PromptStatus = "Шаблоны дополнения сохранены.";
+        }
+        catch (Exception ex)
+        {
+            PromptStatus = $"Не удалось сохранить промпт: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void ShowCharacterFields() => IsPromptSettingsTab = false;
+
+    [RelayCommand]
+    private void ShowPromptSettings() => IsPromptSettingsTab = true;
+
+    private async Task RunPromptActionAsync(Func<Task> action)
+    {
+        if (IsPromptBusy) return;
+        IsPromptBusy = true;
+        PromptStatus = "Выполняю запрос к модели…";
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            PromptStatus = $"Не удалось дополнить текст: {ex.Message}";
+        }
+        finally
+        {
+            IsPromptBusy = false;
+        }
+    }
+
+    private static string CleanExpandedText(string response)
+    {
+        var text = System.Text.RegularExpressions.Regex.Replace(
+            response.Trim(),
+            @"<(think|analysis|reasoning)\b[^>]*>[\s\S]*?</\1\s*>",
+            string.Empty,
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        text = System.Text.RegularExpressions.Regex.Replace(
+            text,
+            @"<(think|analysis|reasoning)\b[^>]*>[\s\S]*$",
+            string.Empty,
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
+        if (text.StartsWith("```", StringComparison.Ordinal))
+        {
+            var firstNewLine = text.IndexOf('\n');
+            var lastFence = text.LastIndexOf("```", StringComparison.Ordinal);
+            if (firstNewLine >= 0 && lastFence > firstNewLine)
+                text = text[(firstNewLine + 1)..lastFence].Trim();
+        }
+        return text;
+    }
+
+    [RelayCommand]
     private void Close()
     {
         var returnSection = _returnSectionAfterClose;
@@ -416,6 +546,9 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
     {
         Name = string.Empty;
         Description = string.Empty;
+        PromptStatus = string.Empty;
+        IsPromptSettingsTab = false;
+        _attachedLorebookRawJson = null;
         FirstMessage = string.Empty;
         Scenario = string.Empty;
         SystemPrompt = string.Empty;

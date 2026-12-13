@@ -1041,7 +1041,9 @@ public partial class MainWindowViewModel : ViewModelBase
             HtmlPromptAlways = HtmlPromptAlways,
             PostHistoryInstruction = PostHistoryInstruction,
             PostHistoryRole = PostHistoryRole,
-            PostHistoryDepth = Math.Clamp(PostHistoryDepth, 0, 50)
+            PostHistoryDepth = Math.Clamp(PostHistoryDepth, 0, 50),
+            DescriptionExpansionPrompt = _descriptionExpansionPrompt,
+            FirstMessageExpansionPrompt = _firstMessageExpansionPrompt
         };
     }
 }

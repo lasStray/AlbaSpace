@@ -46,6 +46,8 @@ public partial class MainWindowViewModel : ViewModelBase
     private CancellationTokenSource? _generationCts;
     private CharacterCardData? _pendingCharacterCardImport;
     private string? _pendingCharacterCardImportPath;
+    private string _descriptionExpansionPrompt = CharacterConstructorViewModel.DefaultDescriptionExpansionPrompt;
+    private string _firstMessageExpansionPrompt = CharacterConstructorViewModel.DefaultFirstMessageExpansionPrompt;
 
 
     public MainWindowViewModel()
@@ -95,7 +97,9 @@ public partial class MainWindowViewModel : ViewModelBase
             },
             message => StatusMessage = message,
             () => OnPropertyChanged(nameof(SectionPanelTitle)),
-            OpenLorebookFromCharacterEditor);
+            OpenLorebookFromCharacterEditor,
+            ExpandCharacterDescriptionAsync,
+            SaveCharacterDescriptionPromptAsync);
 
         PersonaEditor = new PersonaEditorViewModel(SaveEditedPersonaAsync);
         LorebookWorkspace = new LorebookWorkspaceViewModel(_db, message =>
@@ -313,6 +317,14 @@ public partial class MainWindowViewModel : ViewModelBase
             SelectedProfile = Profiles.FirstOrDefault(p => p.IsActive) ?? Profiles.FirstOrDefault();
 
             var gen = await _db.GetGenerationSettingsAsync();
+            _descriptionExpansionPrompt = string.IsNullOrWhiteSpace(gen.DescriptionExpansionPrompt)
+                ? CharacterConstructorViewModel.DefaultDescriptionExpansionPrompt
+                : gen.DescriptionExpansionPrompt;
+            _firstMessageExpansionPrompt = string.IsNullOrWhiteSpace(gen.FirstMessageExpansionPrompt)
+                ? CharacterConstructorViewModel.DefaultFirstMessageExpansionPrompt
+                : gen.FirstMessageExpansionPrompt;
+            CharacterConstructor.DescriptionExpansionPrompt = _descriptionExpansionPrompt;
+            CharacterConstructor.FirstMessageExpansionPrompt = _firstMessageExpansionPrompt;
             var originalUserAvatarPath = gen.UserAvatarPath;
             gen.UserAvatarPath = LocalMediaStorageService.PersistExistingAvatar(gen.UserAvatarPath, "user");
             if (!string.Equals(originalUserAvatarPath, gen.UserAvatarPath, StringComparison.OrdinalIgnoreCase))
