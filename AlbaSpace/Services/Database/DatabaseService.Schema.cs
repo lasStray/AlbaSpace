@@ -17,7 +17,6 @@ public partial class DatabaseService
     {
         await using var connection = await OpenConnectionAsync();
 
-        await connection.ExecuteAsync("PRAGMA journal_mode = WAL;");
         await connection.ExecuteAsync("""
             CREATE TABLE IF NOT EXISTS Chats (
                 Id INTEGER PRIMARY KEY AUTOINCREMENT,

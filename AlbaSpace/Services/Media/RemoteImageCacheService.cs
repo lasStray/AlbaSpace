@@ -16,18 +16,10 @@ public sealed class RemoteImageCacheService
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "AlbaSpace", "image-cache");
 
-    private const long MaxImageBytes = 15 * 1024 * 1024;
-    private static readonly HttpClient HttpClient = CreateHttpClient();
-
-    private static HttpClient CreateHttpClient()
+    private static readonly HttpClient HttpClient = new()
     {
-        var client = new HttpClient
-        {
-            Timeout = TimeSpan.FromSeconds(20)
-        };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("AlbaSpace/1.0");
-        return client;
-    }
+        Timeout = TimeSpan.FromSeconds(30)
+    };
 
     private readonly ConcurrentDictionary<string, Task<Bitmap?>> _inflight = new();
 
@@ -60,7 +52,6 @@ public sealed class RemoteImageCacheService
     {
         Directory.CreateDirectory(CacheDirectory);
         var cachePath = Path.Combine(CacheDirectory, GetCacheFileName(url));
-        var tempPath = $"{cachePath}.{Guid.NewGuid():N}.tmp";
 
         try
         {
@@ -84,25 +75,12 @@ public sealed class RemoteImageCacheService
                 return null;
             }
 
-            if (response.Content.Headers.ContentLength is > MaxImageBytes)
-                return null;
-
             await using (var source = await response.Content.ReadAsStreamAsync())
-            await using (var target = File.Create(tempPath))
+            await using (var target = File.Create(cachePath))
             {
-                var buffer = new byte[81920];
-                long totalRead = 0;
-                int read;
-                while ((read = await source.ReadAsync(buffer)) > 0)
-                {
-                    totalRead += read;
-                    if (totalRead > MaxImageBytes)
-                        return null;
-                    await target.WriteAsync(buffer.AsMemory(0, read));
-                }
+                await source.CopyToAsync(target);
             }
 
-            File.Move(tempPath, cachePath, overwrite: true);
             return TryLoad(cachePath);
         }
         catch
@@ -121,16 +99,6 @@ public sealed class RemoteImageCacheService
         }
         finally
         {
-            try
-            {
-                if (File.Exists(tempPath))
-                    File.Delete(tempPath);
-            }
-            catch
-            {
-                // ignore temp cleanup failures
-            }
-
             _inflight.TryRemove(url, out _);
         }
     }

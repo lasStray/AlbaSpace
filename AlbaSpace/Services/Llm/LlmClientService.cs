@@ -146,44 +146,29 @@ public class LlmClientService
             .Select(message => message.Content.Trim())
             .ToList();
 
-        var systemSegments = new List<(string Source, string Content)>();
+        var systemSources = new List<string>();
         if (!string.IsNullOrWhiteSpace(genSettings.SystemPrompt))
-            systemSegments.Add(("Системный промпт и Архив", genSettings.SystemPrompt.Trim()));
+            systemSources.Add("Системный промпт и Архив");
         if (!string.IsNullOrWhiteSpace(characterPrompt))
-            systemSegments.Add(("Карточка персонажа", characterPrompt.Trim()));
-        for (var i = 0; i < historicalSystemMessages.Count; i++)
-            systemSegments.Add(($"Системное сообщение чата #{i + 1}", historicalSystemMessages[i]));
+            systemSources.Add("Карточка персонажа");
+        if (historicalSystemMessages.Count > 0)
+            systemSources.Add($"Системные сообщения чата ({historicalSystemMessages.Count})");
 
         var systemContent = string.Join(
             Environment.NewLine + Environment.NewLine,
-            systemSegments.Select(s => s.Content));
+            new[] { genSettings.SystemPrompt, characterPrompt }
+                .Concat(historicalSystemMessages)
+                .Where(content => !string.IsNullOrWhiteSpace(content))
+                .Select(content => content!.Trim()));
 
-        if (systemSegments.Count > 0)
+        if (systemContent.Length > 0)
         {
-            if (genSettings.MergeSystemMessages)
+            apiMessages.Add(new ApiMessage
             {
-                var mergedSource = systemSegments.Count == 1
-                    ? systemSegments[0].Source
-                    : string.Join(" + ", systemSegments.Select(s => s.Source));
-                apiMessages.Add(new ApiMessage
-                {
-                    Role = "system",
-                    Content = systemContent
-                });
-                inspectedDrafts.Add(("system", mergedSource, systemContent));
-            }
-            else
-            {
-                foreach (var (source, content) in systemSegments)
-                {
-                    apiMessages.Add(new ApiMessage
-                    {
-                        Role = "system",
-                        Content = content
-                    });
-                    inspectedDrafts.Add(("system", source, content));
-                }
-            }
+                Role = "system",
+                Content = systemContent
+            });
+            inspectedDrafts.Add(("system", string.Join(" + ", systemSources), systemContent));
         }
 
         var injections = genSettings.Injections
@@ -204,19 +189,10 @@ public class LlmClientService
         var trimmedHistory = TrimHistoryToContext(conversationHistory, genSettings, systemContent);
         if (!trimmedHistory.Any(message => message.Role == MessageRole.User && !string.IsNullOrWhiteSpace(message.Content)))
         {
-            var latestUserIdx = conversationHistory.FindLastIndex(
+            var latestUserMessage = conversationHistory.LastOrDefault(
                 message => message.Role == MessageRole.User && !string.IsNullOrWhiteSpace(message.Content));
-            if (latestUserIdx >= 0)
-            {
-                var latestUserMessage = conversationHistory[latestUserIdx];
-                var firstIncludedIdx = trimmedHistory.Count > 0
-                    ? conversationHistory.IndexOf(trimmedHistory[0])
-                    : -1;
-                if (firstIncludedIdx >= 0 && latestUserIdx < firstIncludedIdx)
-                    trimmedHistory.Insert(0, latestUserMessage);
-                else
-                    trimmedHistory.Add(latestUserMessage);
-            }
+            if (latestUserMessage is not null)
+                trimmedHistory.Add(latestUserMessage);
         }
 
         var historyMessages = new List<ApiMessage>();
@@ -363,20 +339,15 @@ public class LlmClientService
         ? 0
         : (int)Math.Ceiling(text.Length / 3.5);
 
-    public async Task<List<string>> GetModelsAsync(ConnectionProfile profile, CancellationToken cancellationToken = default)
+    public async Task<List<string>> GetModelsAsync(ConnectionProfile profile)
     {
-        var baseUrl = (profile.BaseUrl ?? string.Empty).Trim().TrimEnd('/');
-        if (string.IsNullOrWhiteSpace(baseUrl))
-            throw new InvalidOperationException("Не указан Base URL.");
-
+        var baseUrl = profile.BaseUrl.Trim().TrimEnd('/');
         if (baseUrl.EndsWith("/chat/completions", StringComparison.OrdinalIgnoreCase))
-            baseUrl = baseUrl[..^"/chat/completions".Length];
-        else if (baseUrl.EndsWith("/embeddings", StringComparison.OrdinalIgnoreCase))
-            baseUrl = baseUrl[..^"/embeddings".Length];
+        {
+            baseUrl = baseUrl.Substring(0, baseUrl.Length - "/chat/completions".Length);
+        }
 
-        var url = baseUrl.EndsWith("/models", StringComparison.OrdinalIgnoreCase)
-            ? baseUrl
-            : $"{baseUrl}/models";
+        var url = $"{baseUrl}/models";
 
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         if (!string.IsNullOrWhiteSpace(profile.ApiKey))
@@ -384,14 +355,14 @@ public class LlmClientService
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", profile.ApiKey.Trim());
         }
 
-        using var response = await _httpClient.SendAsync(request, cancellationToken);
+        using var response = await _httpClient.SendAsync(request);
         if (!response.IsSuccessStatusCode)
         {
-            var errorText = await response.Content.ReadAsStringAsync(cancellationToken);
+            var errorText = await response.Content.ReadAsStringAsync();
             throw new Exception($"Не удалось получить модели ({(int)response.StatusCode}): {errorText}");
         }
 
-        var result = await response.Content.ReadFromJsonAsync<ModelsListResponse>(cancellationToken: cancellationToken);
+        var result = await response.Content.ReadFromJsonAsync<ModelsListResponse>();
         var models = result?.Data?
             .Select(m => m.Id)
             .Where(id => !string.IsNullOrWhiteSpace(id))

@@ -142,7 +142,7 @@ public partial class MainWindowViewModel : ViewModelBase
         ResetSwipeState();
 
         var lastMsg = Messages.LastOrDefault();
-        if (lastMsg is not null && !lastMsg.IsUser && !string.IsNullOrEmpty(lastMsg.GroupId) && !lastMsg.IsGreeting)
+        if (lastMsg is not null && !lastMsg.IsUser && !string.IsNullOrEmpty(lastMsg.GroupId))
         {
             var variants = await _db.GetVariantsAsync(lastMsg.GroupId);
             if (variants.Count > 0)
@@ -155,7 +155,6 @@ public partial class MainWindowViewModel : ViewModelBase
             }
         }
 
-        UpdateSelectedChatMessageSummary();
         UpdateContextStats();
         StatusMessage = "Сообщение удалено";
     }
@@ -186,11 +185,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 GroupId = src.Role == MessageRole.Assistant ? Guid.NewGuid().ToString("N") : string.Empty,
                 VariantIndex = 0,
                 IsPinned = src.IsPinned,
-                GenerationSeconds = src.GenerationSeconds,
-                MicroSummary = src.MicroSummary,
-                IsMemoryPinned = src.IsMemoryPinned,
-                IsExcludedFromMemory = src.IsExcludedFromMemory,
-                IsHiddenFromContext = src.IsHiddenFromContext
+                GenerationSeconds = src.GenerationSeconds
             });
         }
 
@@ -695,17 +690,9 @@ public partial class MainWindowViewModel : ViewModelBase
                 });
             }
         }
-        catch (OperationCanceledException)
+        catch
         {
-        }
-        catch (Exception ex)
-        {
-            Trace.TraceWarning($"Ошибка фоновой консолидации памяти/сцены: {ex}");
-            await Dispatcher.UIThread.InvokeAsync(() =>
-            {
-                if (!IsBusy && _currentChat?.Id == chat.Id)
-                    StatusMessage = $"Ошибка фоновой памяти: {ex.Message}";
-            });
+            // Фоновая консолидация памяти и сцены не прерывает работу чата.
         }
     }
 

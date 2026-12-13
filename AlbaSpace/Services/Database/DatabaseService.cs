@@ -40,7 +40,7 @@ public partial class DatabaseService
     {
         var connection = new SqliteConnection(_connectionString);
         await connection.OpenAsync();
-        await connection.ExecuteAsync("PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+        await connection.ExecuteAsync("PRAGMA foreign_keys = ON;");
         return connection;
     }
 

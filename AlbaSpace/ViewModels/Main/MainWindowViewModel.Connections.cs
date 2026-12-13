@@ -52,13 +52,13 @@ public partial class MainWindowViewModel : ViewModelBase
         if (IsBusy || string.IsNullOrWhiteSpace(BaseUrl))
         {
             PingStatus = "Укажите URL";
-            PingStatusColor = "#D97706";
+            PingStatusColor = "#2B2B2B";
             return;
         }
 
         IsBusy = true;
         PingStatus = "Проверка...";
-        PingStatusColor = "#D97706";
+        PingStatusColor = "#2B2B2B";
 
         var sw = Stopwatch.StartNew();
         try
@@ -71,13 +71,13 @@ public partial class MainWindowViewModel : ViewModelBase
             sw.Stop();
 
             PingStatus = $"{sw.ElapsedMilliseconds} ms · {models.Count} мод.";
-            PingStatusColor = "#16A34A";
+            PingStatusColor = "#2B2B2B";
         }
         catch (Exception ex)
         {
             sw.Stop();
             PingStatus = $"Ошибка ({sw.ElapsedMilliseconds} ms)";
-            PingStatusColor = "#DC2626";
+            PingStatusColor = "#2B2B2B";
             StatusMessage = ex.Message;
         }
         finally
