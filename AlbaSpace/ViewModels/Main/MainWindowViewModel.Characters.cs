@@ -285,7 +285,6 @@ public partial class MainWindowViewModel : ViewModelBase
                 _isLoadingChatFields = false;
             }
 
-            ChatMacroProcessor.CharName = _currentChat.CharacterName;
             RebuildAlternateGreetingTiles(_currentChat);
             OnPropertyChanged(nameof(StageTitle));
             OnPropertyChanged(nameof(SubHeaderTitle));
@@ -479,7 +478,7 @@ public partial class MainWindowViewModel : ViewModelBase
             .Replace("{{char}}", charName, StringComparison.OrdinalIgnoreCase)
             .Replace("{{user}}", string.IsNullOrWhiteSpace(ActivePersonaName) ? "Пользователь" : ActivePersonaName.Trim(), StringComparison.OrdinalIgnoreCase);
 
-        rendered = ChatMacroProcessor.Apply(rendered);
+        rendered = ChatMacroProcessor.Apply(rendered, CurrentChatMacroContext);
 
         // Убираем строки-заглушки с пустым значением (например, "Полное имя персонажа: " если Bio пусто)
         var cleanedLines = rendered
@@ -669,9 +668,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         if (e.PropertyName == nameof(Chat.CharacterName))
         {
-            if (ReferenceEquals(sender, SelectedChat))
-                ChatMacroProcessor.CharName = SelectedChat?.CharacterName ?? "";
-                RefreshCurrentCharacterChats();
+            RefreshCurrentCharacterChats();
                 LorebookWorkspace.RefreshCharacters(CharacterGalleryItems
                     .Where(item => !item.IsAddCard)
                     .Select(item => item.Name));

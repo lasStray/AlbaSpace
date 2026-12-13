@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace AlbaSpace.Models;
 
@@ -58,6 +59,8 @@ public class GenerationSettings
     public bool OfferStartupMessageTranslation { get; set; } = true;
     public string StartupTranslationProvider { get; set; } = "Google Translate";
     public string MainCharacterName { get; set; } = string.Empty;
+    [JsonIgnore]
+    public ChatMacroContext MacroContext { get; set; }
 
     // --- Настраиваемые шаблоны инъекций основного промпта ---
     public string CharacterPromptTemplate { get; set; } = string.Empty;

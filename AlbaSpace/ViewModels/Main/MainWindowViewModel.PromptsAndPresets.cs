@@ -84,7 +84,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 injections.Add(new PromptInjection(m.Role, text, m.InjectionPosition, m.InjectionDepth, $"Архив: {m.Name}"));
         }
 
-        var lorebookInjections = LorebookService.Activate(PreviewLorebooks, Messages.ToList(), _currentChat?.CharacterName);
+        var lorebookInjections = LorebookService.Activate(PreviewLorebooks, Messages.ToList(), _currentChat?.CharacterName, CurrentChatMacroContext);
         injections.AddRange(lorebookInjections);
         LorebookWorkspace.UpdateRuntimeStatuses(_currentChat?.CharacterName, lorebookInjections);
 
@@ -121,7 +121,7 @@ public partial class MainWindowViewModel : ViewModelBase
             _ => HtmlPromptMinimum
         };
 
-        return string.IsNullOrWhiteSpace(raw) ? string.Empty : ChatMacroProcessor.Apply(raw.Trim());
+        return string.IsNullOrWhiteSpace(raw) ? string.Empty : ChatMacroProcessor.Apply(raw.Trim(), CurrentChatMacroContext);
     }
 
     private string BuildInlineImageGenerationInstruction() =>
@@ -1027,6 +1027,7 @@ public partial class MainWindowViewModel : ViewModelBase
             OfferStartupMessageTranslation = OfferStartupMessageTranslation,
             StartupTranslationProvider = "Google Translate",
             MainCharacterName = _mainCharacterName,
+            MacroContext = CurrentChatMacroContext,
             EnableHtmlGeneration = IsHtmlGenerationEnabled,
             HtmlAggressiveness = GetHtmlAggressivenessValue(HtmlGenerationMode),
             HtmlGenerationMode = HtmlGenerationMode,

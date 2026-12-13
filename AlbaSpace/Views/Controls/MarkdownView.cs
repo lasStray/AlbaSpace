@@ -9,6 +9,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using AlbaSpace.Models;
 using AlbaSpace.Services;
 
 namespace AlbaSpace.Views.Controls;
@@ -24,6 +25,12 @@ public sealed class MarkdownView : StackPanel
     public static readonly StyledProperty<string?> SourceProperty =
         AvaloniaProperty.Register<MarkdownView, string?>("Source");
 
+    public static readonly StyledProperty<string?> MacroUserNameProperty =
+        AvaloniaProperty.Register<MarkdownView, string?>("MacroUserName");
+
+    public static readonly StyledProperty<string?> MacroCharacterNameProperty =
+        AvaloniaProperty.Register<MarkdownView, string?>("MacroCharacterName");
+
     public static readonly StyledProperty<double> FontSizeProperty =
         AvaloniaProperty.Register<MarkdownView, double>("FontSize", 14.5);
 
@@ -37,6 +44,18 @@ public sealed class MarkdownView : StackPanel
     {
         get => GetValue(SourceProperty);
         set => SetValue(SourceProperty, value);
+    }
+
+    public string? MacroUserName
+    {
+        get => GetValue(MacroUserNameProperty);
+        set => SetValue(MacroUserNameProperty, value);
+    }
+
+    public string? MacroCharacterName
+    {
+        get => GetValue(MacroCharacterNameProperty);
+        set => SetValue(MacroCharacterNameProperty, value);
     }
 
     public double FontSize
@@ -60,6 +79,8 @@ public sealed class MarkdownView : StackPanel
     static MarkdownView()
     {
         SourceProperty.Changed.AddClassHandler<MarkdownView>((v, e) => v.Render(e.NewValue as string));
+        MacroUserNameProperty.Changed.AddClassHandler<MarkdownView>((v, e) => v.Render(v.Source));
+        MacroCharacterNameProperty.Changed.AddClassHandler<MarkdownView>((v, e) => v.Render(v.Source));
         FontSizeProperty.Changed.AddClassHandler<MarkdownView>((v, e) => v.Render(v.Source));
         LineHeightProperty.Changed.AddClassHandler<MarkdownView>((v, e) => v.Render(v.Source));
         ForegroundProperty.Changed.AddClassHandler<MarkdownView>((v, e) => v.Render(v.Source));
@@ -69,14 +90,12 @@ public sealed class MarkdownView : StackPanel
     {
         base.OnAttachedToVisualTree(e);
         ChatAppearanceSettings.Instance.PropertyChanged += OnAppearanceChanged;
-        ChatMacroProcessor.Changed += OnMacrosChanged;
         Render(Source);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         ChatAppearanceSettings.Instance.PropertyChanged -= OnAppearanceChanged;
-        ChatMacroProcessor.Changed -= OnMacrosChanged;
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -87,13 +106,11 @@ public sealed class MarkdownView : StackPanel
             Render(Source);
     }
 
-    private void OnMacrosChanged() => Dispatcher.UIThread.Post(() => Render(Source));
-
     private void Render(string? text)
     {
         Children.Clear();
         Spacing = 2;
-        text = ChatMacroProcessor.Apply(text);
+        text = ChatMacroProcessor.Apply(text, new ChatMacroContext(MacroUserName, MacroCharacterName));
         if (string.IsNullOrWhiteSpace(text))
             return;
 

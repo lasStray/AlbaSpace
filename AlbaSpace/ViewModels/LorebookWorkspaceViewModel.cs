@@ -16,6 +16,7 @@ public sealed partial class LorebookWorkspaceViewModel : ViewModelBase
 {
     private readonly DatabaseService _db;
     private readonly Action<string> _setStatus;
+    private readonly Func<ChatMacroContext> _getMacroContext;
 
     public ObservableCollection<Lorebook> Books { get; } = new();
     public ObservableCollection<LorebookEntry> Entries => SelectedLorebook?.Entries ?? EmptyEntries;
@@ -51,7 +52,7 @@ public sealed partial class LorebookWorkspaceViewModel : ViewModelBase
     public string[] SelectiveLogicOptions { get; } = { "AND ANY", "NOT ALL", "NOT ANY", "AND ALL" };
     public IReadOnlyList<LorebookEntry> MatchPreview => SelectedLorebook is null
         ? Array.Empty<LorebookEntry>()
-        : LorebookService.PreviewMatches(SelectedLorebook, MatchPreviewText);
+        : LorebookService.PreviewMatches(SelectedLorebook, MatchPreviewText, _getMacroContext());
     public string MatchPreviewSummary => $"Совпадений: {MatchPreview.Count}";
     public IEnumerable<Lorebook> FilteredBooks
     {
@@ -83,10 +84,11 @@ public sealed partial class LorebookWorkspaceViewModel : ViewModelBase
         }
     }
 
-    public LorebookWorkspaceViewModel(DatabaseService db, Action<string> setStatus)
+    public LorebookWorkspaceViewModel(DatabaseService db, Action<string> setStatus, Func<ChatMacroContext> getMacroContext)
     {
         _db = db;
         _setStatus = setStatus;
+        _getMacroContext = getMacroContext;
         Books.CollectionChanged += (_, _) => NotifyBookSummaryChanged();
     }
 

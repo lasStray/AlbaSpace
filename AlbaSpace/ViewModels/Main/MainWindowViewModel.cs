@@ -106,7 +106,7 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             StatusMessage = message;
             OnPropertyChanged(nameof(ActiveLorebooksBadge));
-        });
+        }, () => CurrentChatMacroContext);
         LorebookWorkspace.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(LorebookWorkspaceViewModel.EnabledBooksCount) or nameof(LorebookWorkspaceViewModel.Summary))

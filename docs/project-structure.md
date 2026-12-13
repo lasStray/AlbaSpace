@@ -15,6 +15,7 @@ docs/
 AlbaSpace/
 ├── Assets/                    # Иконки (Icons/dev, Icons/chat) и графика
 ├── Models/
+│   ├── ChatMacroContext.cs     # Контекст {{user}}/{{char}} отдельного чата/запроса
 │   ├── Characters/            # CharacterCardData
 │   ├── Chats/                 # Chat, Message, MessageRole
 │   ├── Connections/           # ConnectionProfile, LegacyApiSettings
@@ -38,7 +39,7 @@ AlbaSpace/
 ├── ViewModels/
 │   ├── Base/                  # ViewModelBase
 │   ├── Items/                 # Лёгкие item-модели для списков, вкладок, палитры, превью и стартового экрана (HomeRecentCharacterItem)
-│   ├── Main/                  # MainWindowViewModel (разбит на 10 partial-файлов)
+│   ├── Main/                  # MainWindowViewModel (основной файл + 12 partial-файлов)
 │   ├── Memory/                # MemoryWorkspaceViewModel (7-вкладочное рабочее пространство «Блока Памяти» + WREC + редактор промптов)
 │   ├── Prompts/               # PromptWorkspaceViewModel (partial: Tree, Editor), PromptNodeViewModel, PromptInspectorViewModel
 │   ├── Scene/                 # SceneWorkspaceViewModel (6-вкладочная «Сводка текущей сцены и RPG»)

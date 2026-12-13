@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace AlbaSpace.Services;
@@ -13,9 +11,6 @@ public static class SillyTavernMacroProcessor
         @"\{\{\s*(?:(setvar|addvar)::(?<n>[^:}]*)::(?<v>.*?)|getvar::(?<g>[^}]*?)|random::?(?<r>.*?)|(?<t>trim)|//.*?|(?<e>scenario|description|persona|summary|personality|mesExamples|lastMessage|idle_duration|input))\s*\}\}",
         RegexOptions.Singleline | RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    /// <summary>Значения {{description}}, {{scenario}}, {{persona}} и т. п. (fallback, если локальный context не передан).</summary>
-    public static Dictionary<string, string> Context { get; } = new(StringComparer.OrdinalIgnoreCase);
-
     public static string Apply(
         string text,
         Dictionary<string, string>? vars = null,
@@ -23,7 +18,6 @@ public static class SillyTavernMacroProcessor
     {
         if (string.IsNullOrEmpty(text) || !text.Contains("{{", StringComparison.Ordinal)) return text;
         vars ??= new Dictionary<string, string>(StringComparer.Ordinal);
-        var effectiveContext = context ?? Context;
         var result = Pattern.Replace(text, m =>
         {
             var key = m.Groups[1].Value;
@@ -48,7 +42,7 @@ public static class SillyTavernMacroProcessor
             }
 
             return m.Groups["t"].Success ? "\u0001TRIM\u0001"
-                : effectiveContext.TryGetValue(m.Groups["e"].Value, out var ctx) ? ctx : "";
+                : context != null && context.TryGetValue(m.Groups["e"].Value, out var ctx) ? ctx : "";
         });
 
         // {{trim}} удаляет окружающие переводы строк

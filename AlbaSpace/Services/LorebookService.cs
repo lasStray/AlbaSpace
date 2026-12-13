@@ -148,7 +148,8 @@ public static class LorebookService
     public static IReadOnlyList<PromptInjection> Activate(
         IEnumerable<Lorebook> books,
         IReadOnlyList<Message> history,
-        string? characterName = null)
+        string? characterName = null,
+        ChatMacroContext macroContext = default)
     {
         var injections = new List<PromptInjection>();
         foreach (var book in books.Where(item => item.IsEnabled &&
@@ -158,7 +159,7 @@ public static class LorebookService
             var context = string.Join("\n", history
                 .Where(message => !message.IsHiddenFromContext && !string.IsNullOrWhiteSpace(message.Content))
                 .TakeLast(Math.Clamp(book.ScanDepth, 1, 200))
-                .Select(message => NormalizeScanText(ChatMacroProcessor.Apply(message.Content))));
+                .Select(message => NormalizeScanText(ChatMacroProcessor.Apply(message.Content, macroContext))));
             var activated = new HashSet<LorebookEntry>();
             var accepted = new List<LorebookEntry>();
             var recursionBuffer = new List<string>();
@@ -174,7 +175,7 @@ public static class LorebookService
 
                 var candidates = book.Entries
                     .Where(entry => entry.Enabled && !activated.Contains(entry))
-                    .Where(entry => entry.Constant || Matches(entry, scanText))
+                    .Where(entry => entry.Constant || Matches(entry, scanText, macroContext))
                     .OrderByDescending(entry => entry.InsertionOrder)
                     .ThenBy(entry => entry.Id)
                     .ToList();
@@ -185,7 +186,7 @@ public static class LorebookService
                     if (entry.UseProbability && entry.Probability < 100 && Random.Shared.Next(100) >= entry.Probability)
                         continue;
 
-                    var content = NormalizeScanText(ChatMacroProcessor.Apply(entry.Content)).Trim();
+                    var content = NormalizeScanText(ChatMacroProcessor.Apply(entry.Content, macroContext)).Trim();
                     var entryTokens = (int)Math.Ceiling(content.Length / 3.5);
                     if (entryTokens == 0 || usedTokens + entryTokens > budget)
                         break;
@@ -218,16 +219,16 @@ public static class LorebookService
         return injections;
     }
 
-    public static IReadOnlyList<LorebookEntry> PreviewMatches(Lorebook book, string scanText) =>
-        book.Entries.Where(entry => entry.Enabled && (entry.Constant || Matches(entry, NormalizeScanText(scanText))))
+    public static IReadOnlyList<LorebookEntry> PreviewMatches(Lorebook book, string scanText, ChatMacroContext macroContext = default) =>
+        book.Entries.Where(entry => entry.Enabled && (entry.Constant || Matches(entry, NormalizeScanText(scanText), macroContext)))
             .OrderByDescending(entry => entry.InsertionOrder)
             .ThenBy(entry => entry.Id)
             .ToList();
 
-    private static bool Matches(LorebookEntry entry, string text)
+    private static bool Matches(LorebookEntry entry, string text, ChatMacroContext macroContext)
     {
         var primaryKeys = SplitKeys(entry.Keys).ToList();
-        if (primaryKeys.Count == 0 || !primaryKeys.Any(key => Contains(text, ChatMacroProcessor.Apply(key), entry)))
+        if (primaryKeys.Count == 0 || !primaryKeys.Any(key => Contains(text, ChatMacroProcessor.Apply(key, macroContext), entry)))
             return false;
         if (!entry.Selective)
             return true;
@@ -236,7 +237,7 @@ public static class LorebookService
         if (secondaryKeys.Count == 0)
             return true;
 
-        var matches = secondaryKeys.Select(key => Contains(text, ChatMacroProcessor.Apply(key), entry)).ToList();
+        var matches = secondaryKeys.Select(key => Contains(text, ChatMacroProcessor.Apply(key, macroContext), entry)).ToList();
         return Math.Clamp(entry.SelectiveLogic, 0, 3) switch
         {
             0 => matches.Any(match => match),

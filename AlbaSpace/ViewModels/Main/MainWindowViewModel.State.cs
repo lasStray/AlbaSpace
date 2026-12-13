@@ -85,6 +85,7 @@ public partial class MainWindowViewModel : ViewModelBase
             : "Модель не выбрана";
     public string StageTitle => SelectedChat?.Title ?? "Чат";
     public string SubHeaderTitle => $"Chatting with - {SelectedChat?.CharacterName ?? "Ассистент"}";
+    private ChatMacroContext CurrentChatMacroContext => new(ActivePersonaName, SelectedChat?.CharacterName);
 
     private bool _hadActiveCharacterChat;
     private bool _wasCharacterInspectorCollapsedBeforeEmpty;
@@ -116,8 +117,6 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnSelectedChatChanged(Chat? value)
     {
-        ChatMacroProcessor.UserName = ActivePersonaName;
-        ChatMacroProcessor.CharName = value?.CharacterName ?? "";
         ChatAvatarPreviewBitmap = null;
         OnPropertyChanged(nameof(StageTitle));
         OnPropertyChanged(nameof(SubHeaderTitle));

@@ -97,7 +97,6 @@ public partial class MainWindowViewModel : ViewModelBase
         try
         {
             ActivePersonaName = activeRecord.Name;
-            ChatMacroProcessor.UserName = activeRecord.Name;
             if (syncWithSettingsAvatar)
             {
                 var activeItem = items.First(i => i.IsActive);
@@ -151,7 +150,6 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private void SyncActivePersonaState()
     {
-        ChatMacroProcessor.UserName = ActivePersonaName;
         if (_isSyncingPersona)
             return;
 
@@ -287,7 +285,6 @@ public partial class MainWindowViewModel : ViewModelBase
             try
             {
                 ActivePersonaName = target.Name;
-                ChatMacroProcessor.UserName = target.Name;
                 UserAvatarPath = target.AvatarPath;
                 UserAvatarBitmap = target.AvatarBitmap;
                 ChatAvatarPreviewBitmap = null;
@@ -371,7 +368,6 @@ public partial class MainWindowViewModel : ViewModelBase
             }
 
             ActivePersonaName = target.Name;
-            ChatMacroProcessor.UserName = target.Name;
             UserAvatarPath = target.AvatarPath;
             UserAvatarBitmap = target.AvatarBitmap;
             ChatAvatarPreviewBitmap = null;

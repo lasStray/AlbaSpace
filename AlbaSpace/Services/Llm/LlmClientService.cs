@@ -254,21 +254,21 @@ public class LlmClientService
 
         var historicalSystemMessages = history
             .Where(message => message.Role == MessageRole.System && !string.IsNullOrWhiteSpace(message.Content))
-            .Select(message => ChatMacroProcessor.Apply(message.Content.Trim()))
+            .Select(message => ChatMacroProcessor.Apply(message.Content.Trim(), genSettings.MacroContext))
             .Where(text => !string.IsNullOrWhiteSpace(text))
             .ToList();
 
         var systemSegments = new List<(string Source, string Content)>();
         if (!string.IsNullOrWhiteSpace(genSettings.SystemPrompt))
         {
-            var appliedSys = ChatMacroProcessor.Apply(genSettings.SystemPrompt.Trim());
+            var appliedSys = ChatMacroProcessor.Apply(genSettings.SystemPrompt.Trim(), genSettings.MacroContext);
             if (!string.IsNullOrWhiteSpace(appliedSys))
                 systemSegments.Add(("Системный промпт и Архив", appliedSys));
         }
 
         if (!string.IsNullOrWhiteSpace(characterPrompt))
         {
-            var appliedChar = ChatMacroProcessor.Apply(characterPrompt.Trim());
+            var appliedChar = ChatMacroProcessor.Apply(characterPrompt.Trim(), genSettings.MacroContext);
             if (!string.IsNullOrWhiteSpace(appliedChar))
                 systemSegments.Add(("Карточка персонажа", appliedChar));
         }
@@ -309,7 +309,7 @@ public class LlmClientService
         }
 
         var injections = genSettings.Injections
-            .Select(i => i with { Content = ChatMacroProcessor.Apply(i.Content).Trim() })
+            .Select(i => i with { Content = ChatMacroProcessor.Apply(i.Content, genSettings.MacroContext).Trim() })
             .Where(i => i.Content.Length > 0)
             .ToList();
 
@@ -348,8 +348,8 @@ public class LlmClientService
             }
         }
 
-        var charSpeaker = string.IsNullOrWhiteSpace(ChatMacroProcessor.CharName) ? "Персонаж" : ChatMacroProcessor.CharName.Trim();
-        var userSpeaker = string.IsNullOrWhiteSpace(ChatMacroProcessor.UserName) ? "Пользователь" : ChatMacroProcessor.UserName.Trim();
+        var charSpeaker = string.IsNullOrWhiteSpace(genSettings.MacroContext.CharacterName) ? "Персонаж" : genSettings.MacroContext.CharacterName.Trim();
+        var userSpeaker = string.IsNullOrWhiteSpace(genSettings.MacroContext.UserName) ? "Пользователь" : genSettings.MacroContext.UserName.Trim();
 
         var historyMessages = new List<ApiMessage>();
         var historyDrafts = new List<(string Role, string Source, string Content)>();
@@ -367,7 +367,7 @@ public class LlmClientService
                 _ => "user"
             };
 
-            var appliedContent = ChatMacroProcessor.Apply(m.Content);
+            var appliedContent = ChatMacroProcessor.Apply(m.Content, genSettings.MacroContext);
             var isPrefillTrailing = isContinue && genSettings.ContinuePrefill && idx == trimmedHistory.Count - 1 && m.Role == MessageRole.Assistant;
             var formattedContent = ApplyCharacterNameInsertion(
                 appliedContent,

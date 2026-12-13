@@ -336,6 +336,8 @@
                                                 </Grid>
 
                                                 <controls:MarkdownView Source="{Binding Content}"
+                                                                    MacroUserName="{Binding $parent[UserControl].DataContext.ActivePersonaName}"
+                                                                    MacroCharacterName="{Binding $parent[UserControl].DataContext.SelectedChat.CharacterName}"
                                                                     FontSize="{Binding Source={x:Static svc:ChatAppearanceSettings.Instance}, Path=FontSize}" LineHeight="{Binding Source={x:Static svc:ChatAppearanceSettings.Instance}, Path=LineHeight}"
                                                                     Foreground="{Binding Source={x:Static svc:ChatAppearanceSettings.Instance}, Path=TextBrush}"
                                                                     IsVisible="{Binding !IsEditing}"/>
