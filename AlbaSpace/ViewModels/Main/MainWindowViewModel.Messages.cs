@@ -142,6 +142,7 @@ public partial class MainWindowViewModel : ViewModelBase
             lastBot.Content = merged;
             lastBot.GenerationSeconds = originalSeconds + sw.Elapsed.TotalSeconds;
             await _db.UpdateMessageContentAsync(lastBot.Id, merged, lastBot.GenerationSeconds);
+            QueueInlineImageProcessing(lastBot);
             UpdateSelectedChatMessageSummary();
             UpdateContextStats();
 
@@ -160,6 +161,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 lastBot.Content = merged;
                 lastBot.GenerationSeconds = originalSeconds + sw.Elapsed.TotalSeconds;
                 await _db.UpdateMessageContentAsync(lastBot.Id, merged, lastBot.GenerationSeconds);
+                QueueInlineImageProcessing(lastBot);
                 UpdateSelectedChatMessageSummary();
                 UpdateContextStats();
                 StatusMessage = "Продолжение остановлено (частичный ответ сохранён)";
@@ -441,6 +443,7 @@ public partial class MainWindowViewModel : ViewModelBase
             message.Content = reply;
             message.GenerationSeconds = sw.Elapsed.TotalSeconds;
             await _db.UpdateMessageContentAsync(message.Id, reply, message.GenerationSeconds);
+            QueueInlineImageProcessing(message);
             UpdateSelectedChatMessageSummary();
             UpdateContextStats();
             StatusMessage = string.Empty;
@@ -454,6 +457,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 message.Content = partial;
                 message.GenerationSeconds = sw.Elapsed.TotalSeconds;
                 await _db.UpdateMessageContentAsync(message.Id, partial, message.GenerationSeconds);
+                QueueInlineImageProcessing(message);
                 UpdateSelectedChatMessageSummary();
                 UpdateContextStats();
                 StatusMessage = "Генерация остановлена (частичный ответ сохранён)";
@@ -576,6 +580,7 @@ public partial class MainWindowViewModel : ViewModelBase
             inFeed.Content = firstNew.Content;
             inFeed.VariantIndex = firstNew.VariantIndex;
             inFeed.GenerationSeconds = firstNew.GenerationSeconds;
+            QueueInlineImageProcessing(inFeed);
 
             SwipeCount = previousCount + newVariants.Count;
             SwipePosition = previousCount;
@@ -611,6 +616,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 inFeed.Content = newVariant.Content;
                 inFeed.VariantIndex = newVariant.VariantIndex;
                 inFeed.GenerationSeconds = newVariant.GenerationSeconds;
+                QueueInlineImageProcessing(inFeed);
                 SwipeCount = previousCount + 1;
                 SwipePosition = previousCount;
                 UpdateSelectedChatMessageSummary();
@@ -681,6 +687,7 @@ public partial class MainWindowViewModel : ViewModelBase
         inFeed.VariantIndex = target.VariantIndex;
         inFeed.GenerationSeconds = target.GenerationSeconds;
         SwipePosition = newPos;
+        QueueInlineImageProcessing(inFeed);
         UpdateContextStats();
     }
 
@@ -840,6 +847,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 Messages.Add(variants[0]);
             }
 
+            QueueInlineImageProcessing(variants[0]);
             UpdateSelectedChatMessageSummary();
             UpdateContextStats();
 
@@ -867,6 +875,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 streamingPlaceholder.Content = partial;
                 streamingPlaceholder.GenerationSeconds = sw.Elapsed.TotalSeconds;
                 await _db.AddVariantsBatchAsync(new[] { streamingPlaceholder }, activeRelativeIndex: 0);
+                QueueInlineImageProcessing(streamingPlaceholder);
 
                 SwipeGroupId = streamingGroupId ?? streamingPlaceholder.GroupId;
                 SwipeCount = 1;

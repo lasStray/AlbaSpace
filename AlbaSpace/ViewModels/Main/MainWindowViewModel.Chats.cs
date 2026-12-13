@@ -159,6 +159,7 @@ public partial class MainWindowViewModel : ViewModelBase
         }
 
         foreach (var msg in history) Messages.Add(msg);
+        foreach (var msg in history) QueueInlineImageProcessing(msg);
 
         RebuildAlternateGreetingTiles(chat);
         await InitGreetingMessageAsync();

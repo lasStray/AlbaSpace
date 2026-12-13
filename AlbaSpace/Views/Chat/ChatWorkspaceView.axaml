@@ -6,8 +6,9 @@
              xmlns:controls="using:AlbaSpace.Views.Controls"
              xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
              x:Class="AlbaSpace.Views.Chat.ChatWorkspaceView"
-             x:DataType="vm:MainWindowViewModel">
-    <Border MaxWidth="{Binding Source={x:Static svc:ChatAppearanceSettings.Instance}, Path=ChatWidth}"
+                       x:DataType="vm:MainWindowViewModel">
+             <Grid>
+             <Border MaxWidth="{Binding Source={x:Static svc:ChatAppearanceSettings.Instance}, Path=ChatWidth}"
             BorderBrush="{DynamicResource Theme.BorderBrush}"
             BorderThickness="1,0,1,0"
             Background="{DynamicResource Theme.ControlSurfaceBrush}">
@@ -382,24 +383,20 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <!-- Индикатор "▸ Печатает" -->
+                        <!-- Индикатор печати персонажа -->
                         <Border Classes="mesBlock" IsVisible="{Binding IsTyping}">
-                            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
                                 <Border Width="28" Height="28" CornerRadius="14" Background="{DynamicResource Theme.AccentSoftBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1.5">
                                     <TextBlock Text="AS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Theme.ForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
-                                <TextBlock Text="▸ Печатает"
-                                           FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
-                                           FontSize="12"
-                                           Foreground="{DynamicResource Theme.ForegroundBrush}"
-                                           VerticalAlignment="Center"/>
-                                <StackPanel Orientation="Horizontal" Spacing="3" Height="16" VerticalAlignment="Center">
-                                    <Border Width="3" CornerRadius="1.5" Background="{DynamicResource Theme.ControlSurfaceBrush}" VerticalAlignment="Bottom"
-                                            Classes="bar1" Classes.typing="{Binding IsTyping}"/>
-                                    <Border Width="3" CornerRadius="1.5" Background="{DynamicResource Theme.ControlSurfaceBrush}" VerticalAlignment="Bottom"
-                                            Classes="bar2" Classes.typing="{Binding IsTyping}"/>
-                                    <Border Width="3" CornerRadius="1.5" Background="{DynamicResource Theme.ControlSurfaceBrush}" VerticalAlignment="Bottom"
-                                            Classes="bar3" Classes.typing="{Binding IsTyping}"/>
+                                <TextBlock Text="✎" FontSize="17" Foreground="{DynamicResource Theme.AccentBrush}" VerticalAlignment="Center"
+                                           Classes="typingPencil" Classes.typing="{Binding IsTyping}"/>
+                                <TextBlock Text="{Binding SelectedChat.CharacterName, FallbackValue=Персонаж}" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="печатает" FontSize="12" Foreground="{DynamicResource Theme.MutedForegroundBrush}" VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center" Margin="-7,0,0,0">
+                                    <Border Width="4" Height="4" CornerRadius="2" Background="{DynamicResource Theme.AccentBrush}" Classes="typingDot1" Classes.typing="{Binding IsTyping}"/>
+                                    <Border Width="4" Height="4" CornerRadius="2" Background="{DynamicResource Theme.AccentBrush}" Classes="typingDot2" Classes.typing="{Binding IsTyping}"/>
+                                    <Border Width="4" Height="4" CornerRadius="2" Background="{DynamicResource Theme.AccentBrush}" Classes="typingDot3" Classes.typing="{Binding IsTyping}"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -576,13 +573,20 @@
                                     </Flyout>
                                 </Button.Flyout>
                             </Button>
-                            <Button Classes="squareTool"
-                                    ToolTip.Tip="Режиссёр развилок (Roadway): 6 идей для следующего хода"
-                                    IsEnabled="{Binding HasActiveCharacterChat}"
-                                    Command="{Binding GenerateRoadwayOptionsCommand}">
-                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/git-branch.svg" Width="18" Height="18"/>
-                            </Button>
-                        </StackPanel>
+                                <Button Classes="squareTool"
+                                        ToolTip.Tip="Режиссёр развилок (Roadway): 6 идей для следующего хода"
+                                        IsEnabled="{Binding HasActiveCharacterChat}"
+                                        Command="{Binding GenerateRoadwayOptionsCommand}">
+                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/git-branch.svg" Width="18" Height="18"/>
+                                </Button>
+                                <Button Classes="squareTool"
+                                        ToolTip.Tip="Сгенерировать изображение"
+                                        Command="{Binding OpenImageGenerationDialogCommand}"
+                                        IsVisible="{Binding CanConfigureImageGeneration}"
+                                        IsEnabled="{Binding !IsBusy}">
+                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/image.svg" Width="18" Height="18"/>
+                                </Button>
+                            </StackPanel>
 
                         <!-- Поле ввода -->
                         <TextBox Grid.Column="1"
@@ -625,5 +629,52 @@
             </StackPanel>
 
         </Grid>
-    </Border>
-</UserControl>
+        </Border>
+
+        <Border Grid.Row="0" Grid.RowSpan="3" ZIndex="1000" Background="#B0000000"
+                IsVisible="{Binding IsImageGenerationDialogOpen}">
+            <Border Width="520" MaxWidth="{Binding Bounds.Width, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    MaxHeight="680" Padding="18" CornerRadius="14"
+                    BorderThickness="1" BorderBrush="{DynamicResource Theme.BorderBrush}"
+                    Background="{DynamicResource Theme.SurfaceRaisedBrush}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ScrollViewer MaxHeight="640">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Генерация изображения" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <TextBlock Text="Опишите сцену или объект. Результат появится в ленте чата." FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="iconBtn" Command="{Binding CloseImageGenerationDialogCommand}" ToolTip.Tip="Закрыть">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/close.svg" Width="16" Height="16"/>
+                            </Button>
+                        </Grid>
+                        <TextBox Classes="modern" Text="{Binding ImageGenerationPrompt}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="110" MaxHeight="220" VerticalContentAlignment="Top" PlaceholderText="Опишите желаемое изображение…"/>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Генератор" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <ComboBox Classes="modern" ItemsSource="{Binding ImageGenerationProviders}" SelectedItem="{Binding ImageGenerationProvider}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Модель / генератор" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBox Classes="modern" Text="{Binding ImageGenerationModel}" PlaceholderText="Например: gpt-image-1"/>
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Button Classes="subtle" Content="Скопировать промпт и открыть Perchance" Click="GenerateWithPerchance_Click" IsVisible="{Binding IsPerchanceProvider}"/>
+                            <Button Classes="subtle" Content="Открыть внешний генератор" Command="{Binding OpenExternalImageGeneratorCommand}" IsVisible="{Binding IsNaisteraProvider}"/>
+                            <Button Classes="subtle" Content="Настройки API…" Command="{Binding OpenImageGenerationSettingsCommand}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding ImageGenerationStatus}" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                            <Button Classes="subtle" Content="Импортировать изображение…" Padding="12,7" Click="ImportGeneratedImage_Click" IsEnabled="{Binding !IsImageGenerating}"/>
+                            <Button Classes="purpleBtn" Padding="14,7" Command="{Binding GenerateImageCommand}" IsEnabled="{Binding !IsImageGenerating}" IsVisible="{Binding !IsPerchanceProvider}">
+                                <TextBlock Text="Сгенерировать" FontSize="12"/>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+                </Border>
+            </Grid>
+        </UserControl>

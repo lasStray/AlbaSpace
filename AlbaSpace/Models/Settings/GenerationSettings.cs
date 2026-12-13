@@ -30,6 +30,23 @@ public class GenerationSettings
     public string LogitBiasData { get; set; } = "[]";
     public bool EnableMediaSending { get; set; } = true;
     public bool AllowModelMedia { get; set; }
+    public bool EnableInlineImageGeneration { get; set; }
+    public string ImageGenerationProvider { get; set; } = "OpenAI";
+    public string ImageGenerationBaseUrl { get; set; } = "https://api.openai.com/v1";
+    public bool ImageGenerationRawEndpoint { get; set; }
+    public string ImageGenerationApiKey { get; set; } = string.Empty;
+    public string ImageGenerationModel { get; set; } = "gpt-image-1";
+    public string ImageGenerationSize { get; set; } = "1024x1024";
+    public string ImageGenerationQuality { get; set; } = "medium";
+    public string ImageGenerationAspectRatio { get; set; } = "1:1";
+    public string ImageGenerationImageSize { get; set; } = "1K";
+    public string ImageGenerationNegativePrompt { get; set; } = string.Empty;
+    public int ImageGenerationSteps { get; set; } = 23;
+    public string ImageGenerationSampler { get; set; } = "k_euler_ancestral";
+    public double ImageGenerationGuidanceScale { get; set; } = 7;
+    public double ImageGenerationGuidanceRescale { get; set; }
+    public int ImageGenerationPollIntervalSeconds { get; set; } = 3;
+    public int ImageGenerationPollTimeoutSeconds { get; set; } = 600;
     public bool EnableHtmlGeneration { get; set; }
     public int HtmlAggressiveness { get; set; } = 50;
     public string HtmlGenerationMode { get; set; } = "Минимум";

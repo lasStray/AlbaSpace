@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Avalonia.Controls;
@@ -84,6 +85,37 @@ public partial class ChatWorkspaceView : UserControl
         var file = e.DataTransfer.TryGetFile();
         if (file is not null && DataContext is MainWindowViewModel vm)
             vm.NotifyFileDropped(file.Name);
+    }
+
+    private async void ImportGeneratedImage_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm) return;
+        var path = await StoragePickerHelper.PickImageAsync(this, "Выберите изображение для чата");
+        if (path is not null)
+            await vm.ImportGeneratedImageAsync(path);
+    }
+
+    private async void GenerateWithPerchance_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm || string.IsNullOrWhiteSpace(vm.ImageGenerationPrompt))
+        {
+            if (DataContext is MainWindowViewModel currentVm)
+                currentVm.ImageGenerationStatus = "Сначала введите промпт для изображения.";
+            return;
+        }
+
+        try
+        {
+            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard
+                ?? throw new InvalidOperationException("Буфер обмена недоступен.");
+            await clipboard.SetTextAsync(vm.ImageGenerationPrompt.Trim());
+            Process.Start(new ProcessStartInfo("https://perchance.org/ai-text-to-image-generator") { UseShellExecute = true });
+            vm.ImageGenerationStatus = "Промпт скопирован. В Perchance вставьте его, создайте и скачайте изображение, затем вернитесь и нажмите «Импортировать изображение».";
+        }
+        catch (Exception ex)
+        {
+            vm.ImageGenerationStatus = $"Не удалось подготовить Perchance: {ex.Message}";
+        }
     }
 
     private void ChatAvatar_PointerPressed(object? sender, PointerPressedEventArgs e)

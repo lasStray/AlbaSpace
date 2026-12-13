@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Text;
 using System.Threading.Tasks;
 using Avalonia;
@@ -6,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using AlbaSpace.Services;
 
@@ -316,8 +318,30 @@ public sealed class MarkdownView : StackPanel
 
     private void AppendImage(string url)
     {
-        if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri) ||
-            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        var source = url.Trim();
+        if (source is "[IMG:GEN]" or "[IMG:ERROR]")
+        {
+            var failed = source == "[IMG:ERROR]";
+            Children.Add(new Border
+            {
+                Background = new SolidColorBrush(Color.FromArgb(42, 120, 170, 190)),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(90, 120, 170, 190)),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(8),
+                Padding = new Thickness(12, 8),
+                Margin = new Thickness(0, 4),
+                Child = new TextBlock
+                {
+                    Text = failed ? "Не удалось сгенерировать изображение" : "Генерирую изображение…",
+                    FontSize = FontSize * 0.9,
+                    Foreground = Foreground,
+                    TextWrapping = TextWrapping.Wrap
+                }
+            });
+            return;
+        }
+
+        if (!Uri.TryCreate(source, UriKind.Absolute, out var uri))
         {
             Children.Add(new SelectableTextBlock
             {
@@ -339,7 +363,38 @@ public sealed class MarkdownView : StackPanel
             Margin = new Thickness(0, 4, 0, 4)
         };
         Children.Add(image);
-        _ = LoadImageAsync(image, uri.AbsoluteUri);
+        if (uri.Scheme == Uri.UriSchemeFile)
+            _ = LoadLocalImageAsync(image, uri.LocalPath);
+        else if (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+            _ = LoadImageAsync(image, uri.AbsoluteUri);
+        else
+            Children.Remove(image);
+    }
+
+    private async Task LoadLocalImageAsync(Image image, string path)
+    {
+        try
+        {
+            var mediaRoot = Path.GetFullPath(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "AlbaSpace", "media", "generated"))
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            var fullPath = Path.GetFullPath(path);
+            var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            if (!fullPath.StartsWith(mediaRoot, comparison) || !File.Exists(fullPath))
+            {
+                await Dispatcher.UIThread.InvokeAsync(() => Children.Remove(image));
+                return;
+            }
+
+            await using var stream = File.OpenRead(fullPath);
+            var bitmap = Bitmap.DecodeToWidth(stream, (int)ImageMaxWidth);
+            await Dispatcher.UIThread.InvokeAsync(() => image.Source = bitmap);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            await Dispatcher.UIThread.InvokeAsync(() => Children.Remove(image));
+        }
     }
 
     private async Task LoadImageAsync(Image image, string url)

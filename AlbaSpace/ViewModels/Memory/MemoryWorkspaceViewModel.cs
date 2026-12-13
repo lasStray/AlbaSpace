@@ -43,6 +43,7 @@ public sealed partial class MemoryWorkspaceViewModel : ViewModelBase
     public ObservableCollection<MemoryEntry> FilteredMemories { get; } = new();
     public ObservableCollection<PlotRoadmapNode> RoadmapNodes { get; } = new();
     public ObservableCollection<DataBankDocument> DataBankDocuments { get; } = new();
+    public ObservableCollection<DataBankGenerationDraft> DataBankGenerationDrafts { get; } = new();
     public ObservableCollection<MemoryRecallTraceItem> LastTraces { get; } = new();
     public ObservableCollection<MemorySuggestionItem> WrecSuggestions { get; } = new();
     public ObservableCollection<ConnectionProfile> AvailableProfiles => _getProfiles();
@@ -156,6 +157,12 @@ public sealed partial class MemoryWorkspaceViewModel : ViewModelBase
     public bool HasFilteredMemories => FilteredMemories.Count > 0;
     public bool HasRoadmapNodes => RoadmapNodes.Count > 0;
     public bool HasDataBankDocuments => DataBankDocuments.Count > 0;
+    public bool HasDataBankGenerationDrafts => DataBankGenerationDrafts.Count > 0;
+    public bool HasDataBankGenerationStatus => !string.IsNullOrWhiteSpace(DataBankGenerationStatus);
+    public int SelectedDataBankDraftCount => DataBankGenerationDrafts.Count(d => d.IsIncluded);
+    [ObservableProperty] private int _worldKnowledgeScopeIndex = (int)MemoryScope.Character;
+    [ObservableProperty] private string _dataBankGenerationStatus = string.Empty;
+    partial void OnDataBankGenerationStatusChanged(string value) => OnPropertyChanged(nameof(HasDataBankGenerationStatus));
 
     public string HeaderSummaryLabel => IsMemoryEnabled
         ? $"Активна · Воспоминаний: {TotalMemoriesCount} · Карта: {RoadmapNodesCount} · Data-Bank: {DataBankDocsCount} · Сэкономлено: ~{TotalTokensSaved} ток."
@@ -354,6 +361,11 @@ public sealed partial class MemoryWorkspaceViewModel : ViewModelBase
             OnPropertyChanged(nameof(DataBankChunksCount));
             OnPropertyChanged(nameof(HeaderSummaryLabel));
         };
+        DataBankGenerationDrafts.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(HasDataBankGenerationDrafts));
+            OnPropertyChanged(nameof(SelectedDataBankDraftCount));
+        };
         LastTraces.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasLastTraces));
     }
 
@@ -371,6 +383,8 @@ public sealed partial class MemoryWorkspaceViewModel : ViewModelBase
         FilteredMemories.Clear();
         RoadmapNodes.Clear();
         DataBankDocuments.Clear();
+        DataBankGenerationDrafts.Clear();
+        DataBankGenerationStatus = string.Empty;
         LastTraces.Clear();
         LastCompiledContextPreview = string.Empty;
         LastMemoryBlockTokens = 0;
@@ -1075,6 +1089,152 @@ public sealed partial class MemoryWorkspaceViewModel : ViewModelBase
     }
 
     // --- CRUD Data-Bank ---
+
+    [RelayCommand]
+    private async Task GenerateWorldKnowledgeDraftsAsync()
+    {
+        var chat = _getCurrentChat();
+        if (chat is null || IsProcessing)
+        {
+            if (chat is null)
+                ActivityStatus = "Откройте чат, чтобы собрать базу знаний мира";
+            return;
+        }
+        if (_wrecService is null)
+        {
+            ActivityStatus = "Сервис генерации базы мира недоступен";
+            return;
+        }
+
+        IsProcessing = true;
+        DataBankGenerationDrafts.Clear();
+        DataBankGenerationStatus = "Собираю карточку, память, хронологию, состояние сцены, лорбуки и существующую базу…";
+        ActivityStatus = DataBankGenerationStatus;
+        WorldKnowledgeScopeIndex = (int)(string.IsNullOrWhiteSpace(chat.CharacterName) ? MemoryScope.Chat : MemoryScope.Character);
+        try
+        {
+            var drafts = await _wrecService.GenerateWorldKnowledgeDraftsAsync(
+                chat,
+                _getCurrentMessages(),
+                AvailableProfiles.ToList(),
+                _getActiveProfile());
+            if (_getCurrentChat()?.Id != chat.Id)
+            {
+                DataBankGenerationStatus = "Генерация завершена для прежнего чата. Откройте его снова, чтобы проверить черновики.";
+                ActivityStatus = DataBankGenerationStatus;
+                return;
+            }
+
+            foreach (var draft in drafts)
+            {
+                draft.PropertyChanged += (_, args) =>
+                {
+                    if (args.PropertyName == nameof(DataBankGenerationDraft.IsIncluded))
+                        OnPropertyChanged(nameof(SelectedDataBankDraftCount));
+                };
+                DataBankGenerationDrafts.Add(draft);
+            }
+
+            DataBankGenerationStatus = drafts.Count == 0
+                ? "Новых подтверждённых сведений не найдено. Существующие документы не менялись."
+                : $"Подготовлено черновиков: {drafts.Count}. Проверьте и отредактируйте их перед индексацией.";
+            ActivityStatus = DataBankGenerationStatus;
+            _setStatus(ActivityStatus);
+        }
+        catch (Exception ex)
+        {
+            DataBankGenerationStatus = $"Ошибка генерации базы мира: {ex.Message}";
+            ActivityStatus = DataBankGenerationStatus;
+            _setStatus(ActivityStatus);
+        }
+        finally
+        {
+            IsProcessing = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveSelectedWorldKnowledgeDraftsAsync()
+    {
+        var chat = _getCurrentChat();
+        var selectedDrafts = DataBankGenerationDrafts.Where(d => d.IsIncluded).ToList();
+        if (chat is null || selectedDrafts.Count == 0 || IsProcessing)
+            return;
+
+        var scope = (MemoryScope)Math.Clamp(WorldKnowledgeScopeIndex, 0, 2);
+        var existingTitles = DataBankDocuments.Select(d => NormalizeDocumentTitleForComparison(d.Title))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var skippedTitles = new List<string>();
+        var savedCount = 0;
+        IsProcessing = true;
+        try
+        {
+            foreach (var draft in selectedDrafts)
+            {
+                if (_getCurrentChat()?.Id != chat.Id)
+                {
+                    DataBankGenerationStatus = $"Сохранено документов: {savedCount}. Остальные черновики оставлены без изменений, так как активный чат сменился.";
+                    ActivityStatus = DataBankGenerationStatus;
+                    return;
+                }
+
+                var title = draft.Title.Trim();
+                var content = draft.Content.Trim();
+                var comparisonTitle = NormalizeDocumentTitleForComparison(title);
+                if (title.Length == 0 || content.Length < 40)
+                {
+                    skippedTitles.Add(string.IsNullOrWhiteSpace(title) ? "без названия" : title);
+                    continue;
+                }
+                if (comparisonTitle.Length == 0 || !existingTitles.Add(comparisonTitle))
+                {
+                    skippedTitles.Add(title);
+                    continue;
+                }
+
+                var doc = new DataBankDocument
+                {
+                    Scope = scope,
+                    ChatId = scope == MemoryScope.Chat ? chat.Id : null,
+                    CharacterName = scope == MemoryScope.Character ? chat.CharacterName : string.Empty,
+                    Title = title,
+                    Content = content,
+                    Keywords = draft.Keywords.Trim(),
+                    IsEnabled = true
+                };
+                await _engine.SaveDataBankDocumentAsync(doc, AvailableProfiles.ToList(), _getActiveProfile());
+                DataBankDocuments.Insert(0, doc);
+                DataBankGenerationDrafts.Remove(draft);
+                savedCount++;
+            }
+
+            DataBankGenerationStatus = skippedTitles.Count == 0
+                ? $"Сохранено и проиндексировано документов: {savedCount}."
+                : $"Сохранено и проиндексировано: {savedCount}. Пропущено (пустое/невалидное содержимое или дубликат названия): {string.Join(", ", skippedTitles)}. Черновики оставлены для исправления.";
+            ActivityStatus = DataBankGenerationStatus;
+            _setStatus(ActivityStatus);
+        }
+        catch (Exception ex)
+        {
+            DataBankGenerationStatus = $"Индексирование остановлено после сохранения {savedCount} документов: {ex.Message}. Несохранённые черновики сохранены для повтора.";
+            ActivityStatus = DataBankGenerationStatus;
+            _setStatus(ActivityStatus);
+        }
+        finally
+        {
+            IsProcessing = false;
+        }
+    }
+
+    [RelayCommand]
+    private void ClearWorldKnowledgeDrafts()
+    {
+        DataBankGenerationDrafts.Clear();
+        DataBankGenerationStatus = "Черновики очищены. Документы Data-Bank не затронуты.";
+    }
+
+    private static string NormalizeDocumentTitleForComparison(string? title) =>
+        new((title ?? string.Empty).Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 
     [RelayCommand]
     private void BeginNewDataBankDoc()

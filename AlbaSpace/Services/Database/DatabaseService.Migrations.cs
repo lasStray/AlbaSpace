@@ -236,7 +236,24 @@ public partial class DatabaseService
             ("HtmlPromptAlways", "TEXT NOT NULL DEFAULT ''"),
             ("PostHistoryInstruction", "TEXT NOT NULL DEFAULT ''"),
             ("PostHistoryRole", "TEXT NOT NULL DEFAULT 'system'"),
-            ("PostHistoryDepth", "INTEGER NOT NULL DEFAULT 0")
+            ("PostHistoryDepth", "INTEGER NOT NULL DEFAULT 0"),
+            ("ImageGenerationProvider", "TEXT NOT NULL DEFAULT 'OpenAI'"),
+            ("ImageGenerationBaseUrl", "TEXT NOT NULL DEFAULT 'https://api.openai.com/v1'"),
+            ("ImageGenerationRawEndpoint", "INTEGER NOT NULL DEFAULT 0"),
+            ("ImageGenerationApiKey", "TEXT NOT NULL DEFAULT ''"),
+            ("ImageGenerationModel", "TEXT NOT NULL DEFAULT 'gpt-image-1'"),
+            ("ImageGenerationSize", "TEXT NOT NULL DEFAULT '1024x1024'"),
+            ("ImageGenerationQuality", "TEXT NOT NULL DEFAULT 'medium'"),
+            ("EnableInlineImageGeneration", "INTEGER NOT NULL DEFAULT 0"),
+            ("ImageGenerationAspectRatio", "TEXT NOT NULL DEFAULT '1:1'"),
+            ("ImageGenerationImageSize", "TEXT NOT NULL DEFAULT '1K'"),
+            ("ImageGenerationNegativePrompt", "TEXT NOT NULL DEFAULT ''"),
+            ("ImageGenerationSteps", "INTEGER NOT NULL DEFAULT 23"),
+            ("ImageGenerationSampler", "TEXT NOT NULL DEFAULT 'k_euler_ancestral'"),
+            ("ImageGenerationGuidanceScale", "REAL NOT NULL DEFAULT 7"),
+            ("ImageGenerationGuidanceRescale", "REAL NOT NULL DEFAULT 0"),
+            ("ImageGenerationPollIntervalSeconds", "INTEGER NOT NULL DEFAULT 3"),
+            ("ImageGenerationPollTimeoutSeconds", "INTEGER NOT NULL DEFAULT 600")
         };
 
         foreach (var (columnName, definition) in extraGenerationColumns)

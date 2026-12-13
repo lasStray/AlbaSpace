@@ -71,7 +71,24 @@ public partial class DatabaseService
                 HtmlPromptAlways = @HtmlPromptAlways,
                 PostHistoryInstruction = @PostHistoryInstruction,
                 PostHistoryRole = @PostHistoryRole,
-                PostHistoryDepth = @PostHistoryDepth
+                PostHistoryDepth = @PostHistoryDepth,
+                ImageGenerationProvider = @ImageGenerationProvider,
+                ImageGenerationBaseUrl = @ImageGenerationBaseUrl,
+                ImageGenerationRawEndpoint = @ImageGenerationRawEndpoint,
+                ImageGenerationApiKey = @ImageGenerationApiKey,
+                ImageGenerationModel = @ImageGenerationModel,
+                ImageGenerationSize = @ImageGenerationSize,
+                ImageGenerationQuality = @ImageGenerationQuality,
+                EnableInlineImageGeneration = @EnableInlineImageGeneration,
+                ImageGenerationAspectRatio = @ImageGenerationAspectRatio,
+                ImageGenerationImageSize = @ImageGenerationImageSize,
+                ImageGenerationNegativePrompt = @ImageGenerationNegativePrompt,
+                ImageGenerationSteps = @ImageGenerationSteps,
+                ImageGenerationSampler = @ImageGenerationSampler,
+                ImageGenerationGuidanceScale = @ImageGenerationGuidanceScale,
+                ImageGenerationGuidanceRescale = @ImageGenerationGuidanceRescale,
+                ImageGenerationPollIntervalSeconds = @ImageGenerationPollIntervalSeconds,
+                ImageGenerationPollTimeoutSeconds = @ImageGenerationPollTimeoutSeconds
             WHERE Id = @Id;
             """, settings);
     }

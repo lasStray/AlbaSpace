@@ -109,7 +109,91 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty] private bool _isMediaSendingEnabled = true;
     [ObservableProperty] private bool _allowModelMedia;
+    private bool _enableInlineImageGeneration;
+    private string _imageGenerationProvider = "OpenAI";
+    private string _imageGenerationBaseUrl = "https://api.openai.com/v1";
+    private bool _imageGenerationRawEndpoint;
+    private string _imageGenerationApiKey = string.Empty;
+    private string _imageGenerationModel = "gpt-image-1";
+    private string _imageGenerationSize = "1024x1024";
+    private string _imageGenerationQuality = "medium";
+    private string _imageGenerationAspectRatio = "1:1";
+    private string _imageGenerationImageSize = "1K";
+    private string _imageGenerationNegativePrompt = string.Empty;
+    private int _imageGenerationSteps = 23;
+    private string _imageGenerationSampler = "k_euler_ancestral";
+    private double _imageGenerationGuidanceScale = 7;
+    private double _imageGenerationGuidanceRescale;
+    private int _imageGenerationPollIntervalSeconds = 3;
+    private int _imageGenerationPollTimeoutSeconds = 600;
+    private bool _isImageGenerationSettingsOpen;
+    private bool _isImageGenerationDialogOpen;
+    private string _imageGenerationPrompt = string.Empty;
+    private string _imageGenerationStatus = string.Empty;
+    private bool _isImageGenerating;
+
+    public bool EnableInlineImageGeneration
+    {
+        get => _enableInlineImageGeneration;
+        set
+        {
+            if (!SetProperty(ref _enableInlineImageGeneration, value)) return;
+            OnManualGenerationSettingModified();
+            UpdateContextStats();
+        }
+    }
+
+    public string ImageGenerationProvider
+    {
+        get => _imageGenerationProvider;
+        set
+        {
+            if (!SetProperty(ref _imageGenerationProvider, value)) return;
+            if (value == "OpenAI") ImageGenerationBaseUrl = "https://api.openai.com/v1";
+            else if (value == "OpenRouter") ImageGenerationBaseUrl = "https://openrouter.ai/api/v1";
+            else if (value == "Gemini") ImageGenerationBaseUrl = "https://generativelanguage.googleapis.com";
+            else if (value == "Naistera") ImageGenerationBaseUrl = "https://naistera.org";
+            OnManualGenerationSettingModified();
+            OnPropertyChanged(nameof(IsImageApiProvider));
+            OnPropertyChanged(nameof(IsExternalImageProvider));
+            OnPropertyChanged(nameof(IsPerchanceProvider));
+            OnPropertyChanged(nameof(IsNaisteraProvider));
+        }
+    }
+    public string ImageGenerationBaseUrl { get => _imageGenerationBaseUrl; set { if (SetProperty(ref _imageGenerationBaseUrl, value)) OnManualGenerationSettingModified(); } }
+    public bool ImageGenerationRawEndpoint { get => _imageGenerationRawEndpoint; set { if (SetProperty(ref _imageGenerationRawEndpoint, value)) OnManualGenerationSettingModified(); } }
+    public string ImageGenerationApiKey { get => _imageGenerationApiKey; set { if (SetProperty(ref _imageGenerationApiKey, value)) OnManualGenerationSettingModified(); } }
+    public string ImageGenerationModel { get => _imageGenerationModel; set { if (SetProperty(ref _imageGenerationModel, value)) OnManualGenerationSettingModified(); } }
+    public string ImageGenerationSize { get => _imageGenerationSize; set { if (SetProperty(ref _imageGenerationSize, value)) OnManualGenerationSettingModified(); } }
+    public string ImageGenerationQuality { get => _imageGenerationQuality; set { if (SetProperty(ref _imageGenerationQuality, value)) OnManualGenerationSettingModified(); } }
+    public string ImageGenerationAspectRatio { get => _imageGenerationAspectRatio; set { if (SetProperty(ref _imageGenerationAspectRatio, value)) OnManualGenerationSettingModified(); } }
+    public string ImageGenerationImageSize { get => _imageGenerationImageSize; set { if (SetProperty(ref _imageGenerationImageSize, value)) OnManualGenerationSettingModified(); } }
+    public string ImageGenerationNegativePrompt { get => _imageGenerationNegativePrompt; set { if (SetProperty(ref _imageGenerationNegativePrompt, value)) OnManualGenerationSettingModified(); } }
+    public int ImageGenerationSteps { get => _imageGenerationSteps; set { if (SetProperty(ref _imageGenerationSteps, value)) OnManualGenerationSettingModified(); } }
+    public string ImageGenerationSampler { get => _imageGenerationSampler; set { if (SetProperty(ref _imageGenerationSampler, value)) OnManualGenerationSettingModified(); } }
+    public double ImageGenerationGuidanceScale { get => _imageGenerationGuidanceScale; set { if (SetProperty(ref _imageGenerationGuidanceScale, value)) OnManualGenerationSettingModified(); } }
+    public double ImageGenerationGuidanceRescale { get => _imageGenerationGuidanceRescale; set { if (SetProperty(ref _imageGenerationGuidanceRescale, value)) OnManualGenerationSettingModified(); } }
+    public int ImageGenerationPollIntervalSeconds { get => _imageGenerationPollIntervalSeconds; set { if (SetProperty(ref _imageGenerationPollIntervalSeconds, value)) OnManualGenerationSettingModified(); } }
+    public int ImageGenerationPollTimeoutSeconds { get => _imageGenerationPollTimeoutSeconds; set { if (SetProperty(ref _imageGenerationPollTimeoutSeconds, value)) OnManualGenerationSettingModified(); } }
+    public bool IsImageGenerationSettingsOpen { get => _isImageGenerationSettingsOpen; set => SetProperty(ref _isImageGenerationSettingsOpen, value); }
+    public bool IsImageGenerationDialogOpen { get => _isImageGenerationDialogOpen; set => SetProperty(ref _isImageGenerationDialogOpen, value); }
+    public string ImageGenerationPrompt { get => _imageGenerationPrompt; set => SetProperty(ref _imageGenerationPrompt, value); }
+    public string ImageGenerationStatus { get => _imageGenerationStatus; set => SetProperty(ref _imageGenerationStatus, value); }
+    public bool IsImageGenerating { get => _isImageGenerating; set => SetProperty(ref _isImageGenerating, value); }
     [ObservableProperty] private bool _isHtmlGenerationEnabled;
+
+    public string[] ImageGenerationProviders { get; } = { "OpenAI", "OpenAI-совместимый API", "OpenRouter", "Gemini", "Naistera", "Perchance (веб)" };
+    public ObservableCollection<string> ImageGenerationModelOptions { get; } = new() { "gpt-image-1", "dall-e-3", "dall-e-2" };
+    public string[] ImageGenerationSizes { get; } = { "1024x1024", "1024x1536", "1536x1024" };
+    public string[] ImageGenerationQualities { get; } = { "low", "medium", "high", "auto" };
+    public string[] ImageGenerationAspectRatios { get; } = { "1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9" };
+    public string[] ImageGenerationImageSizes { get; } = { "1K", "2K", "4K" };
+    public bool CanConfigureImageGeneration => IsMediaSendingEnabled;
+    public bool IsImageApiProvider => ImageGenerationProvider is "OpenAI" or "OpenAI-совместимый API" or "OpenRouter" or "Gemini" or "Naistera" or "Naistera (веб)";
+    public bool IsExternalImageProvider => !IsImageApiProvider;
+    public bool IsPerchanceProvider => ImageGenerationProvider == "Perchance (веб)";
+    public bool IsNaisteraProvider => ImageGenerationProvider is "Naistera" or "Naistera (веб)";
+
     [ObservableProperty] private double _htmlAggressiveness = 50;
     [ObservableProperty] private string _htmlGenerationMode = "Минимум";
     [ObservableProperty] private GenerationPreset? _selectedGenerationPreset;
@@ -449,14 +533,19 @@ public partial class MainWindowViewModel : ViewModelBase
     partial void OnMergeSystemMessagesChanged(bool value) => OnManualGenerationSettingModified();
     partial void OnEnableToolsChanged(bool value) => OnManualGenerationSettingModified();
     partial void OnInterleavedThinkingChanged(string value) => OnManualGenerationSettingModified();
-    partial void OnSendInlineMediaChanged(bool value) => OnManualGenerationSettingModified();
     partial void OnInlineImageQualityChanged(string value) => OnManualGenerationSettingModified();
+    partial void OnSendInlineMediaChanged(bool value) => OnManualGenerationSettingModified();
     partial void OnRequestReasoningChanged(bool value) => OnManualGenerationSettingModified();
     partial void OnReasoningEffortChanged(string value) => OnManualGenerationSettingModified();
     partial void OnVerbosityChanged(string value) => OnManualGenerationSettingModified();
     partial void OnLogitBiasPresetChanged(string value) => OnManualGenerationSettingModified();
     partial void OnLogitBiasDataChanged(string value) => OnManualGenerationSettingModified();
-    partial void OnIsMediaSendingEnabledChanged(bool value) => OnManualGenerationSettingModified();
+    partial void OnIsMediaSendingEnabledChanged(bool value)
+    {
+        OnManualGenerationSettingModified();
+        OnPropertyChanged(nameof(CanConfigureImageGeneration));
+        if (!value) EnableInlineImageGeneration = false;
+    }
     partial void OnAllowModelMediaChanged(bool value) => OnManualGenerationSettingModified();
 
     partial void OnHtmlGenerationModeChanged(string value)

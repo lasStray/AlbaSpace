@@ -663,21 +663,24 @@
             </Grid>
 
             <!-- ВКЛАДКА 3: DATA-BANK (ВЕКТОРНАЯ БАЗА ЗНАНИЙ И ДОКУМЕНТОВ) -->
-            <Grid IsVisible="{Binding IsTabDataBank}" RowDefinitions="Auto, Auto, *">
-                <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8" Margin="0,0,0,10">
+            <Grid IsVisible="{Binding IsTabDataBank}" RowDefinitions="Auto, Auto, Auto, *">
+                <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto, Auto" ColumnSpacing="8" Margin="0,0,0,10">
                     <TextBlock Grid.Column="0"
                                Text="Загружайте лор, книги мира, заметки или файлы (.txt, .md, .json) — документы автоматически режутся на чанки и индексируются для векторного RAG."
                                FontSize="12"
                                Foreground="{DynamicResource Theme.MutedForegroundBrush}"
                                VerticalAlignment="Center"
                                TextWrapping="Wrap"/>
-                    <Button Grid.Column="1" Classes="subtle" Padding="10,7" Click="ImportDataBankFile_Click" IsEnabled="{Binding !IsProcessing}">
+                    <Button Grid.Column="1" Classes="subtle" Padding="10,7" Command="{Binding GenerateWorldKnowledgeDraftsCommand}" IsEnabled="{Binding !IsProcessing}" ToolTip.Tip="Собрать проверяемые черновики из подключённых модулей мира">
+                        <TextBlock Text="Собрать базу мира" FontSize="12"/>
+                    </Button>
+                    <Button Grid.Column="2" Classes="subtle" Padding="10,7" Click="ImportDataBankFile_Click" IsEnabled="{Binding !IsProcessing}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/upload.svg" Width="14" Height="14"/>
                             <TextBlock Text="Импорт файла…" FontSize="12"/>
                         </StackPanel>
                     </Button>
-                    <Button Grid.Column="2" Classes="purpleBtn" Padding="12,7" Command="{Binding BeginNewDataBankDocCommand}">
+                    <Button Grid.Column="3" Classes="purpleBtn" Padding="12,7" Command="{Binding BeginNewDataBankDocCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/plus.svg" Width="14" Height="14"/>
                             <TextBlock Text="Новая заметка" FontSize="12"/>
@@ -713,8 +716,69 @@
                     </StackPanel>
                 </Border>
 
+                <!-- Проверка и сохранение предложенных документов -->
+                <Border Grid.Row="2"
+                        IsVisible="{Binding HasDataBankGenerationStatus}"
+                        Classes="inspCard"
+                        Padding="12"
+                        Margin="0,0,0,10">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{Binding DataBankGenerationStatus}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                   TextWrapping="Wrap"/>
+                        <Grid IsVisible="{Binding HasDataBankGenerationDrafts}" ColumnDefinitions="*, 190, Auto, Auto" ColumnSpacing="8">
+                            <TextBlock Grid.Column="0"
+                                       Text="Выберите и отредактируйте черновики. Индексация запускается только после подтверждения."
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"/>
+                            <ComboBox Grid.Column="1" Classes="modern" ItemsSource="{Binding ScopeOptions}" SelectedIndex="{Binding WorldKnowledgeScopeIndex}" HorizontalAlignment="Stretch"/>
+                            <Button Grid.Column="2" Classes="subtle" Content="Очистить" Padding="12,7" Command="{Binding ClearWorldKnowledgeDraftsCommand}"/>
+                            <Button Grid.Column="3" Classes="purpleBtn" Padding="12,7" Command="{Binding SaveSelectedWorldKnowledgeDraftsCommand}" IsEnabled="{Binding !IsProcessing}">
+                                <TextBlock Text="{Binding SelectedDataBankDraftCount, StringFormat='Индексировать ({0})'}" FontSize="12"/>
+                            </Button>
+                        </Grid>
+                        <ScrollViewer IsVisible="{Binding HasDataBankGenerationDrafts}" MaxHeight="300" Padding="0,0,4,0">
+                            <ItemsControl ItemsSource="{Binding DataBankGenerationDrafts}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:DataBankGenerationDraft">
+                                        <Border Classes="inspCard" Padding="10" Margin="0,0,0,7">
+                                            <Expander>
+                                                <Expander.Header>
+                                                    <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
+                                                        <CheckBox IsChecked="{Binding IsIncluded}" VerticalAlignment="Center"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                                    </Grid>
+                                                </Expander.Header>
+                                                <StackPanel Spacing="7" Margin="0,8,0,0">
+                                                    <TextBox Classes="modern" Text="{Binding Title}" PlaceholderText="Название документа"/>
+                                                    <TextBox Classes="modern" Text="{Binding Keywords}" PlaceholderText="Ключевые слова"/>
+                                                    <TextBox Classes="inspectorBox"
+                                                             Text="{Binding Content}"
+                                                             AcceptsReturn="True"
+                                                             TextWrapping="Wrap"
+                                                             MinHeight="90"
+                                                             MaxHeight="190"
+                                                             VerticalContentAlignment="Top"
+                                                             PlaceholderText="Содержимое документа"/>
+                                                    <TextBlock Text="{Binding SourceSummary, StringFormat='Источники: {0}'}"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                                               TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Expander>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
                 <!-- Список документов Data-Bank -->
-                <ScrollViewer Grid.Row="2" Padding="0,0,6,8">
+                <ScrollViewer Grid.Row="3" Padding="0,0,6,8">
                     <StackPanel Spacing="8">
                         <ItemsControl ItemsSource="{Binding DataBankDocuments}">
                             <ItemsControl.ItemTemplate>

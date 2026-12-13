@@ -62,11 +62,12 @@ public partial class MainWindowViewModel : ViewModelBase
         var compilation = _promptCompiler.Compile(allItems, SystemPrompt);
         var system = SillyTavernMacroProcessor.Apply(compilation.Text, vars, macroContext);
         var htmlInstruction = BuildHtmlGenerationInstruction();
-        if (!string.IsNullOrWhiteSpace(htmlInstruction))
+        var imageInstruction = BuildInlineImageGenerationInstruction();
+        foreach (var instruction in new[] { htmlInstruction, imageInstruction }.Where(value => !string.IsNullOrWhiteSpace(value)))
         {
             system = string.IsNullOrWhiteSpace(system)
-                ? htmlInstruction
-                : $"{system}{Environment.NewLine}{Environment.NewLine}{htmlInstruction}";
+                ? instruction
+                : $"{system}{Environment.NewLine}{Environment.NewLine}{instruction}";
         }
 
         var injections = new List<PromptInjection>();
@@ -122,6 +123,11 @@ public partial class MainWindowViewModel : ViewModelBase
 
         return string.IsNullOrWhiteSpace(raw) ? string.Empty : ChatMacroProcessor.Apply(raw.Trim());
     }
+
+    private string BuildInlineImageGenerationInstruction() =>
+        EnableInlineImageGeneration && IsMediaSendingEnabled && !IsPerchanceProvider
+            ? "When a scene would benefit from an illustration, you may insert one inline image using exactly this HTML form: <img data-iig-instruction='{\"prompt\":\"A concise visual description of the scene\",\"style\":\"optional visual style\",\"aspect_ratio\":\"16:9\",\"image_size\":\"1K\"}' src=\"[IMG:GEN]\">. Keep the data-iig-instruction value valid JSON, use single quotes around that JSON attribute, encode apostrophes inside JSON strings as \\u0027, and put the image at the exact point in your reply where it belongs. Do not output an image tag unless an image is useful; limit to 3 images per reply. Never use code fences for the tag."
+            : string.Empty;
 
     private string BuildEffectiveSystemPrompt() => BuildPromptParts().System;
 
@@ -1001,6 +1007,23 @@ public partial class MainWindowViewModel : ViewModelBase
             MaxContextTokens = ContextLimit,
             EnableMediaSending = IsMediaSendingEnabled,
             AllowModelMedia = AllowModelMedia,
+            EnableInlineImageGeneration = EnableInlineImageGeneration,
+            ImageGenerationProvider = ImageGenerationProvider,
+            ImageGenerationBaseUrl = ImageGenerationBaseUrl,
+            ImageGenerationRawEndpoint = ImageGenerationRawEndpoint,
+            ImageGenerationApiKey = ImageGenerationApiKey,
+            ImageGenerationModel = ImageGenerationModel,
+            ImageGenerationSize = ImageGenerationSize,
+            ImageGenerationQuality = ImageGenerationQuality,
+            ImageGenerationAspectRatio = ImageGenerationAspectRatio,
+            ImageGenerationImageSize = ImageGenerationImageSize,
+            ImageGenerationNegativePrompt = ImageGenerationNegativePrompt,
+            ImageGenerationSteps = Math.Clamp(ImageGenerationSteps, 1, 150),
+            ImageGenerationSampler = ImageGenerationSampler,
+            ImageGenerationGuidanceScale = Math.Clamp(ImageGenerationGuidanceScale, 0, 50),
+            ImageGenerationGuidanceRescale = Math.Clamp(ImageGenerationGuidanceRescale, 0, 1),
+            ImageGenerationPollIntervalSeconds = Math.Clamp(ImageGenerationPollIntervalSeconds, 1, 30),
+            ImageGenerationPollTimeoutSeconds = Math.Clamp(ImageGenerationPollTimeoutSeconds, 30, 900),
             OfferStartupMessageTranslation = OfferStartupMessageTranslation,
             StartupTranslationProvider = "Google Translate",
             MainCharacterName = _mainCharacterName,

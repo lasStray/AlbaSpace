@@ -915,6 +915,7 @@ public class LlmClientService
         LogitBiasData = s.LogitBiasData,
         EnableMediaSending = s.EnableMediaSending,
         AllowModelMedia = s.AllowModelMedia,
+        EnableInlineImageGeneration = s.EnableInlineImageGeneration,
         EnableHtmlGeneration = s.EnableHtmlGeneration,
         HtmlAggressiveness = s.HtmlAggressiveness,
         HtmlGenerationMode = s.HtmlGenerationMode,

@@ -1168,28 +1168,34 @@
                                     </Border>
                                 </StackPanel>
                                 <Border Classes="genDivider"/>
-                                <!-- Включить мультимедиа в чате (плейсхолдер) -->
+                                <!-- Управление изображениями чата и inline-генерацией -->
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="58" Margin="0,8">
                                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock Text="Включить мультимедиа в чате" Classes="genRowTitle"/>
-                                            <Border Background="#233944"
-                                                    CornerRadius="5"
-                                                    Padding="6,2"
-                                                    VerticalAlignment="Center">
-                                                <TextBlock Text="Плейсхолдер"
-                                                           FontSize="10"
-                                                           FontWeight="Medium"
-                                                           Foreground="#AEE4EB"/>
-                                            </Border>
-                                        </StackPanel>
-                                        <TextBlock Text="Разрешает отправку и отображение мультимедиа в чате. Детальные блоки настройки появятся в следующих обновлениях."
+                                        <TextBlock Text="Включить мультимедиа в чате" Classes="genRowTitle"/>
+                                        <TextBlock Text="Разрешает добавлять и отображать изображения в чате."
                                                    Classes="genRowDesc"/>
                                     </StackPanel>
                                     <CheckBox Grid.Column="1"
                                               Classes="genCheck"
                                               IsChecked="{Binding IsMediaSendingEnabled}"/>
                                 </Grid>
+                                <Border Classes="genDivider"/>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="58" Margin="0,8">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="Генерировать inline-изображения из ответа модели" Classes="genRowTitle"/>
+                                        <TextBlock Text="Обрабатывает маркеры data-iig-instruction и заменяет их изображениями в том же сообщении."
+                                                   Classes="genRowDesc" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1"
+                                              Classes="genCheck"
+                                              IsEnabled="{Binding IsMediaSendingEnabled}"
+                                              IsChecked="{Binding EnableInlineImageGeneration}"/>
+                                </Grid>
+                                <Button Classes="genLinkBadge"
+                                        HorizontalAlignment="Left"
+                                        Content="Настроить генерацию изображений…"
+                                        Command="{Binding OpenImageGenerationSettingsCommand}"
+                                        IsVisible="{Binding CanConfigureImageGeneration}"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -1303,8 +1309,96 @@
                         Padding="16,0"
                         Content="Сохранить настройки"
                         Command="{Binding SaveGenerationSettingsCommand}"/>
-            </Grid>
-        </Border>
+                        </Grid>
+                    </Border>
 
-    </Grid>
-</UserControl>
+                    <Border Grid.Row="0" Grid.RowSpan="5" ZIndex="1000" Background="#B0000000"
+                            IsVisible="{Binding IsImageGenerationSettingsOpen}">
+                        <Border Width="560" MaxWidth="720" MaxHeight="720" Padding="18" CornerRadius="14"
+                                BorderThickness="1" BorderBrush="#547181" Background="#19252F"
+                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <ScrollViewer MaxHeight="680">
+                                <StackPanel Spacing="12">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Spacing="3">
+                                            <TextBlock Text="Генерация изображений" FontSize="19" FontWeight="SemiBold" Foreground="#F2F7FA"/>
+                                            <TextBlock Text="Ответ модели сохраняется как есть; после генерации маркер заменяется локальным изображением. Ключи подключения сохраняются в базе AlbaSpace."
+                                                       FontSize="11.5" Foreground="#A0B5C0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="genCloseBtn" Command="{Binding CloseImageGenerationSettingsCommand}" ToolTip.Tip="Закрыть">
+                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/close.svg" Width="16" Height="16"/>
+                                        </Button>
+                                    </Grid>
+                                    <StackPanel Spacing="5">
+                                        <TextBlock Text="Провайдер" Classes="genRowTitle"/>
+                                        <ComboBox Classes="genCombo" ItemsSource="{Binding ImageGenerationProviders}" SelectedItem="{Binding ImageGenerationProvider}"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="8" IsVisible="{Binding IsImageApiProvider}">
+                                        <TextBlock Text="OpenAI Images API, OpenRouter, Gemini (generateContent) и Naistera (API с polling); произвольные OpenAI-compatible endpoints можно указать вручную."
+                                                   Classes="genRowDesc" TextWrapping="Wrap"/>
+                                        <TextBox Classes="genInput" Text="{Binding ImageGenerationBaseUrl}" PlaceholderText="Base URL, например https://api.openai.com/v1"/>
+                                        <CheckBox Classes="genCheck" Content="Использовать URL как полный endpoint (raw)" IsChecked="{Binding ImageGenerationRawEndpoint}"/>
+                                        <TextBox Classes="genInput" Text="{Binding ImageGenerationApiKey}" PasswordChar="●" PlaceholderText="Bearer API-ключ или токен"/>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <TextBox Classes="genInput" Text="{Binding ImageGenerationModel}" PlaceholderText="Модель генерации"/>
+                                            <Button Grid.Column="1" Classes="genBtn" Content="Загрузить модели" Command="{Binding LoadImageGenerationModelsCommand}"/>
+                                        </Grid>
+                                        <ComboBox Classes="genCombo" ItemsSource="{Binding ImageGenerationModelOptions}" SelectedItem="{Binding ImageGenerationModel}"/>
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="Размер для Images API" Classes="genRowDesc"/>
+                                                <ComboBox Classes="genCombo" ItemsSource="{Binding ImageGenerationSizes}" SelectedItem="{Binding ImageGenerationSize}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="4">
+                                                <TextBlock Text="Качество" Classes="genRowDesc"/>
+                                                <ComboBox Classes="genCombo" ItemsSource="{Binding ImageGenerationQualities}" SelectedItem="{Binding ImageGenerationQuality}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="Соотношение сторон" Classes="genRowDesc"/>
+                                                <ComboBox Classes="genCombo" ItemsSource="{Binding ImageGenerationAspectRatios}" SelectedItem="{Binding ImageGenerationAspectRatio}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="4">
+                                                <TextBlock Text="Размер image output" Classes="genRowDesc"/>
+                                                <ComboBox Classes="genCombo" ItemsSource="{Binding ImageGenerationImageSizes}" SelectedItem="{Binding ImageGenerationImageSize}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBox Classes="genInput" Height="NaN" MinHeight="64" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                                                 Text="{Binding ImageGenerationNegativePrompt}" PlaceholderText="Негативный промпт (поддержка зависит от API)"/>
+                                        <StackPanel Spacing="4" IsVisible="{Binding IsNaisteraProvider}">
+                                            <TextBlock Text="Naistera: шаги, sampler, guidance и polling" Classes="genRowDesc"/>
+                                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                                <TextBox Classes="genNumInput" Text="{Binding ImageGenerationSteps}" Watermark="Шаги, 23"/>
+                                                <TextBox Grid.Column="1" Classes="genInput" Text="{Binding ImageGenerationSampler}" Watermark="Sampler"/>
+                                            </Grid>
+                                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                                <TextBox Classes="genNumInput" Text="{Binding ImageGenerationGuidanceScale}" Watermark="Guidance scale"/>
+                                                <TextBox Grid.Column="1" Classes="genNumInput" Text="{Binding ImageGenerationGuidanceRescale}" Watermark="Guidance rescale"/>
+                                            </Grid>
+                                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                                <TextBox Classes="genNumInput" Text="{Binding ImageGenerationPollIntervalSeconds}" Watermark="Интервал, 3"/>
+                                                <TextBox Grid.Column="1" Classes="genNumInput" Text="{Binding ImageGenerationPollTimeoutSeconds}" Watermark="Таймаут, 600"/>
+                                            </Grid>
+                                        </StackPanel>
+                                        <TextBlock Text="Модели OpenAI-compatible используют /images/generations; OpenRouter и Naistera имеют собственные протоколы. Perchance доступен только через сайт и ручной импорт."
+                                                   Classes="genRowDesc" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="8" IsVisible="{Binding IsPerchanceProvider}">
+                                        <Border Background="#233944" CornerRadius="8" Padding="10">
+                                            <TextBlock Text="Perchance работает через браузер: в окне генерации чата промпт копируется автоматически. Создайте и скачайте изображение на сайте, затем импортируйте его в чат. Автоматическая inline-обработка доступна у API-провайдеров."
+                                                       FontSize="11.5" Foreground="#C6D7DE" TextWrapping="Wrap"/>
+                                        </Border>
+                                        <Button Classes="genBtn" HorizontalAlignment="Left" Content="Открыть Perchance" Command="{Binding OpenExternalImageGeneratorCommand}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding ImageGenerationStatus}" Classes="genRowDesc" TextWrapping="Wrap"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,4,0,0">
+                                        <Button Classes="genBtn" Content="Закрыть" Command="{Binding CloseImageGenerationSettingsCommand}"/>
+                                        <Button Classes="genAccentBtn" Content="Сохранить настройки" Command="{Binding SaveImageGenerationSettingsCommand}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                    </Border>
+                </Grid>
+            </UserControl>
