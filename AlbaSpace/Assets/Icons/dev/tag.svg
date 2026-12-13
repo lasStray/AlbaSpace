@@ -1,0 +1,5 @@
+<!-- Тег / категория -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 4h6.75l9 9a2 2 0 0 1 0 2.83l-3.92 3.92a2 2 0 0 1-2.83 0l-9-9V4Z" />
+  <line x1="8" y1="8" x2="8.05" y2="8.05" />
+</svg>

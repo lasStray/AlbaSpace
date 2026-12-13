@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" fill="none">
+  <defs>
+    <radialGradient id="moonGlow" cx="52%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#8CCBD5" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#1E3F4B" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#09121A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F1D4A0" stop-opacity="0.65"/>
+      <stop offset="45%" stop-color="#D3A76B" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#D3A76B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mistBand1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8CCBD5" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#8CCBD5" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#09121A" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#16303B" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#071017" stop-opacity="0.92"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft atmospheric moon halo -->
+  <rect width="1920" height="1080" fill="url(#moonGlow)"/>
+
+  <!-- Distant mountain ridges -->
+  <path d="M0 540 Q280 410 560 470 T1180 430 T1920 490 L1920 1080 L0 1080 Z" fill="#0C1B24" opacity="0.65"/>
+  <path d="M0 610 Q380 490 790 545 T1520 505 T1920 565 L1920 1080 L0 1080 Z" fill="#09161E" opacity="0.78"/>
+
+  <!-- Distant pine forest silhouettes (left & center-left) -->
+  <g fill="#07131A" opacity="0.88">
+    <path d="M60 660 L110 470 L160 660 Z"/>
+    <path d="M130 670 L195 430 L260 670 Z"/>
+    <path d="M230 680 L285 500 L340 680 Z"/>
+    <path d="M320 670 L390 440 L460 670 Z"/>
+    <path d="M440 675 L495 510 L550 675 Z"/>
+    <path d="M560 650 L620 480 L680 650 Z"/>
+    <path d="M1320 660 L1385 455 L1450 660 Z"/>
+    <path d="M1440 670 L1510 435 L1580 670 Z"/>
+    <path d="M1560 675 L1625 480 L1690 675 Z"/>
+    <path d="M1670 670 L1750 420 L1830 670 Z"/>
+    <path d="M1790 670 L1860 470 L1930 670 Z"/>
+  </g>
+
+  <!-- Traditional pavilion / teahouse silhouette on right -->
+  <g fill="#0A1922" opacity="0.85">
+    <path d="M1260 595 Q1430 565 1620 595 L1595 620 L1285 620 Z"/>
+    <path d="M1310 560 Q1430 538 1560 560 L1540 582 L1330 582 Z"/>
+    <rect x="1325" y="618" width="230" height="120"/>
+    <!-- Warm shoji window glow -->
+    <rect x="1352" y="638" width="44" height="58" fill="#8CCBD5" opacity="0.16"/>
+    <rect x="1408" y="638" width="44" height="58" fill="#D3A76B" opacity="0.15"/>
+    <rect x="1464" y="638" width="44" height="58" fill="#8CCBD5" opacity="0.14"/>
+  </g>
+
+  <!-- Misty pond & reflection -->
+  <rect x="0" y="705" width="1920" height="375" fill="url(#waterGrad)"/>
+  <ellipse cx="960" cy="790" rx="760" ry="42" fill="#8CCBD5" opacity="0.06"/>
+
+  <!-- Arched garden bridge silhouette -->
+  <path d="M470 775 Q740 655 1030 775 L1030 808 Q740 692 470 808 Z" fill="#08141B" opacity="0.92"/>
+  <path d="M510 745 Q740 645 990 745" stroke="#294854" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+  <g stroke="#1C3540" stroke-width="4" opacity="0.65">
+    <line x1="560" y1="726" x2="560" y2="758"/>
+    <line x1="650" y1="700" x2="650" y2="734"/>
+    <line x1="745" y1="688" x2="745" y2="722"/>
+    <line x1="840" y1="700" x2="840" y2="734"/>
+    <line x1="930" y1="726" x2="930" y2="758"/>
+  </g>
+
+  <!-- Stone lantern (Toro) on left bank with gentle warm light -->
+  <circle cx="195" cy="705" r="88" fill="url(#lanternGlow)"/>
+  <g fill="#0A1820" opacity="0.94">
+    <path d="M150 675 Q195 645 240 675 L230 688 L160 688 Z"/>
+    <rect x="172" y="688" width="46" height="34" rx="2"/>
+    <rect x="181" y="694" width="28" height="22" rx="2" fill="#E8C284" opacity="0.52"/>
+    <rect x="164" y="722" width="62" height="12" rx="3"/>
+    <rect x="181" y="734" width="28" height="74"/>
+    <path d="M152 808 L238 808 L250 835 L140 835 Z"/>
+  </g>
+
+  <!-- Foreground overhanging pine branches (top-left & top-right framing) -->
+  <g fill="#061017" opacity="0.88">
+    <path d="M-20 -10 C120 40 240 90 390 120 C310 140 230 155 150 135 C220 175 300 200 370 210 C240 225 120 205 -20 160 Z"/>
+    <path d="M-20 130 C95 165 180 215 265 250 C175 260 95 255 -20 225 Z"/>
+    <path d="M1940 -10 C1780 35 1660 85 1510 125 C1600 145 1690 155 1780 130 C1700 175 1610 198 1540 208 C1680 225 1810 205 1940 165 Z"/>
+  </g>
+
+  <!-- Low drifting mist bands -->
+  <rect x="0" y="540" width="1920" height="210" fill="url(#mistBand1)"/>
+  <ellipse cx="420" cy="690" rx="520" ry="70" fill="#8CCBD5" opacity="0.09"/>
+  <ellipse cx="1450" cy="670" rx="560" ry="75" fill="#8CCBD5" opacity="0.08"/>
+  <ellipse cx="960" cy="940" rx="820" ry="85" fill="#183440" opacity="0.22"/>
+</svg>

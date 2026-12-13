@@ -1,0 +1,6 @@
+<!-- Git-коммит / контрольная точка -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="3.25" />
+  <line x1="3.5" y1="12" x2="8.75" y2="12" />
+  <line x1="15.25" y1="12" x2="20.5" y2="12" />
+</svg>

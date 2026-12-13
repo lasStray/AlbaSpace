@@ -1,0 +1,6 @@
+<!-- Типографика / размер шрифта -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4.5 7.5v-3h15v3" />
+  <line x1="12" y1="4.5" x2="12" y2="19.5" />
+  <line x1="8.75" y1="19.5" x2="15.25" y2="19.5" />
+</svg>

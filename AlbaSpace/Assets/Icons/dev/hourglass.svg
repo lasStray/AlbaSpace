@@ -1,0 +1,6 @@
+<!-- Песочные часы (ожидание / таймаут) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 4h12M6 20h12" />
+  <path d="M7 4v3.25L12 12l5-4.75V4" />
+  <path d="M7 20v-3.25L12 12l5 4.75V20" />
+</svg>

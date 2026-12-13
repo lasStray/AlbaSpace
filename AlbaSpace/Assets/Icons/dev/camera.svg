@@ -1,0 +1,5 @@
+<!-- Камера / сделать снимок -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.5 8.5A2 2 0 0 1 5.5 6.5h2.25l1.5-2h5.5l1.5 2h2.25a2 2 0 0 1 2 2v8.75a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V8.5Z" />
+  <circle cx="12" cy="12.75" r="3.1" />
+</svg>

@@ -1,0 +1,7 @@
+<!-- Открытая дверь (комната / выход) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <line x1="3.5" y1="20" x2="20.5" y2="20" />
+  <path d="M14 5.5h3a1.5 1.5 0 0 1 1.5 1.5v13" />
+  <path d="M6 20V5.25a1 1 0 0 1 1.18-.98l6.82 1.23V20" />
+  <line x1="11" y1="12.5" x2="11" y2="12.6" />
+</svg>

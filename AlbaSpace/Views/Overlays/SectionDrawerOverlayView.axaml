@@ -1,0 +1,123 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             xmlns:sections="using:AlbaSpace.Views.Sections"
+             x:Class="AlbaSpace.Views.Overlays.SectionDrawerOverlayView"
+             x:DataType="vm:MainWindowViewModel">
+    <Grid x:Name="SectionPanel"
+          IsVisible="{Binding IsSectionPanelOpen}"
+          Background="#66000000"
+          PointerPressed="SectionPanel_PointerPressed">
+        <Border x:Name="SectionDrawerWindow"
+                Width="1162"
+                Height="600"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                IsVisible="{Binding !IsSectionGeneration}"
+                Background="{DynamicResource Theme.SurfaceRaisedBrush}"
+                BorderBrush="{DynamicResource Theme.BorderBrush}"
+                BorderThickness="1.5"
+                CornerRadius="14"
+                BoxShadow="0 20 60 0 #33000000"
+                ClipToBounds="True">
+            <Grid RowDefinitions="Auto, *">
+                <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="22,16,14,12" Background="Transparent" Cursor="SizeAll"
+                      ToolTip.Tip="Перетащите окно за шапку (двойной клик — сбросить размер и позицию)">
+                    <TextBlock Text="{Binding SectionPanelTitle}"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                               VerticalAlignment="Center"/>
+                    <Button Grid.Column="1"
+                            Classes="iconBtn"
+                            Command="{Binding CloseSectionPanelCommand}"
+                            ToolTip.Tip="Закрыть">
+                        <Canvas Width="14" Height="14">
+                            <Path Stroke="{DynamicResource Theme.ForegroundBrush}" StrokeThickness="1.6" StrokeLineCap="Round"
+                                  Data="M 2 2 L 12 12 M 12 2 L 2 12"/>
+                        </Canvas>
+                    </Button>
+                </Grid>
+                <ScrollViewer Grid.Row="1"
+                              Margin="22,0,22,22"
+                              IsVisible="{Binding !IsSectionFullBleed}">
+                    <StackPanel Spacing="16">
+                        <sections:CharacterGallerySectionView/>
+
+                        <sections:PersonaGallerySectionView/>
+
+                        <StackPanel IsVisible="{Binding IsSectionLorebooks}">
+                            <TextBlock Text="Панель лорбуков пока пуста."
+                                       FontSize="14"
+                                       Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                        </StackPanel>
+
+                        <StackPanel Spacing="8" IsVisible="{Binding IsSectionExtensions}">
+                            <TextBlock Text="Модули и инструменты"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                            <ItemsControl ItemsSource="{Binding PreviewExtensions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ExtensionPreviewItem">
+                                        <Border Classes="inspCard" Margin="0,0,0,6">
+                                            <Grid ColumnDefinitions="*, Auto">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                                    <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                                <ToggleSwitch Grid.Column="1"
+                                                              IsChecked="{Binding IsEnabled}"
+                                                              OnContent="" OffContent=""
+                                                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleExtensionItemCommand}"
+                                                              CommandParameter="{Binding}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                    </StackPanel>
+                </ScrollViewer>
+                <Grid Grid.Row="1"
+                      Margin="22,0,22,18"
+                      IsVisible="{Binding IsSectionCharacterConstructor}">
+                    <sections:CharacterConstructorSectionView DataContext="{Binding CharacterConstructor}"/>
+                </Grid>
+                <Grid Grid.Row="1"
+                      Margin="22,0,22,18"
+                      IsVisible="{Binding IsSectionMemory}">
+                    <sections:MemoryBlockSectionView DataContext="{Binding MemoryWorkspace}"/>
+                </Grid>
+                <Grid Grid.Row="1"
+                      Margin="22,0,22,18"
+                      IsVisible="{Binding IsSectionScene}">
+                    <sections:SceneStateSectionView DataContext="{Binding SceneWorkspace}"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Модальное окно настроек генерации (компактная ширина 780x680, перетаскивание и ресайз за уголок) -->
+        <Border x:Name="GenerationSettingsWindow"
+                Width="780"
+                Height="680"
+                MinWidth="620"
+                MinHeight="500"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                IsVisible="{Binding IsSectionGeneration}"
+                Background="#19252F"
+                BorderBrush="#344650"
+                BorderThickness="1"
+                CornerRadius="20"
+                BoxShadow="0 24 72 0 #66000000"
+                ClipToBounds="True">
+            <sections:GenerationSettingsSectionView/>
+        </Border>
+    </Grid>
+</UserControl>

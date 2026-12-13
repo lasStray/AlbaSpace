@@ -1,0 +1,271 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Overlays.CharacterConstructorAdvancedOverlayView"
+             x:DataType="vm:CharacterConstructorViewModel">
+    <Grid x:Name="AdvancedBackdrop"
+          IsVisible="{Binding IsAdvancedOpen}"
+          Background="#88000000"
+          PointerPressed="Backdrop_PointerPressed">
+        <Border x:Name="AdvancedWindow"
+                Width="820"
+                Height="660"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{DynamicResource Theme.SurfaceRaisedBrush}"
+                BorderBrush="{DynamicResource Theme.BorderBrush}"
+                BorderThickness="1.5"
+                CornerRadius="14"
+                BoxShadow="0 24 64 0 #44000000"
+                ClipToBounds="True">
+            <Grid RowDefinitions="Auto, *, Auto">
+                <!-- Шапка -->
+                <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="22,18,16,12" Background="Transparent" Cursor="SizeAll"
+                      ToolTip.Tip="Перетащите окно за шапку (двойной клик — сбросить размер и позицию)">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Расширенные настройки"
+                                   FontSize="19"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                        <TextBlock Text="Вторичные поля, сохраняемые в JSON-карточку формата CharaCard V2."
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Classes="iconBtn"
+                            ToolTip.Tip="Закрыть"
+                            Command="{Binding CloseAdvancedCommand}">
+                        <Canvas Width="14" Height="14">
+                            <Path Stroke="{DynamicResource Theme.ForegroundBrush}"
+                                  StrokeThickness="1.6"
+                                  StrokeLineCap="Round"
+                                  Data="M 2 2 L 12 12 M 12 2 L 2 12"/>
+                        </Canvas>
+                    </Button>
+                </Grid>
+
+                <!-- Поля -->
+                <ScrollViewer Grid.Row="1" Margin="22,0,22,12" Padding="0,0,6,0">
+                    <StackPanel Spacing="14">
+                        <Border IsVisible="{Binding HasValidationError}"
+                                Background="{DynamicResource Theme.DangerSoftBrush}"
+                                BorderBrush="{DynamicResource Theme.DangerBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="12,8">
+                            <TextBlock Text="{Binding ValidationError}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                       TextWrapping="Wrap"/>
+                        </Border>
+
+                        <!-- Скрытые инструкции персонажа -->
+                        <Border Classes="inspCard" Padding="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Скрытые инструкции персонажа"
+                                           FontSize="13.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Системная инструкция (system_prompt)"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="inspectorBox"
+                                             Text="{Binding SystemPrompt}"
+                                             AcceptsReturn="True"
+                                             TextWrapping="Wrap"
+                                             MinHeight="92"
+                                             VerticalContentAlignment="Top"
+                                             PlaceholderText="Правила поведения, стиль ответов, ограничения, скрытые мотивы..."/>
+                                </StackPanel>
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Инструкции после истории (post_history_instructions)"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="inspectorBox"
+                                             Text="{Binding PostHistoryInstructions}"
+                                             AcceptsReturn="True"
+                                             TextWrapping="Wrap"
+                                             MinHeight="74"
+                                             VerticalContentAlignment="Top"
+                                             PlaceholderText="Дополнительные напоминания модели прямо перед генерацией ответа..."/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Примеры сообщений -->
+                        <Border Classes="inspCard" Padding="16">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Примеры сообщений"
+                                           FontSize="13.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <TextBlock Text="Задают тон и ритм речи персонажа (mes_example)."
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBox Classes="inspectorBox"
+                                         Text="{Binding ExampleDialogue}"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         MinHeight="110"
+                                         VerticalContentAlignment="Top"
+                                         PlaceholderText="&lt;START&gt;&#x0a;{{user}}: Как давно ты здесь?&#x0a;{{char}}: Дольше, чем хочется признавать."/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Привязываемый лорбук -->
+                        <Border Classes="inspCard" Padding="16">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
+                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/06-lorebook.svg" Width="18" Height="18" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="Привязываемый лорбук (character_book)"
+                                               FontSize="13.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
+                                    <TextBox Grid.Column="0"
+                                             Classes="modern"
+                                             Text="{Binding LorebookName}"
+                                             PlaceholderText="Название лорбука (опционально)"/>
+                                    <Button Grid.Column="1"
+                                            Classes="subtle"
+                                            Padding="12,7"
+                                            Click="AttachLorebook_Click">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/upload.svg" Width="14" Height="14"/>
+                                            <TextBlock Text="Загрузить JSON…" FontSize="12" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="2"
+                                            Classes="danger"
+                                            Padding="10,7"
+                                            IsVisible="{Binding HasAttachedLorebookFile}"
+                                            Command="{Binding ClearAttachedLorebookCommand}"
+                                            Content="Открепить"/>
+                                </Grid>
+
+                                <Border IsVisible="{Binding HasAttachedLorebookFile}"
+                                        Background="{DynamicResource Theme.AccentSoftBrush}"
+                                        BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="10,7">
+                                    <StackPanel Spacing="1">
+                                        <TextBlock Text="{Binding AttachedLorebookFileName}"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        <TextBlock Text="{Binding AttachedLorebookSummary}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border IsVisible="{Binding HasLorebookError}"
+                                        Background="{DynamicResource Theme.DangerSoftBrush}"
+                                        BorderBrush="{DynamicResource Theme.DangerBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="10,7">
+                                    <TextBlock Text="{Binding LorebookError}"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                               TextWrapping="Wrap"/>
+                                </Border>
+
+                                <ItemsControl ItemsSource="{Binding LorebookEntries}"
+                                              IsVisible="{Binding HasLorebookEntries}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ConstructorLorebookEntryItem">
+                                            <Border Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                                                    BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="10"
+                                                    Padding="12"
+                                                    Margin="0,0,0,10">
+                                                <StackPanel Spacing="8">
+                                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
+                                                        <CheckBox Grid.Column="0"
+                                                                  IsChecked="{Binding Enabled}"
+                                                                  ToolTip.Tip="Включена"/>
+                                                        <TextBox Grid.Column="1"
+                                                                 Classes="modern"
+                                                                 Text="{Binding Comment}"
+                                                                 PlaceholderText="Название записи (опционально)"/>
+                                                        <Button Grid.Column="2"
+                                                                Classes="inspTinyBtn"
+                                                                Width="26"
+                                                                Height="26"
+                                                                ToolTip.Tip="Удалить запись"
+                                                                Command="{Binding $parent[ItemsControl].((vm:CharacterConstructorViewModel)DataContext).RemoveLorebookEntryCommand}"
+                                                                CommandParameter="{Binding}">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="14" Height="14"/>
+                                                        </Button>
+                                                    </Grid>
+                                                    <TextBox Classes="modern"
+                                                             Text="{Binding Keys}"
+                                                             PlaceholderText="Ключевые слова через запятую (пусто — запись активна всегда)"/>
+                                                    <TextBox Classes="modern"
+                                                             Text="{Binding Content}"
+                                                             AcceptsReturn="True"
+                                                             TextWrapping="Wrap"
+                                                             MinHeight="68"
+                                                             VerticalContentAlignment="Top"
+                                                             PlaceholderText="Текст факта, локации или правила мира..."/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Button Classes="subtle"
+                                        HorizontalAlignment="Left"
+                                        Padding="12,6"
+                                        Command="{Binding AddLorebookEntryCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/plus.svg" Width="14" Height="14"/>
+                                        <TextBlock Text="Добавить запись лорбука" FontSize="12" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Нижняя панель -->
+                <Border Grid.Row="2"
+                        BorderBrush="{DynamicResource Theme.DividerBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="22,14,28,14">
+                    <Grid ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="10">
+                        <Button Grid.Column="0"
+                                Classes="subtle"
+                                Padding="12,8"
+                                Click="ExportJson_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/download.svg" Width="15" Height="15"/>
+                                <TextBlock Text="Сохранить JSON…" FontSize="12" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="1"
+                                Classes="danger"
+                                Padding="12,8"
+                                Command="{Binding ResetFormCommand}"
+                                Content="Очистить форму"/>
+                        <Button Grid.Column="3"
+                                Classes="accentCta"
+                                MinWidth="120"
+                                Padding="18,8"
+                                Command="{Binding CloseAdvancedCommand}"
+                                Content="Готово"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

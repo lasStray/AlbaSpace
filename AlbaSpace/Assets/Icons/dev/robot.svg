@@ -1,0 +1,7 @@
+<!-- Бот / автономный агент -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="4" y="8" width="16" height="11.5" rx="3" />
+  <line x1="12" y1="8" x2="12" y2="4.5" />
+  <path d="M9 12.75v1M15 12.75v1" />
+  <line x1="9.5" y1="16.25" x2="14.5" y2="16.25" />
+</svg>

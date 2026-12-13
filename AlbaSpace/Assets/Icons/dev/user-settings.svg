@@ -1,0 +1,7 @@
+<!-- Настройки пользователя (силуэт и шестерёнка) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="8.75" cy="7.75" r="3.25" />
+  <path d="M3.25 19.5c0-2.95 2.46-4.75 5.5-4.75.47 0 .92.05 1.35.14" />
+  <circle cx="16.6" cy="15.6" r="2.6" />
+  <path d="M16.6 11.65V13M16.6 18.2v1.35M13.18 13.62l1.17.68M18.85 16.9l1.17.68M20.02 13.62l-1.17.68M14.35 16.9l-1.17.68" />
+</svg>

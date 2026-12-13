@@ -1,0 +1,668 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Sections.SceneStateSectionView"
+             x:DataType="vm:SceneWorkspaceViewModel">
+    <Grid RowDefinitions="Auto, Auto, Auto, *">
+        <!-- Верхняя шапка Сводки текущей сцены -->
+        <Border Grid.Row="0"
+                Classes="inspCard"
+                Padding="14,12"
+                Margin="0,0,0,10">
+            <Grid ColumnDefinitions="Auto, *, Auto, Auto, Auto, Auto" ColumnSpacing="8">
+                <Border Grid.Column="0"
+                        Width="38"
+                        Height="38"
+                        CornerRadius="10"
+                        Background="{DynamicResource Theme.AccentSoftBrush}"
+                        BorderBrush="{DynamicResource Theme.BorderBrush}"
+                        BorderThickness="1"
+                        VerticalAlignment="Center">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/map-pin.svg"
+                             Width="20" Height="20"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center"/>
+                </Border>
+
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="Сводка текущей сцены · Модульный трекер мира и RPG (0 токенов при выключении)"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding HeaderSummaryLabel}"
+                               FontSize="11.5"
+                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+
+                <Button Grid.Column="2"
+                        Classes="purpleBtn"
+                        Padding="11,7"
+                        IsEnabled="{Binding !IsBusy}"
+                        Command="{Binding SyncFromChatCommand}"
+                        ToolTip.Tip="Проанализировать последние реплики (Change-Driven AI) и обновить сцену, одежду, инвентарь и RPG">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/bolt.svg" Width="14" Height="14"/>
+                        <TextBlock Text="Синхронизировать из чата" FontSize="12" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Column="3"
+                        Classes="subtle"
+                        Padding="10,7"
+                        IsEnabled="{Binding !IsBusy}"
+                        Command="{Binding SaveSceneCommand}"
+                        ToolTip.Tip="Сохранить изменения и синхронизировать с Блоком Памяти">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/save.svg" Width="14" Height="14"/>
+                        <TextBlock Text="Сохранить" FontSize="12" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Column="4"
+                        Classes="subtle"
+                        Padding="10,7"
+                        Command="{Binding OpenPromptInspectorCommand}"
+                        ToolTip.Tip="Открыть Инспектор всего промпта, чтобы проверить финальную инъекцию сцены">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/code.svg" Width="14" Height="14"/>
+                        <TextBlock Text="Инспектор" FontSize="12" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <ToggleSwitch Grid.Column="5"
+                              IsChecked="{Binding IsSceneInjectionEnabled}"
+                              OnContent="Вкл"
+                              OffContent="Выкл"
+                              VerticalAlignment="Center"
+                              ToolTip.Tip="Включить или выключить инъекцию Сводки текущей сцены в промпт"/>
+            </Grid>
+        </Border>
+
+        <!-- Вкладки Сводки текущей сцены -->
+        <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Classes="subtle" Classes.active="{Binding IsTabSummary}" Command="{Binding SelectTabCommand}" CommandParameter="0" Padding="11,7" Margin="0,0,6,4">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/compass.svg" Width="14" Height="14"/>
+                    <TextBlock Text="Сводка и модули" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="subtle" Classes.active="{Binding IsTabCharacters}" Command="{Binding SelectTabCommand}" CommandParameter="1" Padding="11,7" Margin="0,0,6,4">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/users.svg" Width="14" Height="14"/>
+                    <TextBlock Text="Персонажи, NPC и Репутация" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="subtle" Classes.active="{Binding IsTabInventory}" Command="{Binding SelectTabCommand}" CommandParameter="2" Padding="11,7" Margin="0,0,6,4">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/shopping-bag.svg" Width="14" Height="14"/>
+                    <TextBlock Text="Инвентарь и Деньги" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="subtle" Classes.active="{Binding IsTabRpg}" Command="{Binding SelectTabCommand}" CommandParameter="3" Padding="11,7" Margin="0,0,6,4">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/sword.svg" Width="14" Height="14"/>
+                    <TextBlock Text="RPG и Навыки" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="subtle" Classes.active="{Binding IsTabAgenda}" Command="{Binding SelectTabCommand}" CommandParameter="4" Padding="11,7" Margin="0,0,6,4">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/flag.svg" Width="14" Height="14"/>
+                    <TextBlock Text="Квесты и Крючки" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="subtle" Classes.active="{Binding IsTabPrompts}" Command="{Binding SelectTabCommand}" CommandParameter="5" Padding="11,7" Margin="0,0,6,4">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/code.svg" Width="14" Height="14"/>
+                    <TextBlock Text="Промпты сцены" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="subtle" Command="{Binding OpenMemoryBlockCommand}" Padding="11,7" Margin="0,0,0,4"
+                    ToolTip.Tip="Перейти в Блок Памяти (синхронизировано со Сводкой сцены)">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/brain.svg" Width="14" Height="14"/>
+                    <TextBlock Text="В Блок Памяти →" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </WrapPanel>
+
+        <!-- Статусная строка -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource Theme.AccentSoftBrush}"
+                BorderBrush="{DynamicResource Theme.BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="10,6"
+                Margin="0,0,0,10">
+            <TextBlock Text="{Binding StatusBanner}"
+                       FontSize="11.5"
+                       Foreground="{DynamicResource Theme.ForegroundBrush}"
+                       TextTrimming="CharacterEllipsis"/>
+        </Border>
+
+        <!-- ==================== ВКЛАДКА 0: Сводка и модули ==================== -->
+        <ScrollViewer Grid.Row="3" IsVisible="{Binding IsTabSummary}">
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="12">
+                <!-- Левая колонка: Включение/выключение модулей + Таймлайн/Локация -->
+                <StackPanel Grid.Column="0" Spacing="10">
+                    <Border Classes="inspCard" Padding="14">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Активные модули инъекции (выключенные = 0 токенов)"
+                                       FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                            <Grid ColumnDefinitions="*, *" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+                                <CheckBox Grid.Row="0" Grid.Column="0" IsChecked="{Binding EnableTimelineTracking}" Content="Таймлайн и локация"/>
+                                <CheckBox Grid.Row="0" Grid.Column="1" IsChecked="{Binding EnableCostumeAndStateLock}" Content="Персонажи и Costume Lock"/>
+                                <CheckBox Grid.Row="1" Grid.Column="0" IsChecked="{Binding EnableNpcAndReputation}" Content="NPC и Репутация"/>
+                                <CheckBox Grid.Row="1" Grid.Column="1" IsChecked="{Binding EnableInventoryTracking}" Content="Инвентарь (3 уровня)"/>
+                                <CheckBox Grid.Row="2" Grid.Column="0" IsChecked="{Binding EnableCurrencyTracking}" Content="Деньги и кошельки"/>
+                                <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding EnableRpgMechanics}" Content="RPG (HP/MP/Ур/Атрибуты)"/>
+                                <CheckBox Grid.Row="3" Grid.Column="0" IsChecked="{Binding EnableSkillsTracking}" Content="Навыки и умения"/>
+                                <CheckBox Grid.Row="3" Grid.Column="1" IsChecked="{Binding EnableAgendaAndQuests}" Content="Квесты и Крючки"/>
+                                <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" IsChecked="{Binding AutoSyncSceneWithChat}" Content="Авто-синхронизация сцены при обновлении памяти"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="inspCard" Padding="14">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Таймлайн, локация и сводка сцены (синхронизировано с Блоком Памяти)"
+                                       FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+
+                            <Grid ColumnDefinitions="90, *, *" ColumnSpacing="8">
+                                <StackPanel Grid.Column="0" Spacing="3">
+                                    <TextBlock Text="День #" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="modern" Text="{Binding CurrentDayNumber, UpdateSourceTrigger=LostFocus}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="3">
+                                    <TextBlock Text="Внутриигровая дата" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Text="{Binding CurrentInWorldDate}" PlaceholderText="14 октября, год 412"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="3">
+                                    <TextBlock Text="Время суток / часы" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Text="{Binding CurrentInWorldTime}" PlaceholderText="Поздний вечер, ~22:30"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*, *" ColumnSpacing="8">
+                                <StackPanel Grid.Column="0" Spacing="3">
+                                    <TextBlock Text="Иерархия локации (через ·)" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Text="{Binding CurrentLocation}" PlaceholderText="Столица · Таверна «Старый якорь» · Зал"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="3">
+                                    <TextBlock Text="Атмосфера и погода" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Text="{Binding CurrentAtmosphere}" PlaceholderText="Напряжённо, за окном ливень"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Актуальная сводка текущей сцены" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBox Text="{Binding SceneSummary}"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         MinHeight="84"
+                                         PlaceholderText="Краткое фактическое описание того, что происходит прямо сейчас (без абстракций)..."/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Правая колонка: Continuity Guard + Живой предпросмотр инъекции -->
+                <StackPanel Grid.Column="1" Spacing="10">
+                    <Border Classes="inspCard" Padding="14" IsVisible="{Binding HasContinuityWarnings}">
+                        <StackPanel Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/shield-alert.svg" Width="15" Height="15"/>
+                                <TextBlock Text="Continuity Guard — проверка логики сцены"
+                                           FontSize="13" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding ContinuityWarnings}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Border Background="{DynamicResource Theme.AccentSoftBrush}" CornerRadius="6" Padding="8,5" Margin="0,0,0,4">
+                                            <TextBlock Text="{Binding}" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="inspCard" Padding="14">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <TextBlock Text="{Binding EstimatedSceneTokens, StringFormat='Предпросмотр инъекции сцены (~{0} ток.)'}"
+                                           FontSize="13" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                           VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Classes="subtle" Padding="8,4" Command="{Binding RefreshPreviewCommand}" Content="Обновить"/>
+                            </Grid>
+                            <TextBox Text="{Binding CompiledPreviewText}"
+                                     IsReadOnly="True"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     FontFamily="Consolas, Monospace"
+                                     FontSize="11.5"
+                                     MinHeight="280"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- ==================== ВКЛАДКА 1: Персонажи, NPC и Репутация ==================== -->
+        <ScrollViewer Grid.Row="3" IsVisible="{Binding IsTabCharacters}">
+            <StackPanel Spacing="12">
+                <!-- Персонажи и Costume Lock -->
+                <Border Classes="inspCard" Padding="14">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Присутствующие персонажи и Costume Lock (инжектится ТОЛЬКО для отмеченных «В сцене»)"
+                                   FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+
+                        <Grid ColumnDefinitions="180, *, Auto" ColumnSpacing="8">
+                            <TextBox Grid.Column="0" Text="{Binding NewCharName}" PlaceholderText="Имя персонажа"/>
+                            <TextBox Grid.Column="1" Text="{Binding NewCharCostume}" PlaceholderText="Текущая одежда (Costume Lock)"/>
+                            <Button Grid.Column="2" Classes="purpleBtn" Padding="12,6" Command="{Binding AddCharacterCommand}" Content="+ Добавить"/>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding Characters}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:SceneCharacterState">
+                                    <Border Background="{DynamicResource Theme.SurfaceBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,6">
+                                        <Grid ColumnDefinitions="Auto, 150, *, *, *, Auto" ColumnSpacing="8">
+                                            <CheckBox Grid.Column="0" IsChecked="{Binding IsPresent}" Content="В сцене" VerticalAlignment="Center"/>
+                                            <TextBox Grid.Column="1" Text="{Binding Name}" PlaceholderText="Имя"/>
+                                            <TextBox Grid.Column="2" Text="{Binding Costume}" PlaceholderText="Одежда (Costume Lock)"/>
+                                            <TextBox Grid.Column="3" Text="{Binding PhysicalState}" PlaceholderText="Состояние / травмы"/>
+                                            <TextBox Grid.Column="4" Text="{Binding Mood}" PlaceholderText="Настроение"/>
+                                            <Button Grid.Column="5" Classes="iconBtn"
+                                                    Command="{Binding $parent[UserControl].((vm:SceneWorkspaceViewModel)DataContext).RemoveCharacterCommand}"
+                                                    CommandParameter="{Binding}" ToolTip.Tip="Удалить">
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="14" Height="14"/>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Реестр NPC -->
+                <Border Classes="inspCard" Padding="14">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Реестр NPC (отношение, фракция, статус)"
+                                   FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+
+                        <Grid ColumnDefinitions="170, 150, *, Auto" ColumnSpacing="8">
+                            <TextBox Grid.Column="0" Text="{Binding NewNpcName}" PlaceholderText="Имя NPC"/>
+                            <TextBox Grid.Column="1" Text="{Binding NewNpcFaction}" PlaceholderText="Фракция"/>
+                            <TextBox Grid.Column="2" Text="{Binding NewNpcAppearance}" PlaceholderText="Внешность / заметка"/>
+                            <Button Grid.Column="3" Classes="purpleBtn" Padding="12,6" Command="{Binding AddNpcCommand}" Content="+ Добавить NPC"/>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding Npcs}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:SceneNpcRecord">
+                                    <Border Background="{DynamicResource Theme.SurfaceBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,6">
+                                        <Grid ColumnDefinitions="Auto, 140, 130, 90, 110, *, Auto" ColumnSpacing="6">
+                                            <CheckBox Grid.Column="0" IsChecked="{Binding IsPresent}" Content="Рядом" VerticalAlignment="Center"/>
+                                            <TextBox Grid.Column="1" Text="{Binding Name}" PlaceholderText="Имя"/>
+                                            <TextBox Grid.Column="2" Text="{Binding Faction}" PlaceholderText="Фракция"/>
+                                            <TextBox Classes="modern" Grid.Column="3" Text="{Binding Affection, UpdateSourceTrigger=LostFocus}" ToolTip.Tip="Отношение (-100..+100)"/>
+                                            <TextBox Grid.Column="4" Text="{Binding Status}" PlaceholderText="Жив / Ранен"/>
+                                            <TextBox Grid.Column="5" Text="{Binding Appearance}" PlaceholderText="Внешность и характер"/>
+                                            <Button Grid.Column="6" Classes="iconBtn"
+                                                    Command="{Binding $parent[UserControl].((vm:SceneWorkspaceViewModel)DataContext).RemoveNpcCommand}"
+                                                    CommandParameter="{Binding}" ToolTip.Tip="Удалить NPC">
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="14" Height="14"/>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Репутация у фракций -->
+                <Border Classes="inspCard" Padding="14">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Репутация у фракций и гильдий"
+                                   FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+
+                        <Grid ColumnDefinitions="*, 110, 180, Auto" ColumnSpacing="8">
+                            <TextBox Grid.Column="0" Text="{Binding NewRepFaction}" PlaceholderText="Название фракции / города"/>
+                            <TextBox Classes="modern" Grid.Column="1" Text="{Binding NewRepValue, UpdateSourceTrigger=LostFocus}"/>
+                            <TextBox Grid.Column="2" Text="{Binding NewRepRank}" PlaceholderText="Ранг (Союзник / Враг)"/>
+                            <Button Grid.Column="3" Classes="purpleBtn" Padding="12,6" Command="{Binding AddReputationCommand}" Content="+ Добавить"/>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding Reputations}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:SceneFactionReputation">
+                                    <Border Background="{DynamicResource Theme.SurfaceBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,0,6">
+                                        <Grid ColumnDefinitions="180, 100, 140, *, Auto" ColumnSpacing="8">
+                                            <TextBox Grid.Column="0" Text="{Binding Faction}" PlaceholderText="Фракция"/>
+                                            <TextBox Classes="modern" Grid.Column="1" Text="{Binding Value, UpdateSourceTrigger=LostFocus}"/>
+                                            <TextBox Grid.Column="2" Text="{Binding Rank}" PlaceholderText="Статус"/>
+                                            <TextBox Grid.Column="3" Text="{Binding Notes}" PlaceholderText="Причина / заметки"/>
+                                            <Button Grid.Column="4" Classes="iconBtn"
+                                                    Command="{Binding $parent[UserControl].((vm:SceneWorkspaceViewModel)DataContext).RemoveReputationCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="14" Height="14"/>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ==================== ВКЛАДКА 2: Инвентарь и Деньги ==================== -->
+        <ScrollViewer Grid.Row="3" IsVisible="{Binding IsTabInventory}">
+            <StackPanel Spacing="12">
+                <!-- Кошельки и валюты -->
+                <Border Classes="inspCard" Padding="14">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Text="Деньги и кошельки" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                            <CheckBox Grid.Column="1" IsChecked="{Binding EnableCurrencyTracking}" Content="Включить модуль денег в промпт"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*, 130, 100, Auto" ColumnSpacing="8">
+                            <TextBox Grid.Column="0" Text="{Binding NewCurrencyName}" PlaceholderText="Валюта (Золото, Кредиты, Рубли)"/>
+                            <TextBox Classes="modern" Grid.Column="1" Text="{Binding NewCurrencyAmount, UpdateSourceTrigger=LostFocus}"/>
+                            <TextBox Grid.Column="2" Text="{Binding NewCurrencySymbol}" PlaceholderText="Символ"/>
+                            <Button Grid.Column="3" Classes="purpleBtn" Padding="12,6" Command="{Binding AddCurrencyCommand}" Content="+ Кошелёк"/>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding Currencies}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:SceneCurrencyWallet">
+                                    <Border Background="{DynamicResource Theme.SurfaceBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,0,6">
+                                        <Grid ColumnDefinitions="160, 140, 80, *, Auto" ColumnSpacing="8">
+                                            <TextBox Grid.Column="0" Text="{Binding Name}" PlaceholderText="Валюта"/>
+                                            <TextBox Classes="modern" Grid.Column="1" Text="{Binding Amount, UpdateSourceTrigger=LostFocus}"/>
+                                            <TextBox Grid.Column="2" Text="{Binding Symbol}" PlaceholderText="Симв."/>
+                                            <TextBox Grid.Column="3" Text="{Binding Notes}" PlaceholderText="Комментарий"/>
+                                            <Button Grid.Column="4" Classes="iconBtn"
+                                                    Command="{Binding $parent[UserControl].((vm:SceneWorkspaceViewModel)DataContext).RemoveCurrencyCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="14" Height="14"/>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Инвентарь (3 уровня важности Horae) -->
+                <Border Classes="inspCard" Padding="14">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Text="Инвентарь и ключевые артефакты (0=Обычный, 1=Важный!, 2=Ключевой!!)"
+                                       FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                            <CheckBox Grid.Column="1" IsChecked="{Binding EnableInventoryTracking}" Content="Включить инвентарь в промпт"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="180, 80, 150, 130, *, Auto" ColumnSpacing="6">
+                            <TextBox Grid.Column="0" Text="{Binding NewItemName}" PlaceholderText="Предмет"/>
+                            <TextBox Classes="modern" Grid.Column="1" Text="{Binding NewItemQuantity, UpdateSourceTrigger=LostFocus}"/>
+                            <ComboBox Grid.Column="2" ItemsSource="{Binding ItemImportanceOptions}" SelectedIndex="{Binding NewItemImportance}"/>
+                            <TextBox Grid.Column="3" Text="{Binding NewItemOwner}" PlaceholderText="Владелец"/>
+                            <TextBox Grid.Column="4" Text="{Binding NewItemDescription}" PlaceholderText="Описание / свойства"/>
+                            <Button Grid.Column="5" Classes="purpleBtn" Padding="12,6" Command="{Binding AddInventoryItemCommand}" Content="+ Предмет"/>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding Inventory}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:SceneInventoryItem">
+                                    <Border Background="{DynamicResource Theme.SurfaceBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,0,6">
+                                        <Grid ColumnDefinitions="170, 76, 110, 110, *, Auto, Auto" ColumnSpacing="6">
+                                            <TextBox Grid.Column="0" Text="{Binding Name}" PlaceholderText="Предмет"/>
+                                            <TextBox Classes="modern" Grid.Column="1" Text="{Binding Quantity, UpdateSourceTrigger=LostFocus}"/>
+                                            <TextBox Classes="modern" Grid.Column="2" Text="{Binding Importance, UpdateSourceTrigger=LostFocus}" ToolTip.Tip="Важность: 0=Обычный, 1=Важный!, 2=Ключевой!!"/>
+                                            <TextBox Grid.Column="3" Text="{Binding Owner}" PlaceholderText="Владелец"/>
+                                            <TextBox Grid.Column="4" Text="{Binding Description}" PlaceholderText="Описание / где лежит"/>
+                                            <CheckBox Grid.Column="5" IsChecked="{Binding IsConsumedOrLost}" Content="Потрачен" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="6" Classes="iconBtn"
+                                                    Command="{Binding $parent[UserControl].((vm:SceneWorkspaceViewModel)DataContext).RemoveInventoryItemCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="14" Height="14"/>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ==================== ВКЛАДКА 3: RPG и Навыки ==================== -->
+        <ScrollViewer Grid.Row="3" IsVisible="{Binding IsTabRpg}">
+            <StackPanel Spacing="12">
+                <Border Classes="inspCard" Padding="14">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Text="RPG-лист и ресурсы персонажа" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                            <CheckBox Grid.Column="1" IsChecked="{Binding EnableRpgMechanics}" Content="Включить RPG-механики в промпт"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*,*,*,*,*" ColumnSpacing="8">
+                            <StackPanel Grid.Column="0" Spacing="3">
+                                <TextBlock Text="Уровень" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBox Classes="modern" Text="{Binding RpgLevel, UpdateSourceTrigger=LostFocus}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="3">
+                                <TextBlock Text="Опыт (XP)" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBox Classes="modern" Text="{Binding RpgExperience, UpdateSourceTrigger=LostFocus}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="3">
+                                <TextBlock Text="XP до ур." FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBox Classes="modern" Text="{Binding RpgExperienceToNext, UpdateSourceTrigger=LostFocus}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Spacing="3">
+                                <TextBlock Text="HP / Max" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                                    <TextBox Classes="modern" Grid.Column="0" Text="{Binding RpgHp, UpdateSourceTrigger=LostFocus}"/>
+                                    <TextBox Classes="modern" Grid.Column="1" Text="{Binding RpgMaxHp, UpdateSourceTrigger=LostFocus}"/>
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4" Spacing="3">
+                                <TextBlock Text="MP / Max" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                                    <TextBox Classes="modern" Grid.Column="0" Text="{Binding RpgMp, UpdateSourceTrigger=LostFocus}"/>
+                                    <TextBox Classes="modern" Grid.Column="1" Text="{Binding RpgMaxMp, UpdateSourceTrigger=LostFocus}"/>
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Column="5" Spacing="3">
+                                <TextBlock Text="Выносл. / Max" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                                    <TextBox Classes="modern" Grid.Column="0" Text="{Binding RpgStamina, UpdateSourceTrigger=LostFocus}"/>
+                                    <TextBox Classes="modern" Grid.Column="1" Text="{Binding RpgMaxStamina, UpdateSourceTrigger=LostFocus}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
+                            <StackPanel Grid.Column="0" Spacing="3">
+                                <TextBlock Text="Сила (СИЛ)" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBox Classes="modern" Text="{Binding RpgStrength, UpdateSourceTrigger=LostFocus}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="3">
+                                <TextBlock Text="Ловкость (ЛОВ)" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBox Classes="modern" Text="{Binding RpgAgility, UpdateSourceTrigger=LostFocus}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="3">
+                                <TextBlock Text="Интеллект (ИНТ)" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBox Classes="modern" Text="{Binding RpgIntelligence, UpdateSourceTrigger=LostFocus}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Spacing="3">
+                                <TextBlock Text="Харизма (ХАР)" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBox Classes="modern" Text="{Binding RpgCharisma, UpdateSourceTrigger=LostFocus}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4" Spacing="3">
+                                <TextBlock Text="Удача (УДЧ)" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBox Classes="modern" Text="{Binding RpgLuck, UpdateSourceTrigger=LostFocus}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*, *" ColumnSpacing="8">
+                            <StackPanel Grid.Column="0" Spacing="3">
+                                <TextBlock Text="Активные эффекты / ранения / баффы" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBox Text="{Binding RpgStatusEffects}" PlaceholderText="Например: Усталость, Благословение огня"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="3">
+                                <TextBlock Text="Дополнительные параметры (свободный формат)" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBox Text="{Binding RpgCustomAttributes}" PlaceholderText="Например: Рассудок 85/100, Карма +12"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Навыки -->
+                <Border Classes="inspCard" Padding="14">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Text="Навыки, умения и заклинания" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                            <CheckBox Grid.Column="1" IsChecked="{Binding EnableSkillsTracking}" Content="Включить навыки в промпт"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="180, 110, 130, *, Auto" ColumnSpacing="6">
+                            <TextBox Grid.Column="0" Text="{Binding NewSkillName}" PlaceholderText="Название навыка"/>
+                            <TextBox Grid.Column="1" Text="{Binding NewSkillLevel}" PlaceholderText="Ур. 1 / Мастер"/>
+                            <TextBox Grid.Column="2" Text="{Binding NewSkillCategory}" PlaceholderText="Бой / Магия / Социум"/>
+                            <TextBox Grid.Column="3" Text="{Binding NewSkillDescription}" PlaceholderText="Эффект / ограничение"/>
+                            <Button Grid.Column="4" Classes="purpleBtn" Padding="12,6" Command="{Binding AddSkillCommand}" Content="+ Навык"/>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding Skills}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:SceneSkillEntry">
+                                    <Border Background="{DynamicResource Theme.SurfaceBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,0,6">
+                                        <Grid ColumnDefinitions="180, 100, 120, *, Auto" ColumnSpacing="6">
+                                            <TextBox Grid.Column="0" Text="{Binding Name}" PlaceholderText="Навык"/>
+                                            <TextBox Grid.Column="1" Text="{Binding Level}" PlaceholderText="Уровень"/>
+                                            <TextBox Grid.Column="2" Text="{Binding Category}" PlaceholderText="Категория"/>
+                                            <TextBox Grid.Column="3" Text="{Binding Description}" PlaceholderText="Описание"/>
+                                            <Button Grid.Column="4" Classes="iconBtn"
+                                                    Command="{Binding $parent[UserControl].((vm:SceneWorkspaceViewModel)DataContext).RemoveSkillCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="14" Height="14"/>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ==================== ВКЛАДКА 4: Квесты и Крючки ==================== -->
+        <ScrollViewer Grid.Row="3" IsVisible="{Binding IsTabAgenda}">
+            <Border Classes="inspCard" Padding="14">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <TextBlock Text="Активные квесты, обещания и сюжетные крючки (Chekhov's Guns)"
+                                   FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                        <CheckBox Grid.Column="1" IsChecked="{Binding EnableAgendaAndQuests}" Content="Включить квесты в промпт"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*, 140, 180, Auto" ColumnSpacing="8">
+                        <TextBox Grid.Column="0" Text="{Binding NewAgendaTitle}" PlaceholderText="Например: Вернуть долг трактирщику или найти ключ от башни"/>
+                        <TextBox Grid.Column="1" Text="{Binding NewAgendaCategory}" PlaceholderText="Квест / Обещание / Крючок"/>
+                        <TextBox Grid.Column="2" Text="{Binding NewAgendaDueHint}" PlaceholderText="Срок / условие"/>
+                        <Button Grid.Column="3" Classes="purpleBtn" Padding="12,6" Command="{Binding AddAgendaItemCommand}" Content="+ Добавить"/>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding Agenda}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:SceneAgendaItem">
+                                <Border Background="{DynamicResource Theme.SurfaceBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,0,6">
+                                    <Grid ColumnDefinitions="Auto, 120, *, 160, Auto" ColumnSpacing="8">
+                                        <CheckBox Grid.Column="0" IsChecked="{Binding IsCompleted}" Content="Закрыто" VerticalAlignment="Center"/>
+                                        <TextBox Grid.Column="1" Text="{Binding Category}" PlaceholderText="Тип"/>
+                                        <TextBox Grid.Column="2" Text="{Binding Title}" PlaceholderText="Описание задачи / крючка"/>
+                                        <TextBox Grid.Column="3" Text="{Binding DueHint}" PlaceholderText="Срок"/>
+                                        <Button Grid.Column="4" Classes="iconBtn"
+                                                Command="{Binding $parent[UserControl].((vm:SceneWorkspaceViewModel)DataContext).RemoveAgendaItemCommand}"
+                                                CommandParameter="{Binding}">
+                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="14" Height="14"/>
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+
+        <!-- ==================== ВКЛАДКА 5: Промпты и инъекция сцены ==================== -->
+        <ScrollViewer Grid.Row="3" IsVisible="{Binding IsTabPrompts}">
+            <StackPanel Spacing="12">
+                <Border Classes="inspCard" Padding="14">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Text="Параметры инъекции Сводки сцены в основной промпт"
+                                       FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                            <Button Grid.Column="1" Classes="subtle" Padding="10,5" Command="{Binding ResetScenePromptsToDefaultCommand}" Content="Сбросить к стандарту"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="160, *, 130" ColumnSpacing="10">
+                            <StackPanel Grid.Column="0" Spacing="3">
+                                <TextBlock Text="Роль инъекции" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <ComboBox ItemsSource="{Binding InjectionRoleOptions}" SelectedIndex="{Binding SceneInjectionRoleIndex}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="3">
+                                <TextBlock Text="Позиция инъекции" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <ComboBox ItemsSource="{Binding InjectionPositionOptions}" SelectedIndex="{Binding SceneInjectionPositionIndex}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="3">
+                                <TextBlock Text="Глубина (от конца)" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBox Classes="modern" Text="{Binding SceneInjectionDepth, UpdateSourceTrigger=LostFocus}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Шаблон обёртки Сводки сцены (макросы: {{scene_body}}, {{char}}, {{user}})"
+                                       FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                            <TextBox Text="{Binding SceneInjectionWrapperTemplate}"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     FontFamily="Consolas, Monospace"
+                                     FontSize="12"
+                                     MinHeight="110"/>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Системный промпт Change-Driven AI-синхронизации сцены и RPG (кнопка «Синхронизировать из чата»)"
+                                       FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                            <TextBox Text="{Binding SceneSyncSystemPrompt}"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     FontFamily="Consolas, Monospace"
+                                     FontSize="11.5"
+                                     MinHeight="240"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

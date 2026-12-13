@@ -1,0 +1,6 @@
+<!-- Замок / крепость (строение) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.5 5.25h3.35v3.5h3.4v-3.5h3.5v3.5h3.4v-3.5h3.35V9.75l-1.25 1.5V20H4.75v-8.75L3.5 9.75V5.25Z" />
+  <path d="M9.25 20v-4.25a2.75 2.75 0 0 1 5.5 0V20" />
+  <line x1="3.5" y1="20" x2="20.5" y2="20" />
+</svg>

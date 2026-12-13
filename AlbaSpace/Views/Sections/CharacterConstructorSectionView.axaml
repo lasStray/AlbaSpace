@@ -1,0 +1,317 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Sections.CharacterConstructorSectionView"
+             x:DataType="vm:CharacterConstructorViewModel">
+    <Grid RowDefinitions="*, Auto">
+        <ScrollViewer Grid.Row="0" Padding="0,0,6,12">
+            <StackPanel Spacing="14" MaxWidth="1020" HorizontalAlignment="Stretch">
+                <!-- Ошибка валидации -->
+                <Border IsVisible="{Binding HasValidationError}"
+                        Background="{DynamicResource Theme.DangerSoftBrush}"
+                        BorderBrush="{DynamicResource Theme.DangerBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="12,9">
+                    <TextBlock Text="{Binding ValidationError}"
+                               FontSize="12.5"
+                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                               TextWrapping="Wrap"/>
+                </Border>
+
+                <!-- Блок-визитка: крупный аватар слева, название и описание справа -->
+                <Border Classes="inspCard" Padding="18">
+                    <Grid ColumnDefinitions="228, *" ColumnSpacing="22">
+                        <!-- Левая колонка: портрет персонажа -->
+                        <Border Grid.Column="0"
+                                Classes="avatarDropZone"
+                                Width="228"
+                                Height="304"
+                                CornerRadius="14"
+                                ClipToBounds="True"
+                                VerticalAlignment="Top"
+                                Cursor="Hand"
+                                ToolTip.Tip="Нажмите, чтобы загрузить аватар персонажа"
+                                PointerPressed="PickAvatar_PointerPressed">
+                            <Panel>
+                                <StackPanel VerticalAlignment="Center"
+                                            HorizontalAlignment="Center"
+                                            Spacing="10"
+                                            Margin="16"
+                                            IsVisible="{Binding !HasAvatar}">
+                                    <Border Width="58"
+                                            Height="58"
+                                            CornerRadius="14"
+                                            Background="{DynamicResource Theme.AccentSoftBrush}"
+                                            BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                            BorderThickness="1"
+                                            HorizontalAlignment="Center">
+                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/image.svg"
+                                                 Width="26"
+                                                 Height="26"
+                                                 HorizontalAlignment="Center"
+                                                 VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Text="Загрузить аватар"
+                                               FontSize="13.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="PNG, JPG, WEBP или BMP"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+
+                                <Image Source="{Binding AvatarBitmap}"
+                                       Stretch="UniformToFill"
+                                       IsVisible="{Binding HasAvatar}"/>
+
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Top"
+                                            Margin="8"
+                                            Spacing="6"
+                                            IsVisible="{Binding HasAvatar}">
+                                    <Button Classes="inspTinyBtn"
+                                            Width="28"
+                                            Height="28"
+                                            ToolTip.Tip="Заменить аватар"
+                                            PointerPressed="StopPointerPropagation"
+                                            Click="PickAvatarButton_Click">
+                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/image.svg" Width="15" Height="15"/>
+                                    </Button>
+                                    <Button Classes="inspTinyBtn"
+                                            Width="28"
+                                            Height="28"
+                                            ToolTip.Tip="Убрать аватар"
+                                            PointerPressed="StopPointerPropagation"
+                                            Command="{Binding ClearAvatarCommand}">
+                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="15" Height="15"/>
+                                    </Button>
+                                </StackPanel>
+                            </Panel>
+                        </Border>
+
+                        <!-- Правая колонка: название и описание -->
+                        <Grid Grid.Column="1" RowDefinitions="Auto, *" RowSpacing="14" Height="304">
+                            <StackPanel Grid.Row="0" Spacing="6">
+                                <TextBlock Text="Название карточки"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <TextBox Classes="modern"
+                                         Text="{Binding Name}"
+                                         FontSize="15"
+                                         FontWeight="SemiBold"
+                                         Padding="12,9"
+                                         PlaceholderText="Например: Элиара Вейн"/>
+                            </StackPanel>
+
+                            <Grid Grid.Row="1" RowDefinitions="Auto, *" RowSpacing="6">
+                                <Grid Grid.Row="0" ColumnDefinitions="*, Auto">
+                                    <TextBlock Text="Описание персонажа"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding DescriptionTokensLabel}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBox Grid.Row="1"
+                                         Classes="inspectorBox"
+                                         Text="{Binding Description}"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         VerticalContentAlignment="Top"
+                                         PlaceholderText="Внешность, характер, биография, привычки, манера речи персонажа..."/>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Сворачиваемая панель: Первое сообщение + альтернативные приветствия -->
+                <Border Classes="inspCard" Padding="0" ClipToBounds="True">
+                    <StackPanel>
+                        <Button Classes="accordionHeader"
+                                Command="{Binding ToggleFirstMessageExpandedCommand}">
+                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
+                                <Grid Grid.Column="0" Width="18" Height="18" VerticalAlignment="Center">
+                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/chevron-up.svg"
+                                             Width="16"
+                                             Height="16"
+                                             IsVisible="{Binding IsFirstMessageExpanded}"/>
+                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/chevron-down.svg"
+                                             Width="16"
+                                             Height="16"
+                                             IsVisible="{Binding !IsFirstMessageExpanded}"/>
+                                </Grid>
+                                <TextBlock Grid.Column="1"
+                                           Text="Первое сообщение"
+                                           FontSize="13.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2"
+                                           Text="{Binding FirstMessageSectionSummary}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                           VerticalAlignment="Center"/>
+                            </Grid>
+                        </Button>
+
+                        <Border IsVisible="{Binding IsFirstMessageExpanded}"
+                                BorderBrush="{DynamicResource Theme.DividerBrush}"
+                                BorderThickness="0,1,0,0"
+                                Padding="18,14,18,16">
+                            <StackPanel Spacing="12">
+                                <TextBox Classes="inspectorBox"
+                                         Text="{Binding FirstMessage}"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         MinHeight="116"
+                                         VerticalContentAlignment="Top"
+                                         PlaceholderText="Стартовое сообщение персонажа. Можно использовать макросы {{char}} и {{user}}..."/>
+
+                                <ItemsControl ItemsSource="{Binding AlternateGreetings}"
+                                              IsVisible="{Binding HasAlternateGreetings}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ConstructorAlternateGreetingItem">
+                                            <Border Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                                                    BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="10"
+                                                    Padding="12"
+                                                    Margin="0,0,0,10">
+                                                <StackPanel Spacing="8">
+                                                    <Grid ColumnDefinitions="*, Auto">
+                                                        <TextBlock Text="{Binding Label}"
+                                                                   FontSize="12"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                                   VerticalAlignment="Center"/>
+                                                        <Button Grid.Column="1"
+                                                                Classes="inspTinyBtn"
+                                                                Width="26"
+                                                                Height="26"
+                                                                ToolTip.Tip="Удалить альтернативное приветствие"
+                                                                Command="{Binding $parent[ItemsControl].((vm:CharacterConstructorViewModel)DataContext).RemoveAlternateGreetingCommand}"
+                                                                CommandParameter="{Binding}">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="14" Height="14"/>
+                                                        </Button>
+                                                    </Grid>
+                                                    <TextBox Classes="modern"
+                                                             Text="{Binding Content}"
+                                                             AcceptsReturn="True"
+                                                             TextWrapping="Wrap"
+                                                             MinHeight="84"
+                                                             VerticalContentAlignment="Top"
+                                                             PlaceholderText="Альтернативный вариант начала диалога..."/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Button Classes="subtle"
+                                        HorizontalAlignment="Left"
+                                        Padding="12,7"
+                                        Command="{Binding AddAlternateGreetingCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/plus.svg" Width="15" Height="15"/>
+                                        <TextBlock Text="Добавить альтернативное приветствие" FontSize="12.5" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Сворачиваемая панель: Сценарий -->
+                <Border Classes="inspCard" Padding="0" ClipToBounds="True">
+                    <StackPanel>
+                        <Button Classes="accordionHeader"
+                                Command="{Binding ToggleScenarioExpandedCommand}">
+                            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
+                                <Grid Grid.Column="0" Width="18" Height="18" VerticalAlignment="Center">
+                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/chevron-up.svg"
+                                             Width="16"
+                                             Height="16"
+                                             IsVisible="{Binding IsScenarioExpanded}"/>
+                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/chevron-down.svg"
+                                             Width="16"
+                                             Height="16"
+                                             IsVisible="{Binding !IsScenarioExpanded}"/>
+                                </Grid>
+                                <TextBlock Grid.Column="1"
+                                           Text="Сценарий"
+                                           FontSize="13.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2"
+                                           Text="{Binding ScenarioSectionSummary}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                           VerticalAlignment="Center"/>
+                            </Grid>
+                        </Button>
+
+                        <Border IsVisible="{Binding IsScenarioExpanded}"
+                                BorderBrush="{DynamicResource Theme.DividerBrush}"
+                                BorderThickness="0,1,0,0"
+                                Padding="18,14,18,16">
+                            <TextBox Classes="inspectorBox"
+                                     Text="{Binding Scenario}"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     MinHeight="104"
+                                     VerticalContentAlignment="Top"
+                                     PlaceholderText="Обстоятельства встречи, место действия, правила и текущий контекст сцены..."/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Нижняя панель с тремя кнопками -->
+        <Border Grid.Row="1"
+                BorderBrush="{DynamicResource Theme.DividerBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="0,14,0,0">
+            <Grid ColumnDefinitions="*, Auto, *">
+                <Button Grid.Column="0"
+                        Classes="subtle"
+                        HorizontalAlignment="Left"
+                        Padding="14,9"
+                        Command="{Binding OpenAdvancedCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/12-settings.svg" Width="16" Height="16"/>
+                        <TextBlock Text="{Binding AdvancedButtonLabel}" FontSize="12.5" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Column="1"
+                        Classes="accentCta"
+                        HorizontalAlignment="Center"
+                        MinWidth="220"
+                        Padding="24,10"
+                        IsEnabled="{Binding !IsCreating}"
+                        Command="{Binding CreateCharacterCommand}"
+                        Content="{Binding PrimaryActionLabel}"/>
+
+                <Button Grid.Column="2"
+                        Classes="subtle"
+                        HorizontalAlignment="Right"
+                        MinWidth="108"
+                        Padding="16,9"
+                        Command="{Binding CloseCommand}"
+                        Content="Закрыть"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

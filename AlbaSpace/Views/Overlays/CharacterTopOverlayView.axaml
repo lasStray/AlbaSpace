@@ -1,0 +1,103 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Overlays.CharacterTopOverlayView"
+             x:DataType="vm:MainWindowViewModel">
+    <Grid x:Name="CharacterTopBackdrop"
+          Background="#99000000" PointerPressed="OverlayBackdrop_PointerPressed"
+          IsVisible="{Binding IsCharacterTopOpen}"
+          HorizontalAlignment="Stretch"
+          VerticalAlignment="Stretch">
+        <Border x:Name="CharacterTopWindow"
+                Width="1020"
+                Height="590"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{DynamicResource Theme.SurfaceRaisedBrush}"
+                BorderBrush="{DynamicResource Theme.BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="24">
+            <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16">
+                <Grid ColumnDefinitions="*,Auto" Background="Transparent" Cursor="SizeAll"
+                      ToolTip.Tip="Перетащите окно за шапку (двойной клик — сбросить размер и позицию)">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Топ персонажей" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                        <TextBlock Text="Сравнение активности по чатам и сообщениям" FontSize="12" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Classes="iconBtn"
+                            Command="{Binding CloseCharacterTopCommand}"
+                            ToolTip.Tip="Закрыть">
+                        <Canvas Width="14" Height="14">
+                            <Path Stroke="{DynamicResource Theme.ForegroundBrush}" StrokeThickness="1.6" StrokeLineCap="Round"
+                                  Data="M 2 2 L 12 12 M 12 2 L 2 12"/>
+                        </Canvas>
+                    </Button>
+                </Grid>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="subtle"
+                            Classes.active="{Binding !IsCharacterTopByMessages}"
+                            Content="По чатам"
+                            Command="{Binding SetCharacterTopMetricCommand}"
+                            CommandParameter="chats"/>
+                    <Button Classes="subtle"
+                            Classes.active="{Binding IsCharacterTopByMessages}"
+                            Content="По сообщениям"
+                            Command="{Binding SetCharacterTopMetricCommand}"
+                            CommandParameter="messages"/>
+                </StackPanel>
+                <Grid Grid.Row="2">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                  IsVisible="{Binding HasCharacterTopItems}">
+                        <ItemsControl ItemsSource="{Binding CharacterTopItems}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="12"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CharacterTopItem">
+                                    <StackPanel Width="82" Height="390" VerticalAlignment="Bottom" Spacing="8">
+                                        <TextBlock Text="{Binding Count}"
+                                                   FontSize="13"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Theme.AccentBrush}"
+                                                   HorizontalAlignment="Center"/>
+                                        <Grid Height="280" VerticalAlignment="Bottom">
+                                            <Border Width="42"
+                                                    Height="{Binding BarHeight}"
+                                                    VerticalAlignment="Bottom"
+                                                    Background="{DynamicResource Theme.AccentSoftBrush}"
+                                                    CornerRadius="7,7,2,2"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Name}"
+                                                   Height="48"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                   TextAlignment="Center"
+                                                   TextWrapping="Wrap"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Top"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock Text="Пока нет данных для рейтинга. Создайте чаты и отправьте сообщения."
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               MaxWidth="420"
+                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                               IsVisible="{Binding !HasCharacterTopItems}"/>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

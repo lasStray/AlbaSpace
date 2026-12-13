@@ -1,0 +1,102 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Shell.TopWorkspaceBarView"
+             x:DataType="vm:MainWindowViewModel">
+    <Border
+            Background="{DynamicResource Theme.ControlSurfaceBrush}"
+            BorderBrush="{DynamicResource Theme.BorderBrush}"
+            BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="64, *, 450">
+            <Border Grid.Column="0"
+                    Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                    BorderBrush="{DynamicResource Theme.BorderBrush}"
+                    BorderThickness="0,0,1,0"
+                    Cursor="Hand"
+                    ToolTip.Tip="AlbaSpace · Стартовая панель"
+                    PointerPressed="StartTab_PointerPressed">
+                <svg:Svg Path="avares://AlbaSpace/Assets/albaspace-mark.svg"
+                       Width="40"
+                       Height="40"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+            </Border>
+
+            <ScrollViewer Grid.Column="1"
+                          Margin="10,0,12,0"
+                          HorizontalScrollBarVisibility="Hidden"
+                          VerticalScrollBarVisibility="Disabled"
+                          VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <ItemsControl ItemsSource="{Binding OpenChatTabs}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="4"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:WorkspaceTab">
+                                <Border Classes="chatTab"
+                                        Classes.active="{Binding IsActive}"
+                                        PointerPressed="WorkspaceTab_PointerPressed"
+                                        MaxWidth="160">
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="6"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Chat.Title}"
+                                                   MaxWidth="110"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                   VerticalAlignment="Center"/>
+                                        <Button Classes="ghostIcon"
+                                                Padding="2"
+                                                ToolTip.Tip="Закрыть вкладку"
+                                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseChatTabCommand}"
+                                                CommandParameter="{Binding}">
+                                            <Canvas Width="10" Height="10">
+                                                <Path Stroke="{DynamicResource Theme.ForegroundBrush}" StrokeThickness="1.5" StrokeLineCap="Round"
+                                                      Data="M 1 1 L 9 9 M 9 1 L 1 9"/>
+                                            </Canvas>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Classes="newTabBtn"
+                            VerticalAlignment="Center"
+                            ToolTip.Tip="Создать новый чат"
+                            Command="{Binding CreateChatCommand}"
+                            IsEnabled="{Binding !IsBusy}">
+                        <Canvas Width="14" Height="14">
+                            <Path StrokeThickness="2" StrokeLineCap="Round"
+                                  Data="M 7 1 L 7 13 M 1 7 L 13 7"/>
+                        </Canvas>
+                    </Button>
+                </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel Grid.Column="2"
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                    <Button Classes="topToggle" Width="NaN" Padding="10,0" Classes.active="{Binding PromptInspector.IsOpen}" ToolTip.Tip="Инспектор всего промпта (посмотреть итоговый запрос к модели)" Command="{Binding OpenPromptInspectorCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/code.svg" Width="18" Height="18"/><TextBlock Text="Промпт" FontSize="12" VerticalAlignment="Center"/></StackPanel>
+                    </Button>
+                    <Button Classes="topToggle" Width="NaN" Padding="10,0" Classes.active="{Binding IsPersonaInspectorExpanded}" ToolTip.Tip="Показать / скрыть описание персоны" Command="{Binding TogglePersonaInspectorCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/02-persona.svg" Width="20" Height="20"/><TextBlock Text="Персона" FontSize="12" VerticalAlignment="Center"/></StackPanel>
+                    </Button>
+                    <Button Classes="topToggle" Width="NaN" Padding="10,0" IsEnabled="{Binding HasActiveCharacterChat}" Classes.active="{Binding IsCharacterInspectorExpanded}" ToolTip.Tip="Показать / скрыть описание персонажа" Command="{Binding ToggleRightPanelCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/robot.svg" Width="20" Height="20"/><TextBlock Text="Персонаж" FontSize="12" VerticalAlignment="Center"/></StackPanel>
+                    </Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

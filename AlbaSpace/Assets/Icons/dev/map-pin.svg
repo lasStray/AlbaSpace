@@ -1,0 +1,5 @@
+<!-- Геопозиция / регион сервера -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 20.5s6.75-5.35 6.75-10.25a6.75 6.75 0 1 0-13.5 0C5.25 15.15 12 20.5 12 20.5Z" />
+  <circle cx="12" cy="10.25" r="2.35" />
+</svg>

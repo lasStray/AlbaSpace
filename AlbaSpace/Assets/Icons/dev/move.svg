@@ -1,0 +1,6 @@
+<!-- Переместить (четырёхсторонняя стрелка) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 4v16M4 12h16" />
+  <path d="M9.25 6.75 12 4l2.75 2.75M9.25 17.25 12 20l2.75-2.75" />
+  <path d="M6.75 9.25 4 12l2.75 2.75M17.25 9.25 20 12l-2.75 2.75" />
+</svg>

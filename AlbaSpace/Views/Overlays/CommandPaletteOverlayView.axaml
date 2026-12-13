@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Overlays.CommandPaletteOverlayView"
+             x:DataType="vm:MainWindowViewModel">
+    <Grid x:Name="CommandPaletteModal"
+          IsVisible="{Binding IsCommandPaletteOpen}"
+          Background="{DynamicResource Theme.ControlSurfaceBrush}"
+          PointerPressed="CommandPaletteModal_PointerPressed">
+        <Border x:Name="CommandPaletteWindow"
+                Width="540"
+                Height="410"
+                Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                BorderBrush="{DynamicResource Theme.BorderBrush}"
+                BorderThickness="1.5"
+                CornerRadius="14"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                BoxShadow="0 24 64 0 #1A000000"
+                ClipToBounds="True">
+            <Grid RowDefinitions="16, 48, *">
+                <Border Grid.Row="0" Background="Transparent" Cursor="SizeAll"
+                        ToolTip.Tip="Перетащите палитру за верхнюю полосу (двойной клик — сбросить размер и позицию)">
+                    <Border Width="38" Height="3.5" CornerRadius="2"
+                            Background="{DynamicResource Theme.BorderBrush}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.8"/>
+                </Border>
+
+                <Border Grid.Row="1" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="0,0,0,1" Padding="14,0" Background="Transparent" Cursor="SizeAll">
+                    <Grid ColumnDefinitions="Auto, *, Auto">
+                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/search.svg" Width="16" Height="16" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBox Grid.Column="1"
+                                 x:Name="CommandPaletteInput"
+                                 Text="{Binding CommandSearchQuery}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 FontSize="14"
+                                 Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                 VerticalAlignment="Center"
+                                 PlaceholderText="Введите команду, имя персонажа или название чата..."/>
+                        <Border Grid.Column="2" Background="{DynamicResource Theme.AccentSoftBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+                            <TextBlock Text="Esc" FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace" FontSize="10.5" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <ScrollViewer Grid.Row="2" Padding="8,8,8,18">
+                    <ItemsControl ItemsSource="{Binding FilteredPaletteItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CommandPaletteItem">
+                                <Button Classes="paletteItem"
+                                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExecutePaletteItemCommand}"
+                                        CommandParameter="{Binding}">
+                                    <Grid ColumnDefinitions="Auto, *, Auto">
+                                        <svg:Svg Grid.Column="0" Path="{Binding IconAsset}" Width="22" Height="22" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        </StackPanel>
+                                        <Border Grid.Column="2" Background="{DynamicResource Theme.AccentSoftBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Shortcut}" FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace" FontSize="10.5" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        </Border>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,85 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AlbaSpace.ViewModels"
+        xmlns:shell="using:AlbaSpace.Views.Shell"
+        xmlns:chat="using:AlbaSpace.Views.Chat"
+        xmlns:inspector="using:AlbaSpace.Views.Inspector"
+        xmlns:overlays="using:AlbaSpace.Views.Overlays"
+        x:Class="AlbaSpace.Views.MainWindow"
+        x:Name="RootWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="AlbaSpace"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Width="1920"
+        Height="1080"
+        MinWidth="1060"
+        MinHeight="660"
+        Background="{DynamicResource Theme.WindowBrush}"
+        FontFamily="{Binding UserInterfaceFontFamily}"
+        Foreground="{DynamicResource Theme.ForegroundBrush}"
+        Icon="/Assets/logo.ico">
+
+    <Panel>
+        <Image Source="{Binding BackgroundBitmap}"
+               Stretch="UniformToFill"
+               IsVisible="{Binding HasBackgroundImage}"/>
+
+        <Grid RowDefinitions="50, *">
+            <shell:TopWorkspaceBarView Grid.Row="0"/>
+
+            <DockPanel Grid.Row="1">
+                <shell:NavigationRailView DockPanel.Dock="Left"/>
+
+                <Grid Background="{DynamicResource Theme.ControlSurfaceBrush}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{Binding LeftColumnWidth}"/>
+                        <ColumnDefinition Width="{Binding CenterColumnWidth}"/>
+                        <ColumnDefinition Width="{Binding GutterColumnWidth}"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <shell:SidebarDrawerView Grid.Column="0" IsVisible="{Binding IsLeftPanelExpanded}"/>
+                    <chat:ChatWorkspaceView Grid.Column="1"/>
+
+                    <Grid Grid.Column="2" Background="Transparent" IsVisible="{Binding CanExpandCharacterInspector}">
+                        <Button Classes="ghostIcon"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Margin="0,38,8,0"
+                                Padding="5,2"
+                                FontSize="14"
+                                Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                ToolTip.Tip="Свернуть/развернуть инспектор персонажа"
+                                Command="{Binding ToggleRightPanelCommand}">
+                            <Panel>
+                                <Canvas Width="12" Height="14">
+                                    <Path Stroke="{DynamicResource Theme.ForegroundBrush}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"
+                                          Data="M 9 2 L 3 7 L 9 12"/>
+                                </Canvas>
+                            </Panel>
+                        </Button>
+                    </Grid>
+
+                    <inspector:CharacterInspectorView Grid.Column="3" IsVisible="{Binding IsRightPanelVisible}"/>
+                </Grid>
+            </DockPanel>
+        </Grid>
+
+        <overlays:HomeScreenOverlayView/>
+
+        <overlays:CommandPaletteOverlayView/>
+        <overlays:SectionDrawerOverlayView/>
+        <overlays:CharacterConstructorAdvancedOverlayView DataContext="{Binding CharacterConstructor}"/>
+        <overlays:PersonaEditorOverlayView DataContext="{Binding PersonaEditor}"/>
+        <overlays:SettingsOverlayView/>
+        <overlays:DeleteChatDialogView/>
+        <overlays:CharacterTopOverlayView/>
+        <overlays:PromptEditorOverlayView/>
+        <overlays:PromptInspectorOverlayView DataContext="{Binding PromptInspector}"/>
+        <overlays:FloatingAvatarPreviewView ZIndex="20"/>
+        <overlays:ToastNotificationView/>
+        <overlays:StartupTranslationDialogView/>
+        <overlays:AlternateGreetingsOverlayView/>
+    </Panel>
+</Window>

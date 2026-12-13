@@ -1,0 +1,7 @@
+<!-- Git Pull Request (запрос на слияние) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="6.75" cy="6.25" r="2.25" />
+  <circle cx="17.25" cy="17.75" r="2.25" />
+  <line x1="6.75" y1="8.5" x2="6.75" y2="19.5" />
+  <path d="M17.25 15.5V9a2.75 2.75 0 0 0-2.75-2.75H12M14 4.25 12 6.25l2 2" />
+</svg>

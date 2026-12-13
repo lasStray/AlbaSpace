@@ -1,0 +1,5 @@
+<!-- 08. История чатов (круг часов с двумя стрелками) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="8.5" />
+  <path d="M12 7.5V12l3.25 2" />
+</svg>

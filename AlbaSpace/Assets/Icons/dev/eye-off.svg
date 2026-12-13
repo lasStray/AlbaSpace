@@ -1,0 +1,6 @@
+<!-- Скрыть пароль / невидимо -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M9.9 6.3A9.8 9.8 0 0 1 12 6c5.75 0 9.25 6 9.25 6a15.2 15.2 0 0 1-3.35 3.9" />
+  <path d="M14.1 17.7A9.8 9.8 0 0 1 12 18c-5.75 0-9.25-6-9.25-6a15.2 15.2 0 0 1 3.35-3.9" />
+  <line x1="4" y1="4" x2="20" y2="20" />
+</svg>

@@ -1,0 +1,6 @@
+<!-- Сервер / два стоечных блока -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3.5" y="4" width="17" height="6.75" rx="1.75" />
+  <rect x="3.5" y="13.25" width="17" height="6.75" rx="1.75" />
+  <path d="M7 7.38h.05M7 16.62h.05" />
+</svg>

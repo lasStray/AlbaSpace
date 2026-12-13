@@ -1,0 +1,7 @@
+<!-- Баг / отладка (жук) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 9.5a4 4 0 0 1 8 0v4.5a4 4 0 0 1-8 0V9.5Z" />
+  <path d="M9.5 6.2 8 4M14.5 6.2 16 4" />
+  <path d="M4.5 9.5H8M4 13h4M4.5 16.5l3.7-1.2" />
+  <path d="M19.5 9.5H16M20 13h-4M19.5 16.5l-3.7-1.2" />
+</svg>

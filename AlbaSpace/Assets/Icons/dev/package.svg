@@ -1,0 +1,6 @@
+<!-- Пакет / библиотека / релиз (куб) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 3.5 19.5 7.75v8.5L12 20.5 4.5 16.25v-8.5L12 3.5Z" />
+  <path d="M4.5 7.75 12 12l7.5-4.25M12 12v8.5" />
+  <line x1="8.25" y1="5.6" x2="15.75" y2="9.9" />
+</svg>

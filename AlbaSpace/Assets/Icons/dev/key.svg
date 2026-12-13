@@ -1,0 +1,6 @@
+<!-- Ключ (доступ, API-токен, авторизация) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="7.75" cy="12" r="3.75" />
+  <line x1="11.5" y1="12" x2="20.25" y2="12" />
+  <path d="M16 12v3M19.5 12v3.75" />
+</svg>

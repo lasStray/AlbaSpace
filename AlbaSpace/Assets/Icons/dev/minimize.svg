@@ -1,0 +1,7 @@
+<!-- Свернуть из полноэкранного режима -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 8.5h2.75A1.75 1.75 0 0 0 8.5 6.75V4" />
+  <path d="M20 8.5h-2.75A1.75 1.75 0 0 1 15.5 6.75V4" />
+  <path d="M4 15.5h2.75A1.75 1.75 0 0 1 8.5 17.25V20" />
+  <path d="M20 15.5h-2.75A1.75 1.75 0 0 0 15.5 17.25V20" />
+</svg>

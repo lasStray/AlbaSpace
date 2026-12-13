@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Overlays.FloatingAvatarPreviewView"
+             x:DataType="vm:MainWindowViewModel">
+    <Panel x:Name="ChatAvatarFloat"
+           IsVisible="{Binding HasChatAvatarPreview}"
+           Width="260"
+           HorizontalAlignment="Left"
+           VerticalAlignment="Bottom"
+           Margin="78,0,0,24">
+        <Image Source="{Binding ChatAvatarPreviewBitmap}"
+               Stretch="Uniform"
+               Cursor="SizeAll"
+               PointerPressed="AvatarFloat_PointerPressed"
+               PointerMoved="ChatAvatar_PointerMoved"
+               PointerReleased="ChatAvatar_PointerReleased"/>
+        <Button HorizontalAlignment="Left" VerticalAlignment="Top"
+                Classes="ghostIcon" Width="24" Height="24" Padding="0" Margin="4"
+                Background="#99000000"
+                ToolTip.Tip="Закрыть просмотр"
+                Command="{Binding CloseChatAvatarPreviewCommand}">
+            <Canvas Width="12" Height="12">
+                <Path Stroke="White" StrokeThickness="1.5" StrokeLineCap="Round" Data="M 2 2 L 10 10 M 10 2 L 2 10"/>
+            </Canvas>
+        </Button>
+        <Border HorizontalAlignment="Right" VerticalAlignment="Top"
+                Width="18" Height="18" Margin="4"
+                Background="#99000000" CornerRadius="4"
+                Cursor="TopRightCorner"
+                ToolTip.Tip="Потяните, чтобы изменить размер"
+                PointerPressed="ChatAvatarResize_PointerPressed"
+                PointerMoved="ChatAvatarResize_PointerMoved"
+                PointerReleased="ChatAvatarResize_PointerReleased">
+            <Path Stroke="White" StrokeThickness="1.5" StrokeLineCap="Round" Data="M 5 13 L 13 5 M 9 13 L 13 9"/>
+        </Border>
+    </Panel>
+</UserControl>

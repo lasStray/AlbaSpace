@@ -1,0 +1,6 @@
+<!-- Изображение / медиа -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+  <circle cx="8.75" cy="9.5" r="1.5" />
+  <path d="M20.25 16 15 11l-7.5 8.25" />
+</svg>

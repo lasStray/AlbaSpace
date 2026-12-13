@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Overlays.AlternateGreetingsOverlayView"
+             x:DataType="vm:MainWindowViewModel">
+    <Border x:Name="AlternateGreetingsBackdrop"
+            Background="#99000000" IsVisible="{Binding IsAlternateGreetingsOpen}" PointerPressed="OverlayBackdrop_PointerPressed">
+        <Border x:Name="AlternateGreetingsWindow"
+                Width="760" Height="620" Background="{DynamicResource Theme.BackgroundBrush}"
+                BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="14"
+                Padding="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Grid RowDefinitions="Auto, *">
+                <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,12" Background="Transparent" Cursor="SizeAll"
+                      ToolTip.Tip="Перетащите окно за шапку (двойной клик — сбросить размер и позицию)">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Text="Альтернативные приветствия" FontSize="18" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                        <TextBlock Text="Выберите плитку, чтобы развернуть полную версию и применить её как первое сообщение."
+                                   FontSize="12" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="ghostIcon" ToolTip.Tip="Закрыть"
+                            Command="{Binding CloseAlternateGreetingsCommand}">
+                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/close.svg" Width="20" Height="20"/>
+                    </Button>
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding AlternateGreetingTiles}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,12,12" Height="190" Background="{DynamicResource Theme.BackgroundBrush}"
+                                        BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="12"
+                                        ClipToBounds="True">
+                                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+                                        <TextBlock Grid.Row="0" Text="{Binding Title}" FontSize="14" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        <TextBlock Grid.Row="1" Text="{Binding Preview}" FontSize="12.5" TextWrapping="Wrap"
+                                                   TextTrimming="CharacterEllipsis" MaxLines="5"
+                                                   Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+                                            <Button Classes="purpleBtn" Padding="12,5" Content="Выбрать"
+                                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ApplyAlternateGreetingCommand}"
+                                                    CommandParameter="{Binding}"/>
+                                            <Button Classes="subtle" Padding="10,5" Content="Развернуть"
+                                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleAlternateGreetingTileCommand}"
+                                                    CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <Border Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding HasExpandedGreetingTile}"
+                        Background="#FF232937"
+                        BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14">
+                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+                        <TextBlock Grid.Row="0" Text="{Binding ExpandedGreetingTile.Title}" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                            <TextBlock Text="{Binding ExpandedGreetingTile.Content}" TextWrapping="Wrap" FontSize="13" LineHeight="20"
+                                       Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                        </ScrollViewer>
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                            <Button Classes="subtle" Padding="12,5" Content="Свернуть"
+                                    Command="{Binding CollapseGreetingTileCommand}"/>
+                            <Button Classes="purpleBtn" Padding="12,5" Content="Выбрать"
+                                    Command="{Binding ApplyAlternateGreetingCommand}"
+                                    CommandParameter="{Binding ExpandedGreetingTile}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Border>
+</UserControl>

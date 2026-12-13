@@ -1,0 +1,5 @@
+<!-- Стрелка Enter (ввод или ответ на сообщение) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M19.5 5.5v4.75a3.5 3.5 0 0 1-3.5 3.5H4.5" />
+  <path d="M9 9.25 4.5 13.75 9 18.25" />
+</svg>

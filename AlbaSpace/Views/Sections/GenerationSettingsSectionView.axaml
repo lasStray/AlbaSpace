@@ -1,0 +1,1291 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:sections="using:AlbaSpace.Views.Sections"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Sections.GenerationSettingsSectionView"
+             x:DataType="vm:MainWindowViewModel">
+
+    <UserControl.Resources>
+        <!-- FluentTheme overrides matching the Figma deep-teal palette -->
+        <SolidColorBrush x:Key="SliderTrackFill" Color="#4C6875"/>
+        <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#5B7B8A"/>
+        <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#4C6875"/>
+        <SolidColorBrush x:Key="SliderTrackValueFill" Color="#9EDDE7"/>
+        <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#B5EDF3"/>
+        <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#88CED9"/>
+        <SolidColorBrush x:Key="SliderThumbBackground" Color="#9EDDE7"/>
+        <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#B5EDF3"/>
+        <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#88CED9"/>
+
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#13212B"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#1A2C39"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPressed" Color="#13212B"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#6B8492"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#9EDDE7"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#9EDDE7"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#9EDDE7"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#B5EDF3"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#88CED9"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#9EDDE7"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#B5EDF3"/>
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#88CED9"/>
+        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#10272D"/>
+        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#10272D"/>
+        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#10272D"/>
+
+        <SolidColorBrush x:Key="TextControlBackground" Color="#13212B"/>
+        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#172834"/>
+        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#13212B"/>
+        <SolidColorBrush x:Key="TextControlBorderBrush" Color="#364C59"/>
+        <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#547181"/>
+        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#9EDDE7"/>
+        <SolidColorBrush x:Key="TextControlForeground" Color="#F2F7FA"/>
+        <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#F2F7FA"/>
+        <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#F2F7FA"/>
+        <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#7F98A6"/>
+
+        <SolidColorBrush x:Key="ComboBoxBackground" Color="#13212B"/>
+        <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#182A37"/>
+        <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#13212B"/>
+        <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#364C59"/>
+        <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#547181"/>
+        <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#9EDDE7"/>
+        <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#263946"/>
+        <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#547181"/>
+        <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#2F4959"/>
+        <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#294653"/>
+        <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#315764"/>
+
+        <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#263946"/>
+        <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#547181"/>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- Close button -->
+        <Style Selector="Button.genCloseBtn">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="#243643"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.genCloseBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2E4555"/>
+        </Style>
+        <Style Selector="Button.genCloseBtn:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#20323E"/>
+        </Style>
+
+        <!-- Top tab pills -->
+        <Style Selector="Button.genTab">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Foreground" Value="#B7C9D3"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.genTab:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#213542"/>
+            <Setter Property="Foreground" Value="#E2F2F7"/>
+        </Style>
+        <Style Selector="Button.genTab:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#263D4B"/>
+            <Setter Property="Foreground" Value="#E2F2F7"/>
+        </Style>
+        <Style Selector="Button.genTab.active">
+            <Setter Property="Background" Value="#294653"/>
+            <Setter Property="Foreground" Value="#B5EDF3"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.genTab.active:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2F5160"/>
+            <Setter Property="Foreground" Value="#DAF6FA"/>
+        </Style>
+        <Style Selector="Button.genTab.active:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#294653"/>
+            <Setter Property="Foreground" Value="#DAF6FA"/>
+        </Style>
+
+        <!-- Secondary button (Действия, Открыть архив, Переместить, icon buttons) -->
+        <Style Selector="Button.genBtn">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Background" Value="#263946"/>
+            <Setter Property="BorderBrush" Value="#364C59"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Foreground" Value="#F2F7FA"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.genBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2F4655"/>
+            <Setter Property="BorderBrush" Value="#547181"/>
+            <Setter Property="Foreground" Value="#F2F7FA"/>
+        </Style>
+        <Style Selector="Button.genBtn:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#20313D"/>
+            <Setter Property="BorderBrush" Value="#547181"/>
+            <Setter Property="Foreground" Value="#F2F7FA"/>
+        </Style>
+
+        <!-- Accent button (+ Новый промпт, Сохранить настройки, Создать) -->
+        <Style Selector="Button.genAccentBtn">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Background" Value="#315764"/>
+            <Setter Property="BorderBrush" Value="#517A85"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Foreground" Value="#DAF6FA"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.genAccentBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3B6877"/>
+            <Setter Property="BorderBrush" Value="#6998A6"/>
+            <Setter Property="Foreground" Value="#F2F7FA"/>
+        </Style>
+        <Style Selector="Button.genAccentBtn:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#284A55"/>
+            <Setter Property="BorderBrush" Value="#517A85"/>
+            <Setter Property="Foreground" Value="#DAF6FA"/>
+        </Style>
+
+        <!-- Compact link badge (Токенайзер) -->
+        <Style Selector="Button.genLinkBadge">
+            <Setter Property="Height" Value="25"/>
+            <Setter Property="Padding" Value="9,4"/>
+            <Setter Property="Background" Value="#263946"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Foreground" Value="#9EDDE7"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.genLinkBadge:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#314A5B"/>
+            <Setter Property="Foreground" Value="#B5EDF3"/>
+        </Style>
+        <Style Selector="Button.genLinkBadge:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#213441"/>
+            <Setter Property="Foreground" Value="#9EDDE7"/>
+        </Style>
+
+        <!-- Toggle buttons in Archive (Аккордеон / Категории / Вся секция) -->
+        <Style Selector="ToggleButton.genToggle">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Background" Value="#263946"/>
+            <Setter Property="BorderBrush" Value="#364C59"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Foreground" Value="#F2F7FA"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="ToggleButton.genToggle:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2F4655"/>
+            <Setter Property="BorderBrush" Value="#547181"/>
+            <Setter Property="Foreground" Value="#F2F7FA"/>
+        </Style>
+        <Style Selector="ToggleButton.genToggle:checked /template/ ContentPresenter">
+            <Setter Property="Background" Value="#315764"/>
+            <Setter Property="BorderBrush" Value="#517A85"/>
+            <Setter Property="Foreground" Value="#DAF6FA"/>
+        </Style>
+        <Style Selector="ToggleButton.genToggle:checked:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3B6877"/>
+            <Setter Property="BorderBrush" Value="#6998A6"/>
+            <Setter Property="Foreground" Value="#F2F7FA"/>
+        </Style>
+
+        <!-- Accordion button -->
+        <Style Selector="Button.genAccordionBtn">
+            <Setter Property="MinHeight" Value="42"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.genAccordionBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#233745"/>
+        </Style>
+        <Style Selector="Button.genAccordionBtn:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1B2B36"/>
+        </Style>
+
+        <!-- Cards & Dividers -->
+        <Style Selector="Border.genCard">
+            <Setter Property="Background" Value="#1D2D38"/>
+            <Setter Property="BorderBrush" Value="#364C59"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="14,0"/>
+        </Style>
+        <Style Selector="Border.genAccordionCard">
+            <Setter Property="Background" Value="#1D2D38"/>
+            <Setter Property="BorderBrush" Value="#364C59"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+        </Style>
+        <Style Selector="Border.genDivider">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Background" Value="#364C59"/>
+        </Style>
+
+        <!-- Text typography -->
+        <Style Selector="TextBlock.genSectionTitle">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#F2F7FA"/>
+        </Style>
+        <Style Selector="TextBlock.genRowTitle">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Foreground" Value="#F2F7FA"/>
+        </Style>
+        <Style Selector="TextBlock.genRowDesc">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#B0C4CE"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <!-- Inputs & ComboBoxes -->
+        <Style Selector="TextBox.genInput">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Padding" Value="11,8"/>
+            <Setter Property="Background" Value="#13212B"/>
+            <Setter Property="BorderBrush" Value="#364C59"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#F2F7FA"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBox.genNumInput">
+            <Setter Property="Width" Value="88"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Padding" Value="11,8"/>
+            <Setter Property="Background" Value="#13212B"/>
+            <Setter Property="BorderBrush" Value="#364C59"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, JetBrains Mono, Cascadia Code, Consolas, monospace"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Foreground" Value="#F2F7FA"/>
+            <Setter Property="HorizontalContentAlignment" Value="Right"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBox.genInput:focus, TextBox.genNumInput:focus">
+            <Setter Property="BorderBrush" Value="#9EDDE7"/>
+        </Style>
+        <Style Selector="TextBox.genInput:focus /template/ Border#PART_BorderElement, TextBox.genNumInput:focus /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="#9EDDE7"/>
+            <Setter Property="Background" Value="#13212B"/>
+        </Style>
+        <Style Selector="TextBox.genSearchInput">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#F2F7FA"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBox.genSearchInput:focus, TextBox.genSearchInput:pointerover">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="TextBox.genSearchInput:focus /template/ Border#PART_BorderElement, TextBox.genSearchInput:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="ComboBox.genCombo">
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Padding" Value="11,8"/>
+            <Setter Property="Background" Value="#13212B"/>
+            <Setter Property="BorderBrush" Value="#364C59"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#F2F7FA"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- CheckBox -->
+        <Style Selector="CheckBox.genCheck">
+            <Setter Property="MinWidth" Value="20"/>
+            <Setter Property="MinHeight" Value="20"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <!-- Slider -->
+        <Style Selector="Slider.genSlider">
+            <Setter Property="Width" Value="144"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <!-- Flyout Menu -->
+        <Style Selector="MenuFlyoutPresenter">
+            <Setter Property="Background" Value="#263946"/>
+            <Setter Property="BorderBrush" Value="#547181"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="11"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="MinWidth" Value="216"/>
+        </Style>
+        <Style Selector="MenuItem">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#F2F7FA"/>
+            <Setter Property="Padding" Value="8,7"/>
+            <Setter Property="CornerRadius" Value="6"/>
+        </Style>
+        <Style Selector="MenuItem.dangerMenu">
+            <Setter Property="Foreground" Value="#FFC1C2"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Background="#19252F">
+
+        <!-- 0. Заголовок окна (область перетаскивания) -->
+        <Border Grid.Row="0"
+                Background="Transparent"
+                Padding="22,18,22,14"
+                Cursor="SizeAll"
+                ToolTip.Tip="Потяните за заголовок, чтобы переместить окно · двойной клик — сбросить размер и позицию">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <TextBlock Text="Настройки генерации"
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               Foreground="#F2F7FA"
+                               VerticalAlignment="Center"/>
+                    <Border Background="#233944"
+                            CornerRadius="7"
+                            Padding="8,4"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ActiveModelBadgeLabel}"
+                                   FontSize="12"
+                                   FontWeight="Medium"
+                                   Foreground="#AEE4EB"
+                                   VerticalAlignment="Center"/>
+                    </Border>
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Classes="genCloseBtn"
+                        Command="{Binding CloseSectionPanelCommand}"
+                        ToolTip.Tip="Закрыть">
+                    <Canvas Width="14" Height="14">
+                        <Path Stroke="#B1C4CF"
+                              StrokeThickness="1.5"
+                              StrokeLineCap="Round"
+                              Data="M 2 2 L 12 12 M 12 2 L 2 12"/>
+                    </Canvas>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- 1. Вкладки настроек -->
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    Spacing="6"
+                    Margin="22,0,22,12">
+            <Button Classes="genTab"
+                    Classes.active="{Binding IsGenTabBasic}"
+                    Content="Основные"
+                    Command="{Binding SelectGenerationTabCommand}"
+                    CommandParameter="0"/>
+            <Button Classes="genTab"
+                    Classes.active="{Binding IsGenTabSampling}"
+                    Content="Вариативность"
+                    Command="{Binding SelectGenerationTabCommand}"
+                    CommandParameter="1"/>
+            <Button Classes="genTab"
+                    Classes.active="{Binding IsGenTabPrompts}"
+                    Content="Промпты"
+                    Command="{Binding SelectGenerationTabCommand}"
+                    CommandParameter="2"/>
+            <Button Classes="genTab"
+                    Classes.active="{Binding IsGenTabModel}"
+                    Content="Модель"
+                    Command="{Binding SelectGenerationTabCommand}"
+                    CommandParameter="3"/>
+            <Button Classes="genTab"
+                    Classes.active="{Binding IsGenTabArchive}"
+                    Content="Архив"
+                    Command="{Binding SelectGenerationTabCommand}"
+                    CommandParameter="4"/>
+        </StackPanel>
+
+        <!-- 2. Граница навигации -->
+        <Border Grid.Row="2" Height="1" Background="#344650"/>
+
+        <!-- 3A. Контент вкладок 0..3 -->
+        <ScrollViewer Grid.Row="3"
+                      IsVisible="{Binding !IsGenTabArchive}"
+                      VerticalScrollBarVisibility="Auto">
+            <Panel Margin="22,18,22,20">
+
+                <!-- ═══════════════════════════════════════════════════ -->
+                <!-- ВКЛАДКА 0 · ОСНОВНЫЕ                                -->
+                <!-- ═══════════════════════════════════════════════════ -->
+                <StackPanel Spacing="18" IsVisible="{Binding IsGenTabBasic}">
+
+                    <!-- Выбор пресета -->
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Пресет" Classes="genSectionTitle"/>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <ComboBox Classes="genCombo"
+                                      ItemsSource="{Binding GenerationPresets}"
+                                      SelectedItem="{Binding SelectedGenerationPreset}"
+                                      PlaceholderText="Выберите пресет…"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:GenerationPreset">
+                                        <TextBlock Text="{Binding Name}" Foreground="#F2F7FA"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Grid.Column="1"
+                                    Classes="genBtn"
+                                    MinWidth="108"
+                                    Padding="12,0">
+                                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                    <TextBlock Text="Действия" VerticalAlignment="Center"/>
+                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/chevron-down.svg"
+                                             Width="16" Height="16"
+                                             VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                        <MenuItem Header="Сохранить"
+                                                  Command="{Binding SaveGenerationPresetCommand}">
+                                            <MenuItem.Icon>
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/save.svg" Width="16" Height="16"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Редактировать"
+                                                  Command="{Binding BeginRenameGenerationPresetCommand}">
+                                            <MenuItem.Icon>
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/edit.svg" Width="16" Height="16"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Создать пресет"
+                                                  Command="{Binding BeginCreateGenerationPresetCommand}">
+                                            <MenuItem.Icon>
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/file-plus.svg" Width="16" Height="16"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator/>
+                                        <MenuItem Header="Скачать пресет"
+                                                  Click="ExportPromptPreset_Click">
+                                            <MenuItem.Icon>
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/download.svg" Width="16" Height="16"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Загрузить пресет"
+                                                  Click="ImportPromptPreset_Click">
+                                            <MenuItem.Icon>
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/upload.svg" Width="16" Height="16"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Отвязать пресет"
+                                                  Command="{Binding UnlinkGenerationPresetCommand}">
+                                            <MenuItem.Icon>
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/unlink.svg" Width="16" Height="16"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator/>
+                                        <MenuItem Classes="dangerMenu"
+                                                  Header="Удалить пресет"
+                                                  Command="{Binding DeleteGenerationPresetCommand}">
+                                            <MenuItem.Icon>
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="16" Height="16"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                    </MenuFlyout>
+                                </Button.Flyout>
+                            </Button>
+                        </Grid>
+
+                        <!-- Встроенная строка переименования / создания пресета -->
+                        <Border Classes="genCard"
+                                Padding="14,10"
+                                IsVisible="{Binding IsPresetNameEditorOpen}">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                                <TextBlock Text="{Binding PresetNameEditorTitle}"
+                                           Classes="genRowDesc"
+                                           VerticalAlignment="Center"/>
+                                <TextBox Grid.Column="1"
+                                         Classes="genInput"
+                                         Text="{Binding GenerationPresetName, UpdateSourceTrigger=PropertyChanged}"
+                                         PlaceholderText="Введите название пресета…"/>
+                                <Button Grid.Column="2"
+                                        Classes="genAccentBtn"
+                                        Content="{Binding PresetNameEditorConfirmLabel}"
+                                        Command="{Binding ConfirmPresetNameEditorCommand}"/>
+                                <Button Grid.Column="3"
+                                        Classes="genBtn"
+                                        Content="Отмена"
+                                        Command="{Binding CancelPresetNameEditorCommand}"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Блок ответа -->
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Ответ" Classes="genSectionTitle"/>
+                        <Border Classes="genCard">
+                            <StackPanel>
+                                <!-- Макс. длина ответа, токены -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="54" Margin="0,8">
+                                    <TextBlock Text="Макс. длина ответа, токены"
+                                               Classes="genRowTitle"
+                                               VerticalAlignment="Center"/>
+                                    <TextBox Grid.Column="1"
+                                             Classes="genNumInput"
+                                             Text="{Binding MaxTokens, UpdateSourceTrigger=LostFocus}"/>
+                                </Grid>
+                                <Border Classes="genDivider"/>
+                                <!-- Свайпов на генерацию -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="54" Margin="0,8">
+                                    <TextBlock Text="Свайпов на генерацию"
+                                               Classes="genRowTitle"
+                                               VerticalAlignment="Center"/>
+                                    <TextBox Grid.Column="1"
+                                             Classes="genNumInput"
+                                             Text="{Binding SwipesPerGeneration, UpdateSourceTrigger=LostFocus}"/>
+                                </Grid>
+                                <Border Classes="genDivider"/>
+                                <!-- Стриминг текста -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="55" Margin="0,8">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="Стриминг текста" Classes="genRowTitle"/>
+                                        <TextBlock Text="Показывает текст по мере генерации. Если выключено, ответ появится целиком."
+                                                   Classes="genRowDesc"/>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1"
+                                              Classes="genCheck"
+                                              IsChecked="{Binding StreamResponse}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Блок контекста -->
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Контекст" Classes="genSectionTitle"/>
+                        <Border Classes="genCard">
+                            <StackPanel>
+                                <!-- Размер контекста, токены -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="55" Margin="0,8">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="Размер контекста, токены" Classes="genRowTitle"/>
+                                        <TextBlock Text="Введите число или используйте ползунок." Classes="genRowDesc"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                        <Slider Classes="genSlider"
+                                                Minimum="0"
+                                                Maximum="{Binding MaxContextSliderLimit}"
+                                                Value="{Binding ContextLimit}"/>
+                                        <TextBox Classes="genNumInput"
+                                                 Text="{Binding ContextLimit, UpdateSourceTrigger=LostFocus}"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Border Classes="genDivider"/>
+                                <!-- Неограниченный размер контекста -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="55" Margin="0,8">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="Неограниченный размер контекста" Classes="genRowTitle"/>
+                                        <TextBlock Text="Снимает верхний предел ползунка. Включайте только при необходимости."
+                                                   Classes="genRowDesc"/>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1"
+                                              Classes="genCheck"
+                                              IsChecked="{Binding UncapContext}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                </StackPanel>
+
+                <!-- ═══════════════════════════════════════════════════ -->
+                <!-- ВКЛАДКА 1 · ВАРИАТИВНОСТЬ                           -->
+                <!-- ═══════════════════════════════════════════════════ -->
+                <StackPanel Spacing="18" IsVisible="{Binding IsGenTabSampling}">
+
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="Вариативность ответа" Classes="genSectionTitle"/>
+                        <TextBlock Text="Меняйте параметры ползунком или вводите точное значение в поле рядом."
+                                   Classes="genRowDesc"/>
+                    </StackPanel>
+
+                    <!-- Параметры сэмплинга -->
+                    <Border Classes="genCard">
+                        <StackPanel>
+                            <!-- Температура -->
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="55" Margin="0,8">
+                                <StackPanel Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="Температура" Classes="genRowTitle"/>
+                                    <TextBlock Text="Управляет вариативностью ответа." Classes="genRowDesc"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                    <Slider Classes="genSlider"
+                                            Minimum="0"
+                                            Maximum="2"
+                                            TickFrequency="0.01"
+                                            IsSnapToTickEnabled="False"
+                                            Value="{Binding Temperature}"/>
+                                    <TextBox Classes="genNumInput"
+                                             Text="{Binding TemperatureText, UpdateSourceTrigger=LostFocus}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Border Classes="genDivider"/>
+                            <!-- Штраф за частоту -->
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="55" Margin="0,8">
+                                <StackPanel Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="Штраф за частоту" Classes="genRowTitle"/>
+                                    <TextBlock Text="Снижает вероятность повторения часто использованных токенов."
+                                               Classes="genRowDesc"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                    <Slider Classes="genSlider"
+                                            Minimum="-2"
+                                            Maximum="2"
+                                            TickFrequency="0.01"
+                                            IsSnapToTickEnabled="False"
+                                            Value="{Binding FrequencyPenalty}"/>
+                                    <TextBox Classes="genNumInput"
+                                             Text="{Binding FrequencyPenaltyText, UpdateSourceTrigger=LostFocus}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Border Classes="genDivider"/>
+                            <!-- Штраф за присутствие -->
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="55" Margin="0,8">
+                                <StackPanel Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="Штраф за присутствие" Classes="genRowTitle"/>
+                                    <TextBlock Text="Снижает вероятность повторного выбора уже использованных токенов."
+                                               Classes="genRowDesc"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                    <Slider Classes="genSlider"
+                                            Minimum="-2"
+                                            Maximum="2"
+                                            TickFrequency="0.01"
+                                            IsSnapToTickEnabled="False"
+                                            Value="{Binding PresencePenalty}"/>
+                                    <TextBox Classes="genNumInput"
+                                             Text="{Binding PresencePenaltyText, UpdateSourceTrigger=LostFocus}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Border Classes="genDivider"/>
+                            <!-- Top P -->
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="55" Margin="0,8">
+                                <StackPanel Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="Top P" Classes="genRowTitle"/>
+                                    <TextBlock Text="Ограничивает выбор токенов по суммарной вероятности."
+                                               Classes="genRowDesc"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                    <Slider Classes="genSlider"
+                                            Minimum="0"
+                                            Maximum="1"
+                                            TickFrequency="0.01"
+                                            IsSnapToTickEnabled="False"
+                                            Value="{Binding TopP}"/>
+                                    <TextBox Classes="genNumInput"
+                                             Text="{Binding TopPText, UpdateSourceTrigger=LostFocus}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Border Classes="genDivider"/>
+                            <!-- Зерно -->
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="55" Margin="0,8">
+                                <StackPanel Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="Зерно" Classes="genRowTitle"/>
+                                    <TextBlock Text="Фиксирует начальное значение генерации. Введите -1 для случайного зерна."
+                                               Classes="genRowDesc"/>
+                                </StackPanel>
+                                <TextBox Grid.Column="1"
+                                         Classes="genNumInput"
+                                         Text="{Binding Seed, UpdateSourceTrigger=LostFocus}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Блок смещения логитов -->
+                    <StackPanel Spacing="8">
+                        <StackPanel Spacing="3">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <TextBlock Text="Смещение логитов"
+                                           Classes="genSectionTitle"
+                                           VerticalAlignment="Center"/>
+                                <Button Grid.Column="1"
+                                        Classes="genLinkBadge"
+                                        Command="{Binding ShowToastCommand}"
+                                        CommandParameter="Токенайзер появится в следующем обновлении">
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                        <TextBlock Text="Токенайзер" Foreground="#9EDDE7" VerticalAlignment="Center"/>
+                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/arrow-up-right.svg"
+                                                 Width="13" Height="13"
+                                                 VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <TextBlock Text="Поощряет или запрещает определённые токены. Проверьте разбиение слов перед настройкой."
+                                       Classes="genRowDesc"/>
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <ComboBox Classes="genCombo"
+                                      ItemsSource="{Binding LogitBiasPresets}"
+                                      SelectedItem="{Binding LogitBiasPreset}"
+                                      HorizontalAlignment="Stretch"/>
+                            <Button Grid.Column="1"
+                                    Classes="genBtn"
+                                    MinWidth="108"
+                                    Padding="12,0">
+                                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                    <TextBlock Text="Действия" VerticalAlignment="Center"/>
+                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/chevron-down.svg"
+                                             Width="16" Height="16"
+                                             VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                        <MenuItem Header="Создать пресет"
+                                                  Command="{Binding ShowToastCommand}"
+                                                  CommandParameter="Создание пресета смещения логитов появится в следующем обновлении">
+                                            <MenuItem.Icon>
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/plus.svg" Width="16" Height="16"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Загрузить пресет"
+                                                  Command="{Binding ShowToastCommand}"
+                                                  CommandParameter="Импорт смещения логитов появится в следующем обновлении">
+                                            <MenuItem.Icon>
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/upload.svg" Width="16" Height="16"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Скачать пресет"
+                                                  Command="{Binding ShowToastCommand}"
+                                                  CommandParameter="Экспорт смещения логитов появится в следующем обновлении">
+                                            <MenuItem.Icon>
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/download.svg" Width="16" Height="16"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator/>
+                                        <MenuItem Classes="dangerMenu"
+                                                  Header="Удалить пресет"
+                                                  Command="{Binding ShowToastCommand}"
+                                                  CommandParameter="Удаление пресета смещения логитов появится в следующем обновлении">
+                                            <MenuItem.Icon>
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="16" Height="16"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                    </MenuFlyout>
+                                </Button.Flyout>
+                            </Button>
+                        </Grid>
+
+                        <Border Classes="genAccordionCard">
+                            <StackPanel>
+                                <Button Classes="genAccordionBtn"
+                                        Command="{Binding ToggleLogitBiasEditorCommand}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="Просмотр / редактирование пресета смещения"
+                                                   Classes="genRowTitle"
+                                                   VerticalAlignment="Center"/>
+                                        <svg:Svg Grid.Column="1"
+                                                 Path="avares://AlbaSpace/Assets/Icons/dev/chevron-down.svg"
+                                                 Width="18" Height="18"
+                                                 VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Button>
+                                <Border BorderThickness="0,1,0,0"
+                                        BorderBrush="#364C59"
+                                        Padding="14,12"
+                                        IsVisible="{Binding IsLogitBiasEditorExpanded}">
+                                    <TextBlock Text="Таблица смещений пуста. Добавьте токены или фразы со значениями веса (от -100 до +100)."
+                                               Classes="genRowDesc"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                </StackPanel>
+
+                <!-- ═══════════════════════════════════════════════════ -->
+                <!-- ВКЛАДКА 2 · ПРОМПТЫ (ФОРМАТ И ПЕРЕХОД В АРХИВ)      -->
+                <!-- ═══════════════════════════════════════════════════ -->
+                <StackPanel Spacing="18" IsVisible="{Binding IsGenTabPrompts}">
+
+                    <!-- Формат промпта -->
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Формат промпта" Classes="genSectionTitle"/>
+                        <Border Classes="genCard">
+                            <StackPanel>
+                                <!-- Вставка имени персонажа -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="54" Margin="0,8">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <TextBlock Text="Вставка имени персонажа" Classes="genRowTitle"/>
+                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/info.svg"
+                                                 Width="14" Height="14"
+                                                 VerticalAlignment="Center"
+                                                 ToolTip.Tip="Определяет формат добавления имени персонажа в системные промпты и сообщения"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1"
+                                              Classes="genCombo"
+                                              Width="206"
+                                              ItemsSource="{Binding CharacterNameInsertionOptions}"
+                                              SelectedItem="{Binding CharacterNameInsertion}"/>
+                                </Grid>
+                                <Border Classes="genDivider"/>
+                                <!-- Постфикс для продолжения -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="54" Margin="0,8">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <TextBlock Text="Постфикс для продолжения" Classes="genRowTitle"/>
+                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/info.svg"
+                                                 Width="14" Height="14"
+                                                 VerticalAlignment="Center"
+                                                 ToolTip.Tip="Символ или разделитель, добавляемый перед продолжением незавершённой генерации"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1"
+                                              Classes="genCombo"
+                                              Width="206"
+                                              ItemsSource="{Binding ContinuePostfixOptions}"
+                                              SelectedItem="{Binding ContinuePostfix}"/>
+                                </Grid>
+                                <Border Classes="genDivider"/>
+                                <!-- Префилл для продолжения -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="55" Margin="0,8">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="Префилл для продолжения" Classes="genRowTitle"/>
+                                        <TextBlock Text="Отправляет последнее сообщение в роли ассистента вместо системной инструкции."
+                                                   Classes="genRowDesc"/>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1"
+                                              Classes="genCheck"
+                                              IsChecked="{Binding ContinuePrefill}"/>
+                                </Grid>
+                                <Border Classes="genDivider"/>
+                                <!-- Склеивать сообщения системы -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="55" Margin="0,8">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="Склеивать сообщения системы" Classes="genRowTitle"/>
+                                        <TextBlock Text="Объединяет последовательные системные сообщения, кроме примеров диалогов. У некоторых моделей это улучшает логичность ответов."
+                                                   Classes="genRowDesc"/>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1"
+                                              Classes="genCheck"
+                                              IsChecked="{Binding MergeSystemMessages}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Панели настройки инъекций основного промпта -->
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Настройка инъекций и шаблонов промпта" Classes="genSectionTitle"/>
+
+                        <!-- Базовый системный промпт / Персона -->
+                        <Border Classes="genCard" Padding="14,12">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Базовый системный промпт / Инструкция персоны" Classes="genRowTitle"/>
+                                <TextBlock Text="Включается в системный блок вместе с активными модулями Архива промптов." Classes="genRowDesc"/>
+                                <TextBox Classes="genInput"
+                                         Height="NaN"
+                                         MinHeight="72"
+                                         MaxHeight="150"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         VerticalContentAlignment="Top"
+                                         Text="{Binding SystemPrompt}"
+                                         PlaceholderText="Базовая инструкция или описание вашей персоны…"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Шаблон инъекции карточки персонажа -->
+                        <Border Classes="genAccordionCard">
+                            <StackPanel>
+                                <Button Classes="genAccordionBtn" Command="{Binding ToggleCharacterPromptEditorCommand}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="Шаблон инъекции карточки персонажа" Classes="genRowTitle"/>
+                                            <TextBlock Text="Макросы: {{char}}, {{bio}}, {{tags}}, {{description}}, {{personality}}, {{scenario}}, {{user}}" Classes="genRowDesc"/>
+                                        </StackPanel>
+                                        <svg:Svg Grid.Column="1" Path="avares://AlbaSpace/Assets/Icons/dev/chevron-down.svg" Width="18" Height="18" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Button>
+                                <Border BorderThickness="0,1,0,0" BorderBrush="#364C59" Padding="14,12" IsVisible="{Binding IsCharacterPromptEditorExpanded}">
+                                    <StackPanel Spacing="8">
+                                        <TextBox Classes="genInput"
+                                                 Height="NaN"
+                                                 MinHeight="92"
+                                                 MaxHeight="190"
+                                                 AcceptsReturn="True"
+                                                 TextWrapping="Wrap"
+                                                 VerticalContentAlignment="Top"
+                                                 Text="{Binding CharacterPromptTemplate}"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                                            <Button Classes="genBtn" Height="32" Padding="10,0" Content="Сбросить шаблон" Command="{Binding ResetCharacterPromptTemplateCommand}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Заметка автора / Пост-инструкция -->
+                        <Border Classes="genAccordionCard">
+                            <StackPanel>
+                                <Button Classes="genAccordionBtn" Command="{Binding TogglePostHistoryEditorCommand}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="Заметка автора / Пост-инструкция (вставка в историю)" Classes="genRowTitle"/>
+                                            <TextBlock Text="Дополнительная инструкция, вставляемая в историю на заданной глубине (поддерживаются макросы)." Classes="genRowDesc"/>
+                                        </StackPanel>
+                                        <svg:Svg Grid.Column="1" Path="avares://AlbaSpace/Assets/Icons/dev/chevron-down.svg" Width="18" Height="18" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Button>
+                                <Border BorderThickness="0,1,0,0" BorderBrush="#364C59" Padding="14,12" IsVisible="{Binding IsPostHistoryEditorExpanded}">
+                                    <StackPanel Spacing="10">
+                                        <Grid ColumnDefinitions="150, 12, 110, *">
+                                            <StackPanel Grid.Column="0" Spacing="4">
+                                                <TextBlock Text="Роль" Classes="genRowDesc"/>
+                                                <ComboBox Classes="genCombo" ItemsSource="{Binding InjectionRoleOptions}" SelectedItem="{Binding PostHistoryRole}" HorizontalAlignment="Stretch"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Spacing="4">
+                                                <TextBlock Text="Глубина" Classes="genRowDesc"/>
+                                                <TextBox Classes="genNumInput" Width="100" Text="{Binding PostHistoryDepth, UpdateSourceTrigger=LostFocus}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBox Classes="genInput"
+                                                 Height="NaN"
+                                                 MinHeight="78"
+                                                 MaxHeight="170"
+                                                 AcceptsReturn="True"
+                                                 TextWrapping="Wrap"
+                                                 VerticalContentAlignment="Top"
+                                                 Text="{Binding PostHistoryInstruction}"
+                                                 PlaceholderText="Например: [Стиль: живой кинематографичный диалог, избегай повторов, развивай сцену…]"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Переход в единый Архив промптов и Инспектор всего промпта -->
+                    <Border Background="#19252F"
+                            BorderBrush="#364C59"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="14,12">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/folder.svg"
+                                     Width="18" Height="18"
+                                     VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="Архив промптов и инспекция итогового запроса" Classes="genRowTitle"/>
+                                <TextBlock Text="{Binding TotalPromptTokens, StringFormat='Активно в архиве: {0} ток. · Проверьте точный промпт в Инспекторе'}"
+                                           Classes="genRowDesc"/>
+                            </StackPanel>
+                            <Button Grid.Column="2"
+                                    Classes="genBtn"
+                                    Padding="11,0"
+                                    Command="{Binding OpenPromptInspectorCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/code.svg" Width="14" Height="14" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Инспектор" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="3"
+                                    Classes="genAccentBtn"
+                                    Padding="11,0"
+                                    Command="{Binding SelectGenerationTabCommand}"
+                                    CommandParameter="4">
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <TextBlock Text="Архив" VerticalAlignment="Center"/>
+                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/arrow-up-right.svg"
+                                             Width="14" Height="14"
+                                             VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                </StackPanel>
+
+                <!-- ═══════════════════════════════════════════════════ -->
+                <!-- ВКЛАДКА 3 · МОДЕЛЬ                                  -->
+                <!-- ═══════════════════════════════════════════════════ -->
+                <StackPanel Spacing="18" IsVisible="{Binding IsGenTabModel}">
+
+                    <!-- Функции и медиа -->
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Функции и медиа" Classes="genSectionTitle"/>
+                        <Border Classes="genCard">
+                            <StackPanel>
+                                <!-- Включить функции -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="55" Margin="0,8">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="Включить функции" Classes="genRowTitle"/>
+                                        <TextBlock Text="Разрешает расширениям вызывать функции. Не работает, если постобработка промпта отключает функции."
+                                                   Classes="genRowDesc"/>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1"
+                                              Classes="genCheck"
+                                              IsChecked="{Binding EnableTools}"/>
+                                </Grid>
+                                <Border Classes="genDivider"/>
+                                <!-- Отправлять медиа в промпте -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="55" Margin="0,8">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="Отправлять медиа в промпте" Classes="genRowTitle"/>
+                                        <TextBlock Text="Включает медиафайлы в промпт, если модель это поддерживает."
+                                                   Classes="genRowDesc"/>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1"
+                                              Classes="genCheck"
+                                              IsChecked="{Binding SendInlineMedia}"/>
+                                </Grid>
+                                <Border Classes="genDivider"/>
+                                <!-- Качество inline-изображений -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="54" Margin="0,8">
+                                    <TextBlock Text="Качество inline-изображений"
+                                               Classes="genRowTitle"
+                                               VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Column="1"
+                                              Classes="genCombo"
+                                              Width="206"
+                                              ItemsSource="{Binding InlineImageQualityOptions}"
+                                              SelectedItem="{Binding InlineImageQuality}"/>
+                                </Grid>
+                                <Border Classes="genDivider"/>
+                                <!-- Генерировать HTML + панель настройки промпта HTML -->
+                                <StackPanel Margin="0,8" Spacing="8">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="50">
+                                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="Генерировать HTML" Classes="genRowTitle"/>
+                                                <Button Classes="genLinkBadge"
+                                                        Content="Настроить промпт"
+                                                        Command="{Binding ToggleHtmlPromptEditorCommand}"/>
+                                            </StackPanel>
+                                            <TextBlock Text="Разрешает модели генерировать HTML-разметку в ответах и добавляет в системный промпт инструкцию выбранного режима."
+                                                       Classes="genRowDesc"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1"
+                                                    Orientation="Horizontal"
+                                                    Spacing="10"
+                                                    VerticalAlignment="Center">
+                                            <ComboBox Classes="genCombo"
+                                                      Width="156"
+                                                      ItemsSource="{Binding HtmlGenerationModes}"
+                                                      SelectedItem="{Binding HtmlGenerationMode}"
+                                                      IsEnabled="{Binding IsHtmlGenerationEnabled}"/>
+                                            <CheckBox Classes="genCheck"
+                                                      IsChecked="{Binding IsHtmlGenerationEnabled}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Background="#15232D"
+                                            BorderBrush="#364C59"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="12"
+                                            IsVisible="{Binding IsHtmlPromptEditorExpanded}">
+                                        <StackPanel Spacing="8">
+                                            <Grid ColumnDefinitions="*, Auto">
+                                                <TextBlock Text="{Binding ActiveHtmlPromptHeading}" FontSize="12.5" FontWeight="SemiBold" Foreground="#AEE4EB" VerticalAlignment="Center"/>
+                                                <Button Grid.Column="1" Classes="genBtn" Height="28" Padding="10,0" FontSize="11.5" Content="Сбросить" Command="{Binding ResetActiveHtmlPromptCommand}"/>
+                                            </Grid>
+                                            <TextBox Classes="genInput"
+                                                     Height="NaN"
+                                                     MinHeight="72"
+                                                     MaxHeight="160"
+                                                     AcceptsReturn="True"
+                                                     TextWrapping="Wrap"
+                                                     VerticalContentAlignment="Top"
+                                                     Text="{Binding ActiveHtmlPromptText}"
+                                                     PlaceholderText="Введите инструкцию для модели по использованию HTML-разметки…"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                                <Border Classes="genDivider"/>
+                                <!-- Включить мультимедиа в чате (плейсхолдер) -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="58" Margin="0,8">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="Включить мультимедиа в чате" Classes="genRowTitle"/>
+                                            <Border Background="#233944"
+                                                    CornerRadius="5"
+                                                    Padding="6,2"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="Плейсхолдер"
+                                                           FontSize="10"
+                                                           FontWeight="Medium"
+                                                           Foreground="#AEE4EB"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="Разрешает отправку и отображение мультимедиа в чате. Детальные блоки настройки появятся в следующих обновлениях."
+                                                   Classes="genRowDesc"/>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1"
+                                              Classes="genCheck"
+                                              IsChecked="{Binding IsMediaSendingEnabled}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Рассуждения и детализация -->
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Рассуждения и детализация" Classes="genSectionTitle"/>
+                        <Border Classes="genCard">
+                            <StackPanel>
+                                <!-- Запрашивать рассуждения -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="55" Margin="0,8">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="Запрашивать рассуждения" Classes="genRowTitle"/>
+                                        <TextBlock Text="Влияет только на их отображение в ответе."
+                                                   Classes="genRowDesc"/>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1"
+                                              Classes="genCheck"
+                                              IsChecked="{Binding RequestReasoning}"/>
+                                </Grid>
+                                <Border Classes="genDivider"/>
+                                <!-- Уровень рассуждений -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="55" Margin="0,8">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="Уровень рассуждений" Classes="genRowTitle"/>
+                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/info.svg"
+                                                     Width="14" Height="14"
+                                                     VerticalAlignment="Center"
+                                                     ToolTip.Tip="Уровни effort зависят от выбранного провайдера и модели"/>
+                                        </StackPanel>
+                                        <TextBlock Text="Доступные уровни зависят от модели. «Авто» не отправляет отдельное значение."
+                                                   Classes="genRowDesc"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1"
+                                              Classes="genCombo"
+                                              Width="206"
+                                              ItemsSource="{Binding ReasoningEffortOptions}"
+                                              SelectedItem="{Binding ReasoningEffort}"/>
+                                </Grid>
+                                <Border Classes="genDivider"/>
+                                <!-- Чередующееся рассуждение -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="64" Margin="0,8">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="Чередующееся рассуждение" Classes="genRowTitle"/>
+                                        <TextBlock Text="Передаёт предыдущие рассуждения вместе с вызовами инструментов. Для работы включите запрос рассуждений."
+                                                   Classes="genRowDesc"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1"
+                                              Classes="genCombo"
+                                              Width="256"
+                                              ItemsSource="{Binding InterleavedThinkingOptions}"
+                                              SelectedItem="{Binding InterleavedThinking}"/>
+                                </Grid>
+                                <Border Classes="genDivider"/>
+                                <!-- Детализация ответа (Verbosity) -->
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="55" Margin="0,8">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="Детализация ответа (Verbosity)" Classes="genRowTitle"/>
+                                        <TextBlock Text="Ограничивает подробность ответа модели."
+                                                   Classes="genRowDesc"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1"
+                                              Classes="genCombo"
+                                              Width="196"
+                                              ItemsSource="{Binding VerbosityOptions}"
+                                              SelectedItem="{Binding Verbosity}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                </StackPanel>
+
+            </Panel>
+        </ScrollViewer>
+
+        <!-- 3B. ВКЛАДКА 4 · АРХИВ ПРОМПТОВ -->
+        <Grid Grid.Row="3"
+              IsVisible="{Binding IsGenTabArchive}"
+              Margin="22,18,22,14">
+            <sections:PromptModulesSectionView/>
+        </Grid>
+
+        <!-- 4. Нижняя панель сохранения -->
+        <Border Grid.Row="4"
+                BorderThickness="0,1,0,0"
+                BorderBrush="#344650"
+                Background="#19252F"
+                Padding="22,12,34,12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding PresetSummary}"
+                               FontSize="12"
+                               Foreground="#B0C4CE"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Text="·"
+                               FontSize="12"
+                               Foreground="#547181"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding TotalPromptTokens, StringFormat='Архив: {0} ток.'}"
+                               FontFamily="IBM Plex Mono, JetBrains Mono, Cascadia Code, Consolas, monospace"
+                               FontSize="12"
+                               FontWeight="Medium"
+                               Foreground="#9EDDE7"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Classes="genAccentBtn"
+                        Height="36"
+                        Padding="16,0"
+                        Content="Сохранить настройки"
+                        Command="{Binding SaveGenerationSettingsCommand}"/>
+            </Grid>
+        </Border>
+
+    </Grid>
+</UserControl>

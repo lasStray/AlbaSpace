@@ -1,0 +1,6 @@
+<!-- Выход из аккаунта (дверь со стрелкой наружу) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" />
+  <line x1="9.5" y1="12" x2="20" y2="12" />
+  <path d="M15.5 7.5 20 12l-4.5 4.5" />
+</svg>

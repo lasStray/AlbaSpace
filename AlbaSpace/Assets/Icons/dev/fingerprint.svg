@@ -1,0 +1,7 @@
+<!-- Отпечаток пальца / passkey -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5.5 11.5a6.5 6.5 0 0 1 13 0c0 3.2-.5 5.6-1.5 7.75" />
+  <path d="M8.75 11.5a3.25 3.25 0 0 1 6.5 0c0 2.9-.6 5.6-1.9 8.25" />
+  <path d="M12 11.5c0 2.6-.55 5.2-1.75 7.5" />
+  <path d="M5.5 14.75c0 1.4-.3 2.75-.9 3.9" />
+</svg>

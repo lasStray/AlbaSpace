@@ -1,0 +1,6 @@
+<!-- Предупреждение (треугольник) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10.42 4.85 3.6 17.1a1.8 1.8 0 0 0 1.58 2.65h13.64a1.8 1.8 0 0 0 1.58-2.65L13.58 4.85a1.8 1.8 0 0 0-3.16 0Z" />
+  <line x1="12" y1="9.5" x2="12" y2="13.5" />
+  <line x1="12" y1="16.5" x2="12" y2="16.6" />
+</svg>

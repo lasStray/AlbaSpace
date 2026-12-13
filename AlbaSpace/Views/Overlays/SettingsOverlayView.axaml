@@ -1,0 +1,342 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Overlays.SettingsOverlayView"
+             x:DataType="vm:MainWindowViewModel">
+    <Grid x:Name="SettingsModal"
+          IsVisible="{Binding IsSettingsOpen}"
+          Background="{DynamicResource Theme.ControlSurfaceBrush}"
+          PointerPressed="SettingsModal_PointerPressed">
+        <Border x:Name="SettingsWindow"
+                Width="860"
+                Height="620"
+                Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                BorderBrush="{DynamicResource Theme.BorderBrush}"
+                BorderThickness="1.5"
+                CornerRadius="14"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                BoxShadow="0 24 64 0 #1A000000"
+                ClipToBounds="True">
+            <Grid ColumnDefinitions="210, *">
+
+                <Border Grid.Column="0"
+                        Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                        BorderBrush="{DynamicResource Theme.BorderBrush}"
+                        BorderThickness="0,0,1,0"
+                        Padding="12,18">
+                    <Grid RowDefinitions="Auto, *, Auto">
+                        <TextBlock Grid.Row="0"
+                                   Text="НАСТРОЙКИ"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   LetterSpacing="0.5"
+                                   Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                   Margin="10,0,0,12"/>
+
+                        <StackPanel Grid.Row="1" Spacing="4">
+                            <Button Classes="navTab" Classes.active="{Binding IsTabConnections}"
+                                    Content="Подключения" Command="{Binding SelectSettingsTabCommand}" CommandParameter="0"/>
+                            <Button Classes="navTab" Classes.active="{Binding IsTabUserSettings}"
+                                    Content="Настройки пользователя" Command="{Binding SelectSettingsTabCommand}" CommandParameter="5"/>
+                            <Button Classes="navTab" Classes.active="{Binding IsTabData}"
+                                    Content="Настройки и данные" Command="{Binding SelectSettingsTabCommand}" CommandParameter="4"/>
+                        </StackPanel>
+
+                        <Button Grid.Row="2"
+                                Classes="subtle"
+                                Content="Закрыть  Esc"
+                                Command="{Binding ToggleSettingsCommand}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"/>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Column="1" RowDefinitions="Auto, *, Auto" Margin="24,20">
+
+                    <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,16" Background="Transparent" Cursor="SizeAll"
+                          ToolTip.Tip="Перетащите окно за шапку (двойной клик — сбросить размер и позицию)">
+                        <TextBlock Grid.Column="0"
+                                   Text="Кабинет конфигурации"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                        <Button Grid.Column="1"
+                                Classes="iconBtn"
+                                Command="{Binding ToggleSettingsCommand}">
+                            <Canvas Width="14" Height="14">
+                                <Path Stroke="{DynamicResource Theme.ForegroundBrush}" StrokeThickness="1.6" StrokeLineCap="Round"
+                                      Data="M 2 2 L 12 12 M 12 2 L 2 12"/>
+                            </Canvas>
+                        </Button>
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="1">
+                        <StackPanel>
+                            <!-- ВКЛАДКА 0: ПОДКЛЮЧЕНИЯ -->
+                            <StackPanel Spacing="12" IsVisible="{Binding IsTabConnections}">
+                                <TextBlock Text="Провайдеры (быстрый выбор)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+
+                                <Grid ColumnDefinitions="*, 6, *, 6, *, 6, *, 6, *">
+                                    <Button Grid.Column="0" Classes="providerTile" Command="{Binding SelectProviderPresetCommand}" CommandParameter="openai">
+                                        <StackPanel Spacing="4">
+                                            <Border Height="3" CornerRadius="1.5" Background="{DynamicResource Theme.ControlSurfaceBrush}"/>
+                                            <TextBlock Text="OpenAI" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <TextBlock Text="api.openai" FontSize="10" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="2" Classes="providerTile" Command="{Binding SelectProviderPresetCommand}" CommandParameter="claude">
+                                        <StackPanel Spacing="4">
+                                            <Border Height="3" CornerRadius="1.5" Background="{DynamicResource Theme.ControlSurfaceBrush}"/>
+                                            <TextBlock Text="Claude" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <TextBlock Text="anthropic" FontSize="10" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="4" Classes="providerTile" Command="{Binding SelectProviderPresetCommand}" CommandParameter="local">
+                                        <StackPanel Spacing="4">
+                                            <Border Height="3" CornerRadius="1.5" Background="{DynamicResource Theme.ControlSurfaceBrush}"/>
+                                            <TextBlock Text="Локальный" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <TextBlock Text="localhost" FontSize="10" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="6" Classes="providerTile" Command="{Binding SelectProviderPresetCommand}" CommandParameter="openrouter">
+                                        <StackPanel Spacing="4">
+                                            <Border Height="3" CornerRadius="1.5" Background="{DynamicResource Theme.ControlSurfaceBrush}"/>
+                                            <TextBlock Text="OpenRouter" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <TextBlock Text="openrouter" FontSize="10" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="8" Classes="providerTile" Command="{Binding SelectProviderPresetCommand}" CommandParameter="custom">
+                                        <StackPanel Spacing="4">
+                                            <Border Height="3" CornerRadius="1.5" Background="{DynamicResource Theme.ControlSurfaceBrush}"/>
+                                            <TextBlock Text="Custom" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <TextBlock Text="свой URL" FontSize="10" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, Auto, Auto, Auto" Margin="0,4,0,0">
+                                    <ComboBox Grid.Column="0"
+                                              Classes="modern"
+                                              ItemsSource="{Binding Profiles}"
+                                              SelectedItem="{Binding SelectedProfile}"
+                                              HorizontalAlignment="Stretch">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="models:ConnectionProfile">
+                                                <TextBlock Text="{Binding Name}"/>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <Button Grid.Column="1" Classes="subtle" Content="+ Новый" Margin="8,0,0,0" Command="{Binding NewProfileCommand}"/>
+                                    <Button Grid.Column="2" Classes="danger" Content="Удалить" Margin="6,0,0,0" Command="{Binding DeleteProfileCommand}"/>
+                                    <Button Grid.Column="3" Classes="subtle" Content="Пинг" Margin="6,0,0,0" Command="{Binding PingEndpointCommand}" IsEnabled="{Binding !IsBusy}"/>
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Ellipse Width="8" Height="8" Fill="{Binding PingStatusColor}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding PingStatus}"
+                                               FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                </StackPanel>
+
+                                <TextBlock Text="Название профиля" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <TextBox Classes="modern" Text="{Binding ProfileName}" PlaceholderText="Например: Локальный сервер"/>
+
+                                <TextBlock Text="Base URL (до /v1)" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <TextBox Classes="modern" Text="{Binding BaseUrl}" PlaceholderText="https://api.openai.com/v1"/>
+
+                                <TextBlock Text="API Key" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <TextBox Classes="modern" Text="{Binding ApiKey}" PasswordChar="•" PlaceholderText="sk-..."/>
+
+                                <TextBlock Text="Модель" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <ComboBox Grid.Column="0"
+                                              Classes="modern"
+                                              ItemsSource="{Binding AvailableModels}"
+                                              SelectedItem="{Binding ModelName}"
+                                              HorizontalAlignment="Stretch"
+                                              PlaceholderText="Нажмите кнопку для загрузки"/>
+                                    <Button Grid.Column="1"
+                                            Classes="subtle"
+                                            Margin="8,0,0,0"
+                                            Width="36"
+                                            Height="36"
+                                            Command="{Binding LoadModelsCommand}"
+                                            IsEnabled="{Binding !IsBusy}">
+                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/message.svg" Width="24" Height="24"/>
+                                    </Button>
+                                </Grid>
+
+                                <Button Classes="purpleBtn"
+                                        Content="Сохранить профиль"
+                                        Command="{Binding SaveProfileCommand}"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,6,0,0"/>
+                            </StackPanel>
+
+                            <!-- ВКЛАДКА 1: ВНЕШНИЙ ВИД -->
+                            <StackPanel Spacing="12" IsVisible="{Binding IsTabUserSettings}">
+                                <Border Classes="inspCard" x:DataType="svc:ChatAppearanceSettings" DataContext="{x:Static svc:ChatAppearanceSettings.Instance}">
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Text="Оформление чата" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        <Grid ColumnDefinitions="170,*,50" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                                            <TextBlock Grid.Row="0" Text="Ширина окна чата" VerticalAlignment="Center" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <Slider Grid.Row="0" Grid.Column="1" Minimum="500" Maximum="2000" Value="{Binding ChatWidth}"/>
+                                            <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding ChatWidth, StringFormat={}{0:0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <TextBlock Grid.Row="1" Text="Размер шрифта" VerticalAlignment="Center" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <Slider Grid.Row="1" Grid.Column="1" Minimum="10" Maximum="28" Value="{Binding FontSize}"/>
+                                            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding FontSize, StringFormat={}{0:0.#}}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <TextBlock Grid.Row="2" Text="Межстрочный интервал" VerticalAlignment="Center" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <Slider Grid.Row="2" Grid.Column="1" Minimum="14" Maximum="48" Value="{Binding LineHeight}"/>
+                                            <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding LineHeight, StringFormat={}{0:0}}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+                                            <TextBlock Grid.Row="0" Text="Цвет текста (#RRGGBB)" VerticalAlignment="Center" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <TextBox Grid.Row="0" Grid.Column="1" Classes="modern" Text="{Binding TextColor}" PlaceholderText="по умолчанию"/>
+                                            <TextBlock Grid.Row="1" Text="Цвет курсива" VerticalAlignment="Center" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <TextBox Grid.Row="1" Grid.Column="1" Classes="modern" Text="{Binding ItalicColor}" PlaceholderText="по умолчанию"/>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="170,*" RowDefinitions="Auto" >
+                                            <TextBlock Text="Цвет жирного" VerticalAlignment="Center" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <TextBox Grid.Column="1" Classes="modern" Text="{Binding BoldColor}" PlaceholderText="как у текста"/>
+                                        </Grid>
+                                        <StackPanel Orientation="Horizontal" Spacing="20">
+                                            <CheckBox Content="Курсив" IsChecked="{Binding ItalicEnabled}"/>
+                                            <CheckBox Content="Жирный" IsChecked="{Binding BoldEnabled}"/>
+                                        </StackPanel>
+                                        <Button Classes="subtle" Content="Сбросить" HorizontalAlignment="Left" Click="ResetChatAppearance_Click"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="inspCard">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <StackPanel Grid.Column="0" Spacing="3">
+                                            <TextBlock Text="Режим книги (Book Mode)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <TextBlock Text="Более спокойная типографика для чтения длинных ролевых текстов"
+                                                       FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsBookMode}" OnContent="" OffContent=""/>
+                                    </Grid>
+                                </Border>
+
+                                <Border Classes="inspCard">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <StackPanel Grid.Column="0" Spacing="3">
+                                            <TextBlock Text="Полоса Quick Replies над полем ввода" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <TextBlock Text="Быстрые вставки {{char}}, {{user}}, (OOC) и кубик d20"
+                                                       FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsQuickRepliesVisible}" OnContent="" OffContent=""/>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- ВКЛАДКА 4: ДАННЫЕ -->
+                            <StackPanel Spacing="12" IsVisible="{Binding IsTabData}">
+                                <Border Classes="inspCard">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="Локальная база данных (SQLite)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        <SelectableTextBlock Text="{Binding DbFilePath}"
+                                                             FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                                             FontSize="12"
+                                                             Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                             TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Classes="inspCard">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <StackPanel Grid.Column="0" Spacing="3">
+                                            <TextBlock Text="Очистить историю текущего чата" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            <TextBlock Text="Удалит все сообщения выбранного диалога без возможности восстановления"
+                                                       FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1"
+                                                Classes="danger"
+                                                Content="Очистить чат"
+                                                Command="{Binding ClearChatCommand}"
+                                                IsEnabled="{Binding !IsBusy}"/>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- ВКЛАДКА 5: НАСТРОЙКИ ПОЛЬЗОВАТЕЛЯ -->
+                            <StackPanel Spacing="12" IsVisible="{Binding IsTabUserSettings}">
+                                <Border Classes="inspCard">
+                                    <Grid ColumnDefinitions="*, 220" RowDefinitions="Auto, Auto">
+                                        <TextBlock Text="Шрифт приложения"
+                                                   FontSize="14"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        <TextBlock Grid.Row="1"
+                                                   Text="Выберите гарнитуру для интерфейса"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                                   Margin="0,4,12,0"/>
+                                        <ComboBox Grid.Column="1"
+                                                  Grid.RowSpan="2"
+                                                  Classes="modern"
+                                                  ItemsSource="{Binding UserInterfaceFontOptions}"
+                                                  SelectedItem="{Binding UserInterfaceFontFamily}"
+                                                  VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="inspCard">
+                                    <StackPanel Spacing="8">
+                                        <CheckBox Content="Предлагать автоперевод стартового сообщения"
+                                                  IsChecked="{Binding OfferStartupMessageTranslation}"/>
+                                        <TextBlock Text="Перевод выполняется через Google Translate без отдельного ключа. Длинные сообщения отправляются частями до 4000 символов."
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="Фон приложения" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <Border Classes="inspCard" Padding="8">
+                                    <Grid Height="190">
+                                        <Image Source="{Binding BackgroundBitmap}"
+                                               Stretch="UniformToFill"
+                                               IsVisible="{Binding HasBackgroundImage}"/>
+                                        <TextBlock Text="Здесь появится выбранный фон"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                   IsVisible="{Binding !HasBackgroundImage}"/>
+                                    </Grid>
+                                </Border>
+                                <TextBlock Text="Загрузите изображение, чтобы установить его фоном интерфейса. Поддерживаются PNG, JPG, WEBP и BMP."
+                                           FontSize="12"
+                                           Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                           TextWrapping="Wrap"/>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Classes="purpleBtn"
+                                            Content="Выбрать фон"
+                                            Click="PickBackgroundButton_Click"/>
+                                    <Button Classes="subtle"
+                                            Content="Сбросить фон"
+                                            Command="{Binding ClearBackgroundImageCommand}"
+                                            IsEnabled="{Binding HasBackgroundImage}"/>
+                                </StackPanel>
+                                <Button Classes="purpleBtn"
+                                        Content="Сохранить настройки пользователя"
+                                        Command="{Binding SaveGenerationSettingsCommand}"
+                                        HorizontalAlignment="Left"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <TextBlock Grid.Row="2"
+                               Text="{Binding StatusMessage}"
+                               FontSize="12"
+                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                               Margin="0,12,0,0"
+                               IsVisible="{Binding HasStatusMessage}"/>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

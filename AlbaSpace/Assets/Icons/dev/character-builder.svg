@@ -1,0 +1,6 @@
+<!-- Конструктор / редактор персонажа (силуэт и карандаш) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="9" cy="7.75" r="3.25" />
+  <path d="M3.25 19.5c0-2.95 2.57-4.75 5.75-4.75.56 0 1.1.06 1.6.18" />
+  <path d="M13.2 19.8l1-3 4.2-4.2a1.41 1.41 0 0 1 2 2l-4.2 4.2-3 1Z" />
+</svg>

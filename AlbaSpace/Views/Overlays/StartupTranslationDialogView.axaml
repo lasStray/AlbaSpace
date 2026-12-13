@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Overlays.StartupTranslationDialogView"
+             x:DataType="vm:MainWindowViewModel">
+    <Border x:Name="StartupTranslationBackdrop"
+            Background="#99000000" PointerPressed="OverlayBackdrop_PointerPressed"
+            IsVisible="{Binding IsStartupTranslationPromptOpen}"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch">
+        <Border x:Name="StartupTranslationWindow"
+                Classes="inspCard"
+                Width="580"
+                Height="410"
+                Padding="20,18,22,20"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+            <Grid RowDefinitions="Auto, Auto, *, Auto, Auto" RowSpacing="10">
+                <TextBlock Grid.Row="0"
+                           Text="Автоперевод стартового сообщения"
+                           FontSize="17"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource Theme.ForegroundBrush}"
+                           Background="Transparent"
+                           Cursor="SizeAll"
+                           ToolTip.Tip="Перетащите окно за заголовок (двойной клик — сбросить размер и позицию)"/>
+                <TextBlock Grid.Row="1"
+                           Text="{Binding PendingCharacterCardName, StringFormat='В карточке «{0}» стартовое сообщение, похоже, не на русском. Перевести его на русский?'}"
+                           FontSize="12"
+                           Foreground="{DynamicResource Theme.ForegroundBrush}"
+                           TextWrapping="Wrap"/>
+                <Border Grid.Row="2"
+                        Background="{DynamicResource Theme.SurfaceBrush}"
+                        BorderBrush="{DynamicResource Theme.BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="10">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <TextBlock Text="{Binding PendingStartupMessage}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                   TextWrapping="Wrap"/>
+                    </ScrollViewer>
+                </Border>
+                <StackPanel Grid.Row="3" Spacing="4">
+                    <TextBlock Text="Перевод будет выполнен выбранным способом из пользовательских настроек."
+                               FontSize="11"
+                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                               TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding StartupTranslationError}"
+                               IsVisible="{Binding HasStartupTranslationError}"
+                               FontSize="12"
+                               Foreground="{DynamicResource Theme.DangerBrush}"
+                               TextWrapping="Wrap"/>
+                    <TextBlock Text="Перевод выполняется…"
+                               IsVisible="{Binding IsBusy}"
+                               FontSize="12"
+                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                </StackPanel>
+                <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,2,8,0">
+                    <Button Classes="subtle"
+                            Content="Отмена"
+                            Command="{Binding CancelPendingCharacterCardImportCommand}"
+                            IsEnabled="{Binding !IsBusy}"/>
+                    <Button Classes="subtle"
+                            Content="Импортировать без перевода"
+                            Command="{Binding ImportPendingCharacterCardCommand}"
+                            IsEnabled="{Binding !IsBusy}"/>
+                    <Button Classes="purpleBtn"
+                            Content="Перевести и импортировать"
+                            Command="{Binding TranslatePendingStartupMessageCommand}"
+                            IsEnabled="{Binding !IsBusy}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Border>
+</UserControl>

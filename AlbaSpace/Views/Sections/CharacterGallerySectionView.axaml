@@ -1,0 +1,194 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Sections.CharacterGallerySectionView"
+             x:DataType="vm:MainWindowViewModel">
+    <StackPanel IsVisible="{Binding IsSectionCharacters}">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,20">
+            <TextBlock Text="Персонажи и чаты"
+                       FontSize="13"
+                       Foreground="{DynamicResource Theme.ForegroundBrush}"
+                       VerticalAlignment="Center"/>
+            <Button Grid.Column="1"
+                    Classes="subtle"
+                    Padding="8,4"
+                    Margin="0,0,32,0"
+                    VerticalAlignment="Center"
+                    Command="{Binding ShowCharacterTopCommand}"
+                    ToolTip.Tip="Рейтинг персонажей">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/users.svg" Width="16" Height="16"/>
+                    <TextBlock Text="Топ" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+        <Border x:Name="CharacterMarqueeViewport"
+                Width="1114"
+                Height="373"
+                HorizontalAlignment="Center"
+                ClipToBounds="True">
+            <Grid x:Name="CharacterMarqueeTrack"
+                  Width="{Binding CharacterMarqueeTrackWidth}"
+                  HorizontalAlignment="Left">
+                <ItemsControl ItemsSource="{Binding CharacterMarqueeItems}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CharacterGalleryItem">
+                            <Border Classes="galleryCard"
+                                    Width="210"
+                                    Margin="0,8,16,14"
+                                    PointerPressed="CharacterGalleryItem_PointerPressed">
+                                <Grid RowDefinitions="285, Auto, Auto">
+                                    <Grid Grid.Row="0" Width="190" Height="285" HorizontalAlignment="Center">
+                                        <Border Background="{DynamicResource Theme.ControlSurfaceBrush}" CornerRadius="8">
+                                            <TextBlock Text="{Binding Initials}"
+                                                       FontSize="34"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource Theme.AccentBrush}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                                        </Border>
+                                        <Image Source="{Binding AvatarBitmap}"
+                                               Stretch="UniformToFill"
+                                               IsVisible="{Binding HasAvatar}"/>
+                                    </Grid>
+                                    <TextBlock Grid.Row="1"
+                                        IsVisible="{Binding !IsAddCard}"
+                                               Text="{Binding Name}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                               HorizontalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="2,9,2,2"/>
+                                    <TextBlock Grid.Row="2"
+                                        IsVisible="{Binding !IsAddCard}"
+                                               Text="{Binding TokenCount, StringFormat='≈ {0:N0} токенов'}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                               HorizontalAlignment="Center"
+                                               Margin="2,0,2,2"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </Border>
+        <TextBlock Text="Все персонажи"
+                   FontSize="13"
+                   Foreground="{DynamicResource Theme.ForegroundBrush}"
+                   Margin="0,4,0,12"/>
+        <ItemsControl ItemsSource="{Binding CharacterGalleryItems}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="5"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CharacterGalleryItem">
+                    <Border Classes="galleryCard"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,0,14,14"
+                            PointerPressed="CharacterGalleryItem_PointerPressed">
+                        <Grid RowDefinitions="285, Auto, Auto">
+                            <Grid Grid.Row="0" Width="190" Height="285" HorizontalAlignment="Center" IsVisible="{Binding !IsAddCard}">
+                                <Border Background="{DynamicResource Theme.ControlSurfaceBrush}" CornerRadius="8">
+                                    <TextBlock Text="{Binding Initials}"
+                                               FontSize="34"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource Theme.AccentBrush}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <Image Source="{Binding AvatarBitmap}"
+                                       Stretch="UniformToFill"
+                                       IsVisible="{Binding HasAvatar}"/>
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Top"
+                                            Margin="4"
+                                            Spacing="4">
+                                    <Button Classes="inspTinyBtn"
+                                            Width="26"
+                                            Height="26"
+                                            ToolTip.Tip="Редактировать персонажа"
+                                            Tag="edit-character"
+                                            PointerPressed="CharacterGalleryAction_PointerPressed"
+                                            Click="CharacterGalleryAction_Click">
+                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/edit.svg" Width="15" Height="15"/>
+                                    </Button>
+                                    <Button Classes="inspTinyBtn"
+                                            Width="26"
+                                            Height="26"
+                                            ToolTip.Tip="Дублировать персонажа"
+                                            PointerPressed="CharacterGalleryAction_PointerPressed"
+                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).BranchCurrentChatCommand}"
+                                            CommandParameter="{Binding LatestChat}">
+                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/copy.svg" Width="15" Height="15"/>
+                                    </Button>
+                                    <Button Classes="inspTinyBtn"
+                                            Width="26"
+                                            Height="26"
+                                            ToolTip.Tip="Сделать главной / снять"
+                                            Tag="main-character"
+                                            Click="CharacterGalleryAction_Click">
+                                        <Grid>
+                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/star.svg" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsMain}"/>
+                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/star.svg" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.45" IsVisible="{Binding !IsMain}"/>
+                                        </Grid>
+                                    </Button>
+                                    <Button Classes="inspTinyBtn"
+                                            Width="26"
+                                            Height="26"
+                                            ToolTip.Tip="Удалить персонажа и связанные чаты"
+                                            Tag="delete-character"
+                                            Click="CharacterGalleryAction_Click">
+                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="15" Height="15"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Grid.Row="1"
+                                        Text="{Binding Name}"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                        HorizontalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                        Margin="2,9,2,2"/>
+                            <TextBlock Grid.Row="2"
+                                       Text="{Binding TokenCount, StringFormat='≈ {0:N0} токенов'}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                        HorizontalAlignment="Center"
+                                       Margin="2,0,2,2"/>
+                            <Button Grid.Row="0"
+                                    Grid.RowSpan="3"
+                                    IsVisible="{Binding IsAddCard}"
+                                    Height="307"
+                                    Padding="0"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Center"
+                                    Background="Transparent"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="0"
+                                    ToolTip.Tip="Импортировать карточку персонажа"
+                                    PointerPressed="CharacterGalleryAction_PointerPressed"
+                                    Click="ImportCharacterCard_Click">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/plus.svg" Width="36" Height="36"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

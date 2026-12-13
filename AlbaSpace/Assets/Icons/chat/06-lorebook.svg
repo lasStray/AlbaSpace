@@ -1,0 +1,6 @@
+<!-- 06. World Info / Лорбуки (книга с закладкой) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6.5 3.5h12a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1h-12a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z" />
+  <path d="M4.5 17.75A1.75 1.75 0 0 1 6.25 16H19.5" />
+  <path d="M10 3.5v7l2.5-1.75L15 10.5v-7" />
+</svg>

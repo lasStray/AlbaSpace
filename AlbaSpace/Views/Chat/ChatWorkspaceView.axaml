@@ -1,0 +1,629 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Chat.ChatWorkspaceView"
+             x:DataType="vm:MainWindowViewModel">
+    <Border MaxWidth="{Binding Source={x:Static svc:ChatAppearanceSettings.Instance}, Path=ChatWidth}"
+            BorderBrush="{DynamicResource Theme.BorderBrush}"
+            BorderThickness="1,0,1,0"
+            Background="{DynamicResource Theme.ControlSurfaceBrush}">
+        <Grid RowDefinitions="36, *, Auto">
+            <!-- Суб-шапка: [DB]   Chatting with - Имя   [Branch] -->
+            <Border Grid.Row="0"
+                    Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                    BorderBrush="{DynamicResource Theme.BorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="12,0">
+                <Grid ColumnDefinitions="14*, Auto, *, Auto, 14*">
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <Button Classes="squareTool"
+                                ToolTip.Tip="База данных и контекст токенов"
+                                Command="{Binding OpenSettingsTabCommand}"
+                                CommandParameter="4">
+                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/database.svg" Width="20" Height="20"/>
+                        </Button>
+                        <Button Classes="squareTool"
+                                ToolTip.Tip="Инспектор всего промпта (посмотреть что реально уйдёт в LLM)"
+                                Command="{Binding OpenPromptInspectorCommand}">
+                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/code.svg" Width="19" Height="19"/>
+                        </Button>
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="2"
+                               Text="{Binding SubHeaderTitle}"
+                               FontSize="14.5"
+                               FontWeight="Medium"
+                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               Margin="10,0"/>
+
+                    <Button Grid.Column="3"
+                            x:Name="ShareChatButton"
+                            Classes="squareTool"
+                            ToolTip.Tip="Поделиться"
+                            IsEnabled="{Binding HasActiveCharacterChat}">
+                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/share.svg" Width="20" Height="20"/>
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedRight">
+                                <Border Width="340"
+                                        Background="{DynamicResource Theme.SurfaceRaisedBrush}"
+                                        BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="12"
+                                        Padding="14">
+                                    <StackPanel Spacing="10">
+                                        <!-- Шапка меню "Поделиться" -->
+                                        <Grid ColumnDefinitions="Auto, *, Auto">
+                                            <svg:Svg Grid.Column="0" Path="avares://AlbaSpace/Assets/Icons/dev/share.svg" Width="16" Height="16" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="Поделиться" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding SelectedChat.CharacterName}" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}" VerticalAlignment="Center"/>
+                                        </Grid>
+
+                                        <Border Height="1" Background="{DynamicResource Theme.DividerBrush}"/>
+
+                                        <!-- Карточка: Копия файла чата -->
+                                        <Border Classes="inspCard" Padding="10">
+                                            <StackPanel Spacing="6">
+                                                <Grid ColumnDefinitions="Auto, *">
+                                                    <svg:Svg Grid.Column="0" Path="avares://AlbaSpace/Assets/Icons/dev/file-code.svg" Width="16" Height="16" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="1" Text="Копия файла чата" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                                </Grid>
+                                                <TextBlock Text="Экспорт истории сообщений и настроек персонажа в JSON-файл."
+                                                           FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
+                                                <Grid ColumnDefinitions="*, *" ColumnSpacing="6" Margin="0,4,0,0">
+                                                    <Button Grid.Column="0" Classes="subtle" Padding="8,6" Click="SaveChatFile_Click" ToolTip.Tip="Сохранить .json на диск">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/download.svg" Width="13" Height="13"/>
+                                                            <TextBlock Text="Файл .json" FontSize="11.5" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Button Grid.Column="1" Classes="subtle" Padding="8,6" Click="CopyChatJson_Click" ToolTip.Tip="Скопировать JSON в буфер">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/copy.svg" Width="13" Height="13"/>
+                                                            <TextBlock Text="Копия JSON" FontSize="11.5" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Карточка: Скриншот содержимого чата -->
+                                        <Border Classes="inspCard" Padding="10">
+                                            <StackPanel Spacing="6">
+                                                <Grid ColumnDefinitions="Auto, *">
+                                                    <svg:Svg Grid.Column="0" Path="avares://AlbaSpace/Assets/Icons/dev/camera.svg" Width="16" Height="16" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="1" Text="Скриншот содержимого чата" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                                </Grid>
+                                                <TextBlock Text="Снимок видимой ленты сообщений в высоком качестве (PNG)."
+                                                           FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
+                                                <Grid ColumnDefinitions="*, *" ColumnSpacing="6" Margin="0,4,0,0">
+                                                    <Button Grid.Column="0" Classes="subtle" Padding="8,6" Click="SaveScreenshot_Click" ToolTip.Tip="Сохранить снимок .png на диск">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/image.svg" Width="13" Height="13"/>
+                                                            <TextBlock Text="Снимок .png" FontSize="11.5" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Button Grid.Column="1" Classes="subtle" Padding="8,6" Click="CopyChatText_Click" ToolTip.Tip="Скопировать текст всей переписки">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/clipboard.svg" Width="13" Height="13"/>
+                                                            <TextBlock Text="Текст чата" FontSize="11.5" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+
+                    <Button Grid.Column="4"
+                            x:Name="RecentChatsButton"
+                            Classes="squareTool"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding HasActiveCharacterChat}"
+                            ToolTip.Tip="Последние 10 чатов с персонажем">
+                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/chevron-down.svg" Width="16" Height="16"/>
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedRight">
+                                <Border Width="310"
+                                        MaxHeight="420"
+                                        Background="{DynamicResource Theme.SurfaceRaisedBrush}"
+                                        BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="12"
+                                        Padding="8">
+                                    <Grid RowDefinitions="Auto, *">
+                                        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="6,2,6,8">
+                                            <TextBlock Text="Последние чаты"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding RecentCharacterChats.Count}"
+                                                       FontSize="11"
+                                                       Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                                       VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <ScrollViewer Grid.Row="1" MaxHeight="366">
+                                            <ItemsControl ItemsSource="{Binding RecentCharacterChats}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="models:Chat">
+                                                        <Button Classes="paletteItem"
+                                                                Padding="9,7"
+                                                                Margin="0,0,0,2"
+                                                                Click="SelectRecentChat_Click">
+                                                            <StackPanel Spacing="2">
+                                                                <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="6">
+                                                                    <Ellipse Grid.Column="0"
+                                                                             Width="6"
+                                                                             Height="6"
+                                                                             VerticalAlignment="Center"
+                                                                             Fill="{DynamicResource Theme.AccentBrush}"
+                                                                             IsVisible="{Binding IsSelected}"/>
+                                                                    <TextBlock Grid.Column="1"
+                                                                               Text="{Binding Title}"
+                                                                               FontSize="12"
+                                                                               FontWeight="SemiBold"
+                                                                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                                               TextTrimming="CharacterEllipsis"/>
+                                                                    <TextBlock Grid.Column="2"
+                                                                               Text="{Binding FormattedTime}"
+                                                                               FontSize="10.5"
+                                                                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                                                               VerticalAlignment="Center"/>
+                                                                </Grid>
+                                                                <TextBlock Text="{Binding LastMessageLabel}"
+                                                                           FontSize="11"
+                                                                           Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                                                           TextTrimming="CharacterEllipsis"
+                                                                           MaxLines="1"/>
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </Grid>
+                                </Border>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+
+                </Grid>
+            </Border>
+
+            <!-- Лента сообщений -->
+            <ScrollViewer Grid.Row="1" x:Name="ChatScrollViewer" Padding="0">
+                <Panel>
+
+                    <!-- ЛЕНТА ЧАТА -->
+                    <StackPanel Spacing="0" IsVisible="{Binding IsChatFeedVisible}">
+
+                        <Border Classes="mesBlock" IsVisible="{Binding IsEmptyChatState}">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="{Binding SelectedChat.Title, StringFormat='Диалог: {0}'}"
+                                           FontSize="15"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <TextBlock Text="Напишите первое сообщение в поле внизу. Портреты персонажа и пользователя можно выбрать кликом по карточке."
+                                           FontSize="13"
+                                           Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding Messages}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:Message">
+                                    <Border Classes="msgRow">
+                                        <Border Classes="mesBlock"
+                                                Classes.userMsg="{Binding IsUser}"
+                                                Classes.book="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsBookMode}"
+                                                Opacity="{Binding MessageOpacity}">
+                                            <StackPanel Spacing="8">
+                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                     <Border Grid.Column="0" Width="40" Height="40" CornerRadius="20" ClipToBounds="True" Margin="0,0,12,0"
+                                                             VerticalAlignment="Top" Cursor="Hand"
+                                                             Background="{StaticResource PortraitFallbackBot}"
+                                                             BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1"
+                                                             ToolTip.Tip="Нажмите, чтобы посмотреть аватар полностью"
+                                                             PointerPressed="ChatAvatar_PointerPressed"
+                                                             IsVisible="{Binding IsAssistant}">
+                                                        <Panel>
+                                                            <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectedChat.DisplayInitials, FallbackValue=AS}" FontSize="15" FontWeight="Bold"
+                                                                       Foreground="{DynamicResource Theme.ForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                       IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).HasCharacterAvatar}"/>
+                                                            <Border IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasCharacterAvatar}">
+                                                                <Border.Background>
+                                                                    <ImageBrush Source="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CharacterAvatarBitmap}" Stretch="UniformToFill" AlignmentY="Top" AlignmentX="Center"/>
+                                                                </Border.Background>
+                                                            </Border>
+                                                        </Panel>
+                                                    </Border>
+                                                    <Border Grid.Column="0" Width="40" Height="40" CornerRadius="20" ClipToBounds="True" Margin="0,0,12,0"
+                                                            VerticalAlignment="Top" Cursor="Hand"
+                                                            Background="{StaticResource PortraitFallbackUser}"
+                                                            BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1"
+                                                             ToolTip.Tip="Нажмите, чтобы посмотреть аватар полностью"
+                                                             PointerPressed="ChatAvatar_PointerPressed"
+                                                            IsVisible="{Binding IsUser}">
+                                                        <Panel>
+                                                            <TextBlock Text="ВЫ" FontSize="13" FontWeight="Bold"
+                                                                       Foreground="{DynamicResource Theme.ForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                       IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).HasUserAvatar}"/>
+                                                            <Border IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasUserAvatar}">
+                                                                <Border.Background>
+                                                                    <ImageBrush Source="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UserAvatarBitmap}" Stretch="UniformToFill" AlignmentY="Top" AlignmentX="Center"/>
+                                                                </Border.Background>
+                                                            </Border>
+                                                        </Panel>
+                                                    </Border>
+
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectedChat.CharacterName, FallbackValue=Ассистент}" FontWeight="SemiBold" FontSize="14"
+                                                                       Foreground="{DynamicResource Theme.ForegroundBrush}" IsVisible="{Binding IsAssistant}"/>
+                                                            <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ActivePersonaName}" FontWeight="SemiBold" FontSize="14"
+                                                                       Foreground="{DynamicResource Theme.ForegroundBrush}" IsVisible="{Binding IsUser}"/>
+                                                            <Border Background="{DynamicResource Theme.ControlSurfaceBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                                                    BorderThickness="1" CornerRadius="5" Padding="6,1" IsVisible="{Binding IsPinned}">
+                                                                <TextBlock Text="Закреплено" FontSize="10.5" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                                            </Border>
+                                                            <Border Background="{DynamicResource Theme.AccentSoftBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                                                    BorderThickness="1" CornerRadius="5" Padding="6,1" IsVisible="{Binding IsMemoryPinned}">
+                                                                <TextBlock Text="В памяти" FontSize="10.5" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                                            </Border>
+                                                            <Border Background="{DynamicResource Theme.ControlSurfaceBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                                                    BorderThickness="1" CornerRadius="5" Padding="6,1" IsVisible="{Binding IsExcludedFromMemory}">
+                                                                <TextBlock Text="Вне памяти" FontSize="10.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                                            </Border>
+                                                            <Border Background="{DynamicResource Theme.ControlSurfaceBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                                                    BorderThickness="1" CornerRadius="5" Padding="6,1" IsVisible="{Binding IsHiddenFromContext}">
+                                                                <TextBlock Text="Скрыто из контекста" FontSize="10.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                                            </Border>
+                                                        </StackPanel>
+                                                        <TextBlock Text="{Binding MetaLine}" FontSize="11" Opacity="0.55"
+                                                                   FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                                                   Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                                    </StackPanel>
+
+                                                    <StackPanel Grid.Column="2" Classes="msgActions" Orientation="Horizontal" Spacing="2" VerticalAlignment="Top">
+                                                        <Button Classes="iconBtn" ToolTip.Tip="Копировать" Click="CopyMessage_Click">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/copy.svg" Width="20" Height="20"/>
+                                                        </Button>
+                                                        <Button Classes="iconBtn" ToolTip.Tip="Редактировать"
+                                                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).BeginEditMessageCommand}" CommandParameter="{Binding}">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/edit.svg" Width="20" Height="20"/>
+                                                        </Button>
+                                                        <Button Classes="iconBtn" ToolTip.Tip="Перегенерировать" IsVisible="{Binding IsAssistant}"
+                                                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RegenerateMessageCommand}" CommandParameter="{Binding}">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/refresh.svg" Width="20" Height="20"/>
+                                                        </Button>
+                                                        <Button Classes="iconBtn" ToolTip.Tip="Ещё действия">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/list.svg" Width="20" Height="20"/>
+                                                            <Button.Flyout>
+                                                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                                    <MenuItem Header="Запомнить в память (LTM)" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RememberMessageCommand}" CommandParameter="{Binding}"/>
+                                                                    <MenuItem Header="Исключить / вернуть в память" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleExcludeMessageFromMemoryCommand}" CommandParameter="{Binding}"/>
+                                                                    <MenuItem Header="Завершить сцену здесь (сжать и скрыть)" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EndSceneAtMessageCommand}" CommandParameter="{Binding}"/>
+                                                                    <Separator/>
+                                                                    <MenuItem Header="Создать ветку" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).BranchFromMessageCommand}" CommandParameter="{Binding}"/>
+                                                                    <MenuItem Header="Закрепить / открепить" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TogglePinMessageCommand}" CommandParameter="{Binding}"/>
+                                                                    <Separator/>
+                                                                    <MenuItem Header="Удалить" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeleteMessageCommand}" CommandParameter="{Binding}"/>
+                                                                </MenuFlyout>
+                                                            </Button.Flyout>
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <controls:MarkdownView Source="{Binding Content}"
+                                                                    FontSize="{Binding Source={x:Static svc:ChatAppearanceSettings.Instance}, Path=FontSize}" LineHeight="{Binding Source={x:Static svc:ChatAppearanceSettings.Instance}, Path=LineHeight}"
+                                                                    Foreground="{Binding Source={x:Static svc:ChatAppearanceSettings.Instance}, Path=TextBrush}"
+                                                                    IsVisible="{Binding !IsEditing}"/>
+
+                                                <StackPanel Spacing="8" IsVisible="{Binding IsEditing}">
+                                                    <TextBox Classes="modern" Text="{Binding EditBuffer}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="76"/>
+                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                        <Button Classes="purpleBtn" Padding="12,5" Content="Сохранить"
+                                                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SaveEditMessageCommand}" CommandParameter="{Binding}"/>
+                                                        <Button Classes="subtle" Padding="12,5" Content="Отмена"
+                                                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CancelEditMessageCommand}" CommandParameter="{Binding}"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+
+                                                <Border HorizontalAlignment="Right" Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                                                        BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="99" Padding="8,2"
+                                                        IsVisible="{Binding IsSwipeTarget}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <Button Classes="ghostIcon" Padding="4,0" ToolTip.Tip="Предыдущий вариант"
+                                                                IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).IsBusy}" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SwipeCommand}" CommandParameter="left">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/arrow-left.svg" Width="20" Height="20"/>
+                                                        </Button>
+                                                        <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SwipeCounter}" FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                                                   FontSize="11.5" Foreground="{DynamicResource Theme.ForegroundBrush}" VerticalAlignment="Center"/>
+                                                        <Button Classes="ghostIcon" Padding="4,0" ToolTip.Tip="Следующий вариант"
+                                                                IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).IsBusy}" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SwipeCommand}" CommandParameter="right">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/arrow-right.svg" Width="20" Height="20"/>
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <Border HorizontalAlignment="Right" Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                                                        BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="99" Padding="8,2"
+                                                        IsVisible="{Binding IsGreeting}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <Button Classes="ghostIcon" Padding="4,0" ToolTip.Tip="Предыдущее приветствие"
+                                                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SwipeGreetingCommand}" CommandParameter="left">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/arrow-left.svg" Width="20" Height="20"/>
+                                                        </Button>
+                                                        <TextBlock Text="{Binding GreetingCounter}" FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                                                   FontSize="11.5" Foreground="{DynamicResource Theme.ForegroundBrush}" VerticalAlignment="Center"/>
+                                                        <Button Classes="ghostIcon" Padding="4,0" ToolTip.Tip="Следующее приветствие"
+                                                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SwipeGreetingCommand}" CommandParameter="right">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/arrow-right.svg" Width="20" Height="20"/>
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Border>
+                                            </StackPanel>
+                                        </Border>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Индикатор "▸ Печатает" -->
+                        <Border Classes="mesBlock" IsVisible="{Binding IsTyping}">
+                            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <Border Width="28" Height="28" CornerRadius="14" Background="{DynamicResource Theme.AccentSoftBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1.5">
+                                    <TextBlock Text="AS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Theme.ForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="▸ Печатает"
+                                           FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                           VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" Spacing="3" Height="16" VerticalAlignment="Center">
+                                    <Border Width="3" CornerRadius="1.5" Background="{DynamicResource Theme.ControlSurfaceBrush}" VerticalAlignment="Bottom"
+                                            Classes="bar1" Classes.typing="{Binding IsTyping}"/>
+                                    <Border Width="3" CornerRadius="1.5" Background="{DynamicResource Theme.ControlSurfaceBrush}" VerticalAlignment="Bottom"
+                                            Classes="bar2" Classes.typing="{Binding IsTyping}"/>
+                                    <Border Width="3" CornerRadius="1.5" Background="{DynamicResource Theme.ControlSurfaceBrush}" VerticalAlignment="Bottom"
+                                            Classes="bar3" Classes.typing="{Binding IsTyping}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                </Panel>
+            </ScrollViewer>
+
+            <!-- НИЖНИЙ КОМПОЗИТОР (72px + Roadway «Режиссёр развилок») -->
+            <StackPanel Grid.Row="2" Spacing="0">
+                <!-- Панель Roadway («Режиссёр развилок»): 6 вариантов действий для {{user}} + Impersonate -->
+                <Border Background="{DynamicResource Theme.SurfaceRaisedBrush}"
+                        BorderBrush="{DynamicResource Theme.BorderBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="12,10"
+                        IsVisible="{Binding IsRoadwayPanelOpen}">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="Auto, *, Auto, Auto" ColumnSpacing="8">
+                            <svg:Svg Grid.Column="0" Path="avares://AlbaSpace/Assets/Icons/dev/git-branch.svg" Width="15" Height="15" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="{Binding RoadwayStatusLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            <Button Grid.Column="2" Classes="subtle" Padding="9,4" IsEnabled="{Binding !IsRoadwayBusy}" Command="{Binding GenerateRoadwayOptionsCommand}" Content="Перегенерировать"/>
+                            <Button Grid.Column="3" Classes="iconBtn" Command="{Binding CloseRoadwayPanelCommand}" ToolTip.Tip="Скрыть панель развилок">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/close.svg" Width="14" Height="14"/>
+                            </Button>
+                        </Grid>
+
+                        <ScrollViewer MaxHeight="210" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding RoadwayOptions}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="2"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:RoadwayOptionItem">
+                                        <Border Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                                                BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="9"
+                                                Margin="3">
+                                            <StackPanel Spacing="5">
+                                                <TextBlock Text="{Binding HeaderLabel}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding ActionText}" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis"/>
+                                                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,0">
+                                                    <Button Classes="subtle" Padding="8,3" FontSize="11" Content="Вставить"
+                                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).InsertRoadwayOptionCommand}"
+                                                            CommandParameter="{Binding}"/>
+                                                    <Button Classes="purpleBtn" Padding="8,3" FontSize="11" Content="От лица героя"
+                                                            IsEnabled="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).IsRoadwayBusy}"
+                                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ImpersonateRoadwayOptionCommand}"
+                                                            CommandParameter="{Binding}"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                        BorderBrush="{DynamicResource Theme.BorderBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="10,6"
+                        IsVisible="{Binding IsQuickRepliesVisible}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <TextBlock Text="Быстрые ответы:" FontSize="11" Foreground="{DynamicResource Theme.ForegroundBrush}" VerticalAlignment="Center"/>
+                            <Button Classes="qrChip" Content="Развилки (Roadway)"
+                                    Command="{Binding GenerateRoadwayOptionsCommand}"/>
+                            <Button Classes="qrChip" Content="*осмотреться*"
+                                    Command="{Binding InsertQuickTextCommand}" CommandParameter="*осматривается по сторонам* "/>
+                            <Button Classes="qrChip" Content="(OOC)"
+                                    Command="{Binding InsertQuickTextCommand}" CommandParameter="(OOC: опиши сцену подробнее) "/>
+                            <Button Classes="qrChip" Content="d20"
+                                    Command="{Binding RollDiceCommand}"/>
+                            <Button Classes="qrChip"
+                                    FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                    Command="{Binding InsertMacroCommand}" CommandParameter="char">{{char}}</Button>
+                            <Button Classes="qrChip"
+                                    FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                    Command="{Binding InsertMacroCommand}" CommandParameter="user">{{user}}</Button>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <Border x:Name="InputDropBorder"
+                        Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                        BorderBrush="{DynamicResource Theme.BorderBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="10,8"
+                        MinHeight="72"
+                        DragDrop.AllowDrop="True">
+                    <Grid ColumnDefinitions="Auto, *, Auto">
+
+                       <!-- 2 левые кнопки -->
+                        <StackPanel Grid.Column="0" Spacing="8" VerticalAlignment="Center" Margin="0,0,10,0">
+                            <Button Classes="squareTool"
+                                    ToolTip.Tip="Ещё: быстрые ответы, продолжить, опции чата">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/01-menu-staggered.svg" Width="20" Height="20"/>
+                                <Button.Flyout>
+                                    <Flyout Placement="Bottom">
+                                        <Border Width="320"
+                                                MaxHeight="460"
+                                                Background="{DynamicResource Theme.SurfaceRaisedBrush}"
+                                                BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="10"
+                                                Padding="10">
+                                            <ScrollViewer MaxHeight="438">
+                                                <StackPanel Spacing="8">
+                                                    <Button Classes="purpleBtn"
+                                                            Content="+ Новый чат"
+                                                            Command="{Binding CreateChatCommand}"
+                                                            IsEnabled="{Binding !IsBusy}"/>
+                                                    <Button Classes="subtle"
+                                                            Content="{Binding CurrentCharacterChats.Count, StringFormat='Все чаты ({0})'}"
+                                                            Command="{Binding ToggleCurrentCharacterChatsCommand}"
+                                                            IsEnabled="{Binding !IsBusy}"/>
+                                                    <StackPanel Spacing="6" IsVisible="{Binding IsCurrentCharacterChatListOpen}">
+                                                        <ItemsControl ItemsSource="{Binding CurrentCharacterChats}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate x:DataType="models:Chat">
+                                                                    <Button Classes="subtle"
+                                                                            HorizontalAlignment="Stretch"
+                                                                            HorizontalContentAlignment="Stretch"
+                                                                            Padding="9"
+                                                                            Margin="0,0,0,4"
+                                                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectChatCommand}"
+                                                                            CommandParameter="{Binding}">
+                                                                        <StackPanel Spacing="4">
+                                                                            <TextBlock Text="{Binding Title}"
+                                                                                       FontSize="12"
+                                                                                       FontWeight="SemiBold"
+                                                                                       Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                                                       TextTrimming="CharacterEllipsis"/>
+                                                                            <TextBlock Text="{Binding LastMessageLabel}"
+                                                                                       MaxHeight="36"
+                                                                                       FontSize="11"
+                                                                                       Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                                                                       TextWrapping="Wrap"
+                                                                                       TextTrimming="CharacterEllipsis"/>
+                                                                            <TextBlock Text="{Binding MessageCount, StringFormat='Сообщений: {0}'}"
+                                                                                       FontSize="10"
+                                                                                       HorizontalAlignment="Right"
+                                                                                       Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                                                        </StackPanel>
+                                                                    </Button>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                    <Separator/>
+                                                    <Button Classes="subtle" Content="Режиссёр развилок (6 вариантов)" Command="{Binding GenerateRoadwayOptionsCommand}"/>
+                                                    <Button Classes="subtle" Content="Сводка текущей сцены и RPG" Command="{Binding SelectRailSectionCommand}" CommandParameter="scene"/>
+                                                    <Button Classes="subtle" Content="Вернуть скрытые реплики в контекст" Command="{Binding UnhideAllMessagesCommand}"/>
+                                                    <Separator/>
+                                                    <Button Classes="subtle" Content="Быстрые ответы" Command="{Binding ToggleQuickRepliesCommand}"/>
+                                                    <Button Classes="subtle" Content="Продолжить / перегенерировать ответ" Command="{Binding ContinueGenerationCommand}"/>
+                                                    <Button Classes="subtle" Content="Очистить сообщения" Command="{Binding ClearChatCommand}"/>
+                                                    <Button Classes="subtle" Content="Удалить карточку персонажа" Command="{Binding DeleteChatCommand}"/>
+                                                    <Separator/>
+                                                    <Button Classes="subtle" Content="Переключить режим книги" Command="{Binding ToggleBookModeCommand}"/>
+                                                    <Button Classes="subtle" Content="Открыть стартовую панель" Command="{Binding OpenStartPageCommand}"/>
+                                                    <Separator/>
+                                                    <Button Classes="subtle" Content="Персона: Алекс" Command="{Binding SelectPersonaCommand}" CommandParameter="Алекс"/>
+                                                    <Button Classes="subtle" Content="Персона: Инкогнито" Command="{Binding SelectPersonaCommand}" CommandParameter="Инкогнито"/>
+                                                    <Button Classes="subtle" Content="Персона: Рассказчик" Command="{Binding SelectPersonaCommand}" CommandParameter="Рассказчик"/>
+                                                </StackPanel>
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                            <Button Classes="squareTool"
+                                    ToolTip.Tip="Режиссёр развилок (Roadway): 6 идей для следующего хода"
+                                    IsEnabled="{Binding HasActiveCharacterChat}"
+                                    Command="{Binding GenerateRoadwayOptionsCommand}">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/git-branch.svg" Width="18" Height="18"/>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- Поле ввода -->
+                        <TextBox Grid.Column="1"
+                                 x:Name="ChatInputBox"
+                                 Text="{Binding InputText}"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 MinHeight="44"
+                                 MaxHeight="140"
+                                 FontSize="13.5"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Padding="8,8"
+                                 VerticalContentAlignment="Center"
+                                 Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                 PlaceholderText="Введите своё сообщение сюда!"/>
+
+                        <!-- 2 правые кнопки -->
+                        <StackPanel Grid.Column="2" Spacing="8" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <Button Classes="squareTool"
+                                    ToolTip.Tip="Отправить сообщение (Enter)"
+                                    Command="{Binding SendMessageCommand}"
+                                    IsVisible="{Binding !IsGenerating}"
+                                    IsEnabled="{Binding !IsBusy}">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/share.svg" Width="20" Height="20"/>
+                            </Button>
+                            <Button Classes="squareTool danger"
+                                    ToolTip.Tip="Остановить генерацию"
+                                    Command="{Binding StopGenerationCommand}"
+                                    IsVisible="{Binding IsGenerating}">
+                                <Border Width="12"
+                                        Height="12"
+                                        CornerRadius="2.5"
+                                        Background="{DynamicResource Theme.DangerBrush}"/>
+                            </Button>
+                        </StackPanel>
+
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+        </Grid>
+    </Border>
+</UserControl>

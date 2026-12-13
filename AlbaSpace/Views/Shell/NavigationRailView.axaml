@@ -1,0 +1,129 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Shell.NavigationRailView"
+             x:DataType="vm:MainWindowViewModel">
+    <Border Classes.expanded="{Binding IsRailExpanded}"
+            Width="{Binding RailWidth}"
+            Background="{DynamicResource Theme.ControlSurfaceBrush}"
+            BorderBrush="{DynamicResource Theme.BorderBrush}"
+            BorderThickness="0,0,1,0"
+            Padding="0,12">
+        <Grid RowDefinitions="*, Auto">
+            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Hidden">
+                <StackPanel Spacing="10"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Center">
+                   <Button Classes="railBtn" ToolTip.Tip="Развернуть / свернуть подписи" Command="{Binding ToggleRailExpandedCommand}"><StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/01-menu-staggered.svg" Width="20" Height="20" Margin="4,0"/><TextBlock Classes="railLabel" Text="Свернуть меню"/></StackPanel></Button>
+                    <Border Height="1" Margin="8,2" Background="{DynamicResource Theme.BorderBrush}"/>
+                    <!-- 1. Персона -->
+                    <Button Classes="railBtn"
+                            Classes.active="{Binding IsRailPersonas}"
+                            ToolTip.Tip="Персона"
+                            Command="{Binding SelectRailSectionCommand}"
+                            CommandParameter="personas">
+                        <StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/02-persona.svg" Width="28" Height="28"/><TextBlock Classes="railLabel" Text="Персона"/></StackPanel>
+                    </Button>
+
+                    <!-- 2. Карточка персонажа -->
+                    <Button Classes="railBtn"
+                            Classes.active="{Binding IsRailCharacters}"
+                            ToolTip.Tip="Персонажи и чаты"
+                            Command="{Binding SelectRailSectionCommand}"
+                            CommandParameter="characters">
+                        <StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/03-characters.svg" Width="28" Height="28"/><TextBlock Classes="railLabel" Text="Персонажи и чаты"/></StackPanel>
+                    </Button>
+
+                    <Button Classes="railBtn"
+                            Classes.active="{Binding IsRailCharacterConstructor}"
+                            ToolTip.Tip="Конструктор персонажа"
+                            Command="{Binding SelectRailSectionCommand}"
+                            CommandParameter="character-constructor">
+                        <StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/character-builder.svg" Width="28" Height="28"/><TextBlock Classes="railLabel" Text="Конструктор персонажа"/></StackPanel>
+                    </Button>
+
+                    <Border Height="1" Margin="8,2" Background="{DynamicResource Theme.BorderBrush}"/>
+                    <!-- 3. Лорбук -->
+                    <Button Classes="railBtn"
+                            Classes.active="{Binding IsRailLorebooks}"
+                            ToolTip.Tip="World Info / Лорбуки"
+                            Command="{Binding SelectRailSectionCommand}"
+                            CommandParameter="lorebooks">
+                        <StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/06-lorebook.svg" Width="28" Height="28"/><TextBlock Classes="railLabel" Text="World Info / Лорбуки"/></StackPanel>
+                    </Button>
+
+                    <!-- 4. Мозг -->
+                    <Button Classes="railBtn"
+                            Classes.active="{Binding IsRailMemory}"
+                            ToolTip.Tip="Блок памяти"
+                            Command="{Binding SelectRailSectionCommand}"
+                            CommandParameter="memory">
+                        <StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/brain.svg" Width="28" Height="28"/><TextBlock Classes="railLabel" Text="Блок памяти"/></StackPanel>
+                    </Button>
+
+                    <!-- 5. Расширения -->
+                    <Button Classes="railBtn"
+                            Classes.active="{Binding IsRailExtensions}"
+                            ToolTip.Tip="Расширения (Extensions)"
+                            Command="{Binding SelectRailSectionCommand}"
+                            CommandParameter="extensions">
+                        <StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/07-modules.svg" Width="28" Height="28"/><TextBlock Classes="railLabel" Text="Расширения (Extensions)"/></StackPanel>
+                    </Button>
+
+                    <!-- 6. Содержание сцены -->
+                    <Button Classes="railBtn"
+                            Classes.active="{Binding IsRailHistory}"
+                            ToolTip.Tip="Содержание сцены"
+                            Command="{Binding SelectRailSectionCommand}"
+                            CommandParameter="scene">
+                        <StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/05-scenarios.svg" Width="28" Height="28"/><TextBlock Classes="railLabel" Text="Содержание сцены"/></StackPanel>
+                    </Button>
+
+                    <Border Height="1" Margin="8,2" Background="{DynamicResource Theme.BorderBrush}"/>
+                    <!-- 7. Настройки пользователя -->
+                    <Button Classes="railBtn"
+                            ToolTip.Tip="Настройки пользователя"
+                            Command="{Binding OpenSettingsTabCommand}"
+                            CommandParameter="5">
+                        <StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/user-settings.svg" Width="28" Height="28"/><TextBlock Classes="railLabel" Text="Настройки пользователя"/></StackPanel>
+                    </Button>
+
+                    <Button Classes="railBtn"
+                            ToolTip.Tip="Подключения API"
+                            Command="{Binding OpenSettingsTabCommand}"
+                            CommandParameter="0">
+                        <StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/10-api-plug.svg" Width="28" Height="28"/><TextBlock Classes="railLabel" Text="Подключения API"/></StackPanel>
+                    </Button>
+
+                    <Button Classes="railBtn"
+                            Classes.active="{Binding IsRailGeneration}"
+                            ToolTip.Tip="Настройки генерации"
+                            Command="{Binding SelectRailSectionCommand}"
+                            CommandParameter="generation">
+                        <StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/11-magic.svg" Width="28" Height="28"/><TextBlock Classes="railLabel" Text="Настройки генерации"/></StackPanel>
+                    </Button>
+
+                    <Button Classes="railBtn"
+                            ToolTip.Tip="Настройки и базы данных"
+                            Command="{Binding OpenSettingsTabCommand}"
+                            CommandParameter="4">
+                        <StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/12-settings.svg" Width="28" Height="28"/><TextBlock Classes="railLabel" Text="Настройки и базы данных"/></StackPanel>
+                    </Button>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Закрытие приложения -->
+            <Button Grid.Row="1"
+                    Classes="railBtn"
+                    Margin="0,8,0,0"
+                    ToolTip.Tip="Закрыть приложение"
+                    Click="CloseApplicationButton_Click">
+                <StackPanel Orientation="Horizontal" Spacing="10"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/log-out.svg" Width="24" Height="24"/><TextBlock Classes="railLabel" Text="Закрыть приложение"/></StackPanel>
+            </Button>
+        </Grid>
+    </Border>
+</UserControl>

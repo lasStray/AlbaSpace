@@ -1,0 +1,711 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Overlays.HomeScreenOverlayView"
+             x:DataType="vm:MainWindowViewModel"
+             Focusable="True">
+    <UserControl.Styles>
+        <!-- Карточка недавнего персонажа (176x194, PlayStation-фокус и hover) -->
+        <Style Selector="Button.homeCharCard">
+            <Setter Property="Width" Value="176"/>
+            <Setter Property="Height" Value="194"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="#C7172831"/>
+            <Setter Property="BorderBrush" Value="#9936515C"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="RenderTransformOrigin" Value="50%,50%"/>
+            <Setter Property="RenderTransform" Value="scale(1) translateY(0px)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CubicEaseOut"/>
+                </Transitions>
+            </Setter>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="CardBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            BoxShadow="0 5 12 0 #38000000"
+                            ClipToBounds="False">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="0:0:0.18"/>
+                                <BrushTransition Property="BorderBrush" Duration="0:0:0.18"/>
+                            </Transitions>
+                        </Border.Transitions>
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Stretch"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <Style Selector="Button.homeCharCard.active">
+            <Setter Property="Background" Value="#F0203A43"/>
+            <Setter Property="BorderBrush" Value="#EB8CCBD5"/>
+            <Setter Property="BorderThickness" Value="1.4"/>
+        </Style>
+
+        <Style Selector="Button.homeCharCard.active /template/ Border#CardBorder">
+            <Setter Property="BoxShadow" Value="0 7 16 0 #52000000"/>
+        </Style>
+
+        <Style Selector="Button.homeCharCard:pointerover">
+            <Setter Property="Background" Value="#F0203A43"/>
+            <Setter Property="BorderBrush" Value="#EB8CCBD5"/>
+            <Setter Property="BorderThickness" Value="1.4"/>
+            <Setter Property="RenderTransform" Value="scale(1.05) translateY(-4px)"/>
+        </Style>
+
+        <Style Selector="Button.homeCharCard:pointerover /template/ Border#CardBorder">
+            <Setter Property="BoxShadow" Value="0 10 22 0 #5C000000"/>
+        </Style>
+
+        <Style Selector="Button.homeCharCard:pressed">
+            <Setter Property="RenderTransform" Value="scale(1.01) translateY(-1px)"/>
+        </Style>
+
+        <!-- Портретная рамка внутри карточки персонажа -->
+        <Style Selector="Border.homePortraitFrame">
+            <Setter Property="BorderBrush" Value="#BF3C5660"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Border.homePortraitFrame.active">
+            <Setter Property="BorderBrush" Value="#BF77B8C4"/>
+        </Style>
+        <Style Selector="Button.homeCharCard:pointerover Border.homePortraitFrame">
+            <Setter Property="BorderBrush" Value="#BF77B8C4"/>
+        </Style>
+
+        <!-- Карточка быстрого доступа (329x140 -> 360x152 при наведении, строго по макету и CSS) -->
+        <Style Selector="Button.homeActionCard">
+            <Setter Property="Width" Value="329"/>
+            <Setter Property="Height" Value="140"/>
+            <Setter Property="Padding" Value="20,18,18,18"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="#D617272F"/>
+            <Setter Property="BorderBrush" Value="#AD36515C"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Width" Duration="0:0:0.22" Easing="CubicEaseOut"/>
+                    <DoubleTransition Property="Height" Duration="0:0:0.22" Easing="CubicEaseOut"/>
+                </Transitions>
+            </Setter>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="ActionBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            BoxShadow="0 5 12 0 #33000000">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="0:0:0.18"/>
+                                <BrushTransition Property="BorderBrush" Duration="0:0:0.18"/>
+                            </Transitions>
+                        </Border.Transitions>
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <!-- Первая кнопка «Быстрый чат» выделена по умолчанию (State=Default из CSS) -->
+        <Style Selector="Button.homeActionCard.primary">
+            <Setter Property="Background" Value="#F5203C45"/>
+            <Setter Property="BorderBrush" Value="#F28CCBD5"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+        </Style>
+
+        <Style Selector="Button.homeActionCard.primary /template/ Border#ActionBorder">
+            <Setter Property="BoxShadow" Value="0 5 12 0 #47000000"/>
+        </Style>
+
+        <!-- State=Hover для всех 4 кнопок карусели: 360x152, rgba(33,69,79,0.98), border 1.6px -->
+        <Style Selector="Button.homeActionCard:pointerover">
+            <Setter Property="Width" Value="360"/>
+            <Setter Property="Height" Value="152"/>
+            <Setter Property="Background" Value="#FA21454F"/>
+            <Setter Property="BorderBrush" Value="#F28CCBD5"/>
+            <Setter Property="BorderThickness" Value="1.6"/>
+        </Style>
+
+        <Style Selector="Button.homeActionCard:pointerover /template/ Border#ActionBorder">
+            <Setter Property="BoxShadow" Value="0 8 18 0 #57000000"/>
+        </Style>
+
+        <Style Selector="Button.homeActionCard:pressed">
+            <Setter Property="Width" Value="352"/>
+            <Setter Property="Height" Value="148"/>
+        </Style>
+
+        <!-- Контейнер иконки внутри кнопки быстрого доступа -->
+        <Style Selector="Border.homeActionIconWell">
+            <Setter Property="Width" Value="52"/>
+            <Setter Property="Height" Value="52"/>
+            <Setter Property="CornerRadius" Value="15"/>
+            <Setter Property="Background" Value="#F221363E"/>
+        </Style>
+        <Style Selector="Button.homeActionCard.primary Border.homeActionIconWell">
+            <Setter Property="Background" Value="#F22C5661"/>
+        </Style>
+        <Style Selector="Button.homeActionCard:pointerover Border.homeActionIconWell">
+            <Setter Property="Background" Value="#F22C5661"/>
+        </Style>
+        <!-- Нижняя левая кнопка «Выйти» (142x48) -->
+        <Style Selector="Button.homeExitBtn">
+            <Setter Property="Width" Value="142"/>
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="Padding" Value="12,8,14,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="#EB192A32"/>
+            <Setter Property="BorderBrush" Value="#BF4A6871"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            BoxShadow="0 4 10 0 #47000000">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="0:0:0.16"/>
+                                <BrushTransition Property="BorderBrush" Duration="0:0:0.16"/>
+                            </Transitions>
+                        </Border.Transitions>
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.homeExitBtn:pointerover">
+            <Setter Property="Background" Value="#F5223C47"/>
+            <Setter Property="BorderBrush" Value="#E6D3A76B"/>
+        </Style>
+
+        <!-- Кнопка-приглашение «ПРОКРУТИТЕ ВНИЗ» -->
+        <Style Selector="Button.homeScrollHintBtn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Opacity" Value="0.92"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.homeScrollHintBtn:pointerover">
+            <Setter Property="Opacity" Value="1.0"/>
+        </Style>
+    </UserControl.Styles>
+
+    <!-- Полноэкранная шторка, плавно сползающая вверх при прокрутке колеса мыши вниз или перетягивании -->
+    <Grid x:Name="HomeCurtainRoot"
+          ClipToBounds="True"
+          Background="Transparent"
+          PointerWheelChanged="HomeCurtain_PointerWheelChanged"
+          PointerPressed="HomeCurtain_PointerPressed"
+          PointerMoved="HomeCurtain_PointerMoved"
+          PointerReleased="HomeCurtain_PointerReleased"
+          PointerCaptureLost="HomeCurtain_PointerCaptureLost"
+          KeyDown="HomeCurtain_KeyDown">
+        <Grid.RenderTransform>
+            <TranslateTransform X="0" Y="0"/>
+        </Grid.RenderTransform>
+
+        <!-- 1. Базовый вертикальный градиент (#0E171F 0% -> #13242E 55% -> #09121A 100%) -->
+        <Border>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                    <GradientStop Color="#0E171F" Offset="0"/>
+                    <GradientStop Color="#13242E" Offset="0.55"/>
+                    <GradientStop Color="#09121A" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- 2. Atmosphere · mist garden (opacity 0.28) -->
+        <svg:Svg Path="avares://AlbaSpace/Assets/home-mist-garden.svg"
+                 Stretch="UniformToFill"
+                 Opacity="0.28"
+                 IsHitTestVisible="False"/>
+
+        <!-- Пользовательский фон (если выбран в настройках — мягко вплетается под вуалью) -->
+        <Image Source="{Binding BackgroundBitmap}"
+               Stretch="UniformToFill"
+               Opacity="0.24"
+               IsVisible="{Binding HasBackgroundImage}"
+               IsHitTestVisible="False"/>
+
+        <!-- 3. Deep teal veil rgba(11, 21, 28, 0.42) -->
+        <Border Background="#6B0B151C" IsHitTestVisible="False"/>
+
+        <!-- 4. Орбитальные кольца и 11 звёздных искр (строгие координаты 1920x1080) -->
+        <Viewbox Stretch="UniformToFill" IsHitTestVisible="False">
+            <Canvas Width="1920" Height="1080" ClipToBounds="True">
+                <!-- Orbital ring · outer (1370x1370, left 275, top -330) -->
+                <Ellipse Width="1370"
+                         Height="1370"
+                         Canvas.Left="275"
+                         Canvas.Top="-330"
+                         Stroke="#1F8CCBD5"
+                         StrokeThickness="1"/>
+
+                <!-- Orbital ring · inner (880x880, left 520, top -185) -->
+                <Ellipse Width="880"
+                         Height="880"
+                         Canvas.Left="520"
+                         Canvas.Top="-185"
+                         Stroke="#178CCBD5"
+                         StrokeThickness="1"/>
+
+                <!-- Star specks 1..11 (exact CSS coordinates, sizes and rgba colors) -->
+                <Ellipse Width="3" Height="3" Canvas.Left="230" Canvas.Top="250" Fill="#599DDCE3"/>
+                <Ellipse Width="2" Height="2" Canvas.Left="330" Canvas.Top="580" Fill="#599DDCE3"/>
+                <Ellipse Width="2" Height="2" Canvas.Left="470" Canvas.Top="180" Fill="#73D3A76B"/>
+                <Ellipse Width="2" Height="2" Canvas.Left="1415" Canvas.Top="255" Fill="#599DDCE3"/>
+                <Ellipse Width="3" Height="3" Canvas.Left="1590" Canvas.Top="585" Fill="#73D3A76B"/>
+                <Ellipse Width="2" Height="2" Canvas.Left="1680" Canvas.Top="360" Fill="#599DDCE3"/>
+                <Ellipse Width="2" Height="2" Canvas.Left="1280" Canvas.Top="720" Fill="#599DDCE3"/>
+                <Ellipse Width="2" Height="2" Canvas.Left="620" Canvas.Top="840" Fill="#73D3A76B"/>
+                <Ellipse Width="3" Height="3" Canvas.Left="1180" Canvas.Top="190" Fill="#599DDCE3"/>
+                <Ellipse Width="2" Height="2" Canvas.Left="970" Canvas.Top="885" Fill="#599DDCE3"/>
+                <Ellipse Width="2" Height="2" Canvas.Left="1530" Canvas.Top="790" Fill="#599DDCE3"/>
+            </Canvas>
+        </Viewbox>
+
+        <!-- 5. Центральная композиция 1920x1080 (1:1 на Full HD, пропорционально сжимается на малых экранах) -->
+        <Viewbox Stretch="Uniform"
+                 StretchDirection="DownOnly"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center">
+            <Canvas Width="1920" Height="1080">
+
+                <!-- BRAND ZONE (top: 96px, height: 196px, centered, gap: 16px) -->
+                <StackPanel Canvas.Left="0"
+                            Canvas.Top="96"
+                            Width="1920"
+                            Height="196"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            Spacing="16">
+                    <!-- AlbaSpace logo (icon + typography, perfectly centered) -->
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Spacing="14"
+                                Margin="0,24,0,0">
+                        <svg:Svg Path="avares://AlbaSpace/Assets/albaspace-mark.svg"
+                                 Width="48"
+                                 Height="48"
+                                 VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="0">
+                            <TextBlock Text="Alba"
+                                       FontFamily="Manrope, Inter, Segoe UI, sans-serif"
+                                       FontSize="38"
+                                       FontWeight="Bold"
+                                       Foreground="#DCE0F0"
+                                       LetterSpacing="-0.6"/>
+                            <TextBlock Text="Space"
+                                       FontFamily="Manrope, Inter, Segoe UI, sans-serif"
+                                       FontSize="38"
+                                       FontWeight="Normal"
+                                       Foreground="#A1A1AA"
+                                       LetterSpacing="-0.6"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Brand tagline -->
+                    <TextBlock Text="ТВОЁ ПРОСТРАНСТВО ДЛЯ ИСТОРИЙ"
+                               FontFamily="Inter, Segoe UI, sans-serif"
+                               FontWeight="Medium"
+                               FontSize="12"
+                               LetterSpacing="3.2"
+                               Foreground="#A5B8C1"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center"/>
+
+                    <!-- Hand-drawn warm accent (108x8, #D3A76B, opacity 0.9) -->
+                    <Canvas Width="108" Height="8" HorizontalAlignment="Center">
+                        <Path Data="M 2 4.8 Q 30 2.0 56 4.1 T 106 3.4"
+                              Stroke="#D3A76B"
+                              StrokeThickness="2"
+                              StrokeLineCap="Round"
+                              Opacity="0.9"/>
+                    </Canvas>
+                </StackPanel>
+
+                <!-- RECENT CHARACTERS (top: 315px, height: 278px, centered, gap: 14px) -->
+                <StackPanel Canvas.Left="0"
+                            Canvas.Top="315"
+                            Width="1920"
+                            Height="278"
+                            HorizontalAlignment="Center"
+                            Spacing="14">
+                    <TextBlock Text="Недавние персонажи"
+                               FontFamily="Inter, Segoe UI, sans-serif"
+                               FontWeight="SemiBold"
+                               FontSize="23"
+                               Foreground="#EAF2F6"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center"/>
+
+                    <TextBlock Text="Вернитесь к истории, которая ждёт продолжения"
+                               FontFamily="Inter, Segoe UI, sans-serif"
+                               FontWeight="Normal"
+                               FontSize="13"
+                               Foreground="#78909B"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center"/>
+
+                    <!-- Recent character carousel (5–6 последних персонажей, выравнивание к центру) -->
+                    <Border Height="206" HorizontalAlignment="Center">
+                        <ItemsControl ItemsSource="{Binding HomeRecentCharacters}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="16"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HomeRecentCharacterItem">
+                                    <Button Classes="homeCharCard"
+                                            Classes.active="{Binding IsActiveStory}"
+                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenHomeRecentCharacterCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Panel Width="176" Height="194">
+                                            <!-- Содержимое карточки (padding 12, gap 7) -->
+                                            <StackPanel Margin="12"
+                                                        Spacing="7"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center">
+                                                <!-- Портрет 104x104, radius 14 -->
+                                                <Border Classes="homePortraitFrame"
+                                                        Classes.active="{Binding IsActiveStory}"
+                                                        Width="104"
+                                                        Height="104"
+                                                        CornerRadius="14"
+                                                        Background="#1B303B"
+                                                        ClipToBounds="True"
+                                                        HorizontalAlignment="Center">
+                                                    <Panel>
+                                                        <TextBlock Text="{Binding Initials}"
+                                                                   IsVisible="{Binding !HasAvatar}"
+                                                                   FontFamily="Inter, Segoe UI, sans-serif"
+                                                                   FontSize="30"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="#8CCBD5"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"/>
+                                                        <Image Source="{Binding AvatarBitmap}"
+                                                               IsVisible="{Binding HasAvatar}"
+                                                               Stretch="UniformToFill"/>
+                                                    </Panel>
+                                                </Border>
+
+                                                <!-- Имя персонажа -->
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontFamily="Inter, Segoe UI, sans-serif"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="15"
+                                                           Foreground="#EAF2F6"
+                                                           MaxWidth="150"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           HorizontalAlignment="Center"
+                                                           TextAlignment="Center"/>
+
+                                                <!-- Последний диалог -->
+                                                <TextBlock Text="{Binding RelativeTimeLabel}"
+                                                           FontFamily="Inter, Segoe UI, sans-serif"
+                                                           FontWeight="Normal"
+                                                           FontSize="10"
+                                                           Foreground="#A5B8C1"
+                                                           MaxWidth="150"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           HorizontalAlignment="Center"
+                                                           TextAlignment="Center"/>
+                                            </StackPanel>
+
+                                            <!-- Active story marker (7x7, left: 153, top: 15, #D3A76B) -->
+                                            <Canvas Width="176" Height="194" IsHitTestVisible="False">
+                                                <Ellipse Width="7"
+                                                         Height="7"
+                                                         Canvas.Left="153"
+                                                         Canvas.Top="15"
+                                                         Fill="#D3A76B"
+                                                         Stroke="#E6F1D4A0"
+                                                         StrokeThickness="1"
+                                                         IsVisible="{Binding IsActiveStory}"/>
+                                            </Canvas>
+                                        </Panel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </StackPanel>
+
+                <!-- QUICK ACTIONS (top: 625px, height: 220px, centered, gap: 16px) -->
+                <StackPanel Canvas.Left="0"
+                            Canvas.Top="625"
+                            Width="1920"
+                            Height="220"
+                            HorizontalAlignment="Center"
+                            Spacing="16">
+                    <TextBlock Text="БЫСТРЫЙ ДОСТУП"
+                               FontFamily="Inter, Segoe UI, sans-serif"
+                               FontWeight="SemiBold"
+                               FontSize="11"
+                               LetterSpacing="2.6"
+                               Foreground="#8CCBD5"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center"
+                               Margin="0,12,0,0"/>
+
+                    <!-- Action carousel (4 кнопки, увеличиваются 329x140 -> 360x152 при наведении) -->
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="18"
+                                Height="162"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+
+                        <!-- 1. Быстрый чат -->
+                        <Button Classes="homeActionCard primary"
+                                Command="{Binding StartQuickDefaultChatCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                                <Border Classes="homeActionIconWell">
+                                    <Canvas Width="30" Height="30">
+                                        <Path Data="M 6.5 5.5 H 23.5 A 2.5 2.5 0 0 1 26 8 V 19 A 2.5 2.5 0 0 1 23.5 21.5 H 12.5 L 7 25.5 V 21.5 H 6.5 A 2.5 2.5 0 0 1 4 19 V 8 A 2.5 2.5 0 0 1 6.5 5.5 Z"
+                                              Stroke="#B7E4E9"
+                                              StrokeThickness="1.8"
+                                              StrokeLineCap="Round"
+                                              StrokeJoin="Round"/>
+                                        <Path Data="M 10 11.5 H 20 M 10 15.5 H 16.5"
+                                              Stroke="#8CCBD5"
+                                              StrokeThickness="1.8"
+                                              StrokeLineCap="Round"/>
+                                    </Canvas>
+                                </Border>
+                                <StackPanel Width="220" Spacing="7" VerticalAlignment="Center">
+                                    <TextBlock Text="Быстрый чат"
+                                               FontFamily="Inter, Segoe UI, sans-serif"
+                                               FontWeight="SemiBold"
+                                               FontSize="16"
+                                               Foreground="#EAF2F6"/>
+                                    <TextBlock Text="Начать со стандартным персонажем"
+                                               FontFamily="Inter, Segoe UI, sans-serif"
+                                               FontWeight="Normal"
+                                               FontSize="11"
+                                               Foreground="#A5B8C1"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- 2. Рабочее окно -->
+                        <Button Classes="homeActionCard"
+                                Command="{Binding EnterWorkspaceCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                                <Border Classes="homeActionIconWell">
+                                    <Canvas Width="30" Height="30">
+                                        <Rectangle Canvas.Left="4.2" Canvas.Top="5.2"
+                                                   Width="21.6" Height="19.6"
+                                                   RadiusX="3" RadiusY="3"
+                                                   Stroke="#B7E4E9"
+                                                   StrokeThickness="1.8"/>
+                                        <Path Data="M 4.6 10.6 H 25.4 M 11.2 10.6 V 24.4"
+                                              Stroke="#8CCBD5"
+                                              StrokeThickness="1.8"
+                                              StrokeLineCap="Round"/>
+                                    </Canvas>
+                                </Border>
+                                <StackPanel Width="220" Spacing="7" VerticalAlignment="Center">
+                                    <TextBlock Text="Рабочее окно"
+                                               FontFamily="Inter, Segoe UI, sans-serif"
+                                               FontWeight="SemiBold"
+                                               FontSize="16"
+                                               Foreground="#EAF2F6"/>
+                                    <TextBlock Text="Перейти к полному интерфейсу"
+                                               FontFamily="Inter, Segoe UI, sans-serif"
+                                               FontWeight="Normal"
+                                               FontSize="11"
+                                               Foreground="#A5B8C1"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- 3. Настройки API -->
+                        <Button Classes="homeActionCard"
+                                Command="{Binding OpenHomeApiSettingsCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                                <Border Classes="homeActionIconWell">
+                                    <Canvas Width="30" Height="30">
+                                        <Path Data="M 5.6 8.5 H 24.4 M 5.6 15 H 24.4 M 5.6 21.5 H 24.4"
+                                              Stroke="#B7E4E9"
+                                              StrokeThickness="1.8"
+                                              StrokeLineCap="Round"/>
+                                        <Ellipse Width="5.2" Height="5.2" Canvas.Left="8.7" Canvas.Top="5.9" Fill="#1A2B33" Stroke="#8CCBD5" StrokeThickness="1.8"/>
+                                        <Ellipse Width="5.2" Height="5.2" Canvas.Left="17.1" Canvas.Top="12.4" Fill="#1A2B33" Stroke="#8CCBD5" StrokeThickness="1.8"/>
+                                        <Ellipse Width="5.2" Height="5.2" Canvas.Left="11.5" Canvas.Top="18.9" Fill="#1A2B33" Stroke="#8CCBD5" StrokeThickness="1.8"/>
+                                    </Canvas>
+                                </Border>
+                                <StackPanel Width="220" Spacing="7" VerticalAlignment="Center">
+                                    <TextBlock Text="Настройки API"
+                                               FontFamily="Inter, Segoe UI, sans-serif"
+                                               FontWeight="SemiBold"
+                                               FontSize="16"
+                                               Foreground="#EAF2F6"/>
+                                    <TextBlock Text="Ключи, модели и провайдеры"
+                                               FontFamily="Inter, Segoe UI, sans-serif"
+                                               FontWeight="Normal"
+                                               FontSize="11"
+                                               Foreground="#A5B8C1"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- 4. Последний чат -->
+                        <Button Classes="homeActionCard"
+                                Command="{Binding ContinueLastChatCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                                <Border Classes="homeActionIconWell">
+                                    <Canvas Width="30" Height="30">
+                                        <Path Data="M 15 6.8 A 8.8 8.8 0 1 1 6.8 18.8"
+                                              Stroke="#B7E4E9"
+                                              StrokeThickness="1.8"
+                                              StrokeLineCap="Round"/>
+                                        <Path Data="M 15 10.2 V 15.2 L 18.8 17.6"
+                                              Stroke="#8CCBD5"
+                                              StrokeThickness="1.8"
+                                              StrokeLineCap="Round"
+                                              StrokeJoin="Round"/>
+                                        <Path Data="M 5.6 14.2 L 6.8 19 L 11.5 17.6"
+                                              Stroke="#8CCBD5"
+                                              StrokeThickness="1.8"
+                                              StrokeLineCap="Round"
+                                              StrokeJoin="Round"/>
+                                    </Canvas>
+                                </Border>
+                                <StackPanel Width="220" Spacing="7" VerticalAlignment="Center">
+                                    <TextBlock Text="Последний чат"
+                                               FontFamily="Inter, Segoe UI, sans-serif"
+                                               FontWeight="SemiBold"
+                                               FontSize="16"
+                                               Foreground="#EAF2F6"/>
+                                    <TextBlock Text="{Binding HomeLastChatSubtitle}"
+                                               FontFamily="Inter, Segoe UI, sans-serif"
+                                               FontWeight="Normal"
+                                               FontSize="11"
+                                               Foreground="#A5B8C1"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Button>
+
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- SCROLL HINT (top: 920px, width: 1920, height: 104, right-aligned padding-right 56px, invitation width 620px) -->
+                <Grid Canvas.Left="0"
+                      Canvas.Top="920"
+                      Width="1920"
+                      Height="104">
+                    <Button Classes="homeScrollHintBtn"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Margin="0,0,56,0"
+                            Command="{Binding EnterWorkspaceCommand}"
+                            ToolTip.Tip="Прокрутите колесо мыши или потяните вверх, чтобы открыть рабочее окно">
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="12"
+                                    Width="620"
+                                    Height="50"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                            <!-- Scroll down icon (22x22) -->
+                            <Canvas Width="22" Height="22" VerticalAlignment="Center">
+                                <Path Data="M 11 3.7 V 17.4 M 5.8 12.2 L 11 17.4 L 16.2 12.2"
+                                      Stroke="#8CCBD5"
+                                      StrokeThickness="1.8"
+                                      StrokeLineCap="Round"
+                                      StrokeJoin="Round"/>
+                            </Canvas>
+
+                            <StackPanel Width="500" Spacing="3" VerticalAlignment="Center">
+                                <TextBlock Text="ПРОКРУТИТЕ ВНИЗ ИЛИ ПОТЯНИТЕ"
+                                           FontFamily="Inter, Segoe UI, sans-serif"
+                                           FontWeight="SemiBold"
+                                           FontSize="10"
+                                           LetterSpacing="2.2"
+                                           Foreground="#8CCBD5"/>
+                                <TextBlock Text="рабочее пространство продолжится ниже (можно придержать на середине)"
+                                           FontFamily="Inter, Segoe UI, sans-serif"
+                                           FontWeight="Normal"
+                                           FontSize="11"
+                                           Foreground="#78909B"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+            </Canvas>
+        </Viewbox>
+
+        <!-- 6. Exit control · lower left (left 36, bottom 32, 142x48) -->
+        <Button Classes="homeExitBtn"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Bottom"
+                Margin="36,0,0,32"
+                Click="ExitButton_Click"
+                ToolTip.Tip="Закрыть AlbaSpace">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Canvas Width="24" Height="24" VerticalAlignment="Center">
+                    <Path Data="M 10 4.5 H 6.2 A 2 2 0 0 0 4.2 6.5 V 17.5 A 2 2 0 0 0 6.2 19.5 H 10"
+                          Stroke="#D3A76B"
+                          StrokeThickness="1.8"
+                          StrokeLineCap="Round"
+                          StrokeJoin="Round"/>
+                    <Path Data="M 14.8 8.2 L 18.8 12 L 14.8 15.8 M 9.5 12 H 18.5"
+                          Stroke="#D3A76B"
+                          StrokeThickness="1.8"
+                          StrokeLineCap="Round"
+                          StrokeJoin="Round"/>
+                </Canvas>
+                <TextBlock Text="Выйти"
+                           FontFamily="Inter, Segoe UI, sans-serif"
+                           FontWeight="Medium"
+                           FontSize="13"
+                           Foreground="#EAF2F6"
+                           VerticalAlignment="Center"/>
+            </StackPanel>
+        </Button>
+    </Grid>
+</UserControl>

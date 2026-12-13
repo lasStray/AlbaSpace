@@ -1,0 +1,6 @@
+<!-- Разорвать связь / отключить -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15.75 13.9 18.75 10.9a4 4 0 0 0-5.66-5.66l-3 3" />
+  <path d="M8.25 10.1 5.25 13.1a4 4 0 1 0 5.66 5.66l3-3" />
+  <path d="M8 4v2.25M4 8h2.25M16 17.75V20M17.75 16H20" />
+</svg>

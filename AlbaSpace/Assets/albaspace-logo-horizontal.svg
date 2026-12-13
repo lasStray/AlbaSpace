@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="336" height="80" viewBox="0 0 336 80" fill="none">
+  <g transform="translate(40 8)" stroke="#DCE0F0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22.96 33.51L30.54 14.22C31.2 12.25 32.8 12.25 33.46 14.22L39.19 28.81" />
+    <path d="M15.5 52.5L17.81 46.63M44.35 41.93L48.5 52.5" />
+    <path d="M16.21 27.9A23.8 8 -15 1 0 44.52 20.32" />
+  </g>
+  <text x="120" y="51.5" font-family="Manrope, 'Segoe UI', sans-serif" font-size="36" letter-spacing="-0.03em">
+    <tspan font-weight="700" fill="#DCE0F0">Alba</tspan><tspan font-weight="400" fill="#A1A1AA">Space</tspan>
+  </text>
+</svg>

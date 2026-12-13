@@ -1,0 +1,1217 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Sections.MemoryBlockSectionView"
+             x:DataType="vm:MemoryWorkspaceViewModel">
+    <Grid RowDefinitions="Auto, Auto, Auto, *">
+        <!-- Верхняя сводка и быстрые действия -->
+        <Border Grid.Row="0"
+                Classes="inspCard"
+                Padding="14,12"
+                Margin="0,0,0,10">
+            <Grid ColumnDefinitions="Auto, *, Auto, Auto, Auto, Auto" ColumnSpacing="8">
+                <Border Grid.Column="0"
+                        Width="38"
+                        Height="38"
+                        CornerRadius="10"
+                        Background="{DynamicResource Theme.AccentSoftBrush}"
+                        BorderBrush="{DynamicResource Theme.BorderBrush}"
+                        BorderThickness="1"
+                        VerticalAlignment="Center">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/brain.svg"
+                             Width="20" Height="20"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center"/>
+                </Border>
+
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="Когнитивная память (Рабочая · Краткосрочная · Долгосрочная · RAG · Карта)"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding HeaderSummaryLabel}"
+                               FontSize="11.5"
+                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+
+                <Button Grid.Column="2"
+                        Classes="purpleBtn"
+                        Padding="11,7"
+                        IsEnabled="{Binding !IsProcessing}"
+                        Command="{Binding ConsolidateNowCommand}"
+                        ToolTip.Tip="Запустить саммари, извлечение фактов и обновление дорожной карты сейчас">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/bolt.svg" Width="14" Height="14"/>
+                        <TextBlock Text="Обновить память" FontSize="12" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Column="3"
+                        Classes="subtle"
+                        Padding="10,7"
+                        IsEnabled="{Binding !IsProcessing}"
+                        Command="{Binding RefreshLivePreviewCommand}"
+                        ToolTip.Tip="Пересчитать актуальный контекст памяти и экономию токенов">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/eye.svg" Width="14" Height="14"/>
+                        <TextBlock Text="Предпросмотр" FontSize="12" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Column="4"
+                        Classes="subtle"
+                        Padding="10,7"
+                        Command="{Binding OpenPromptInspectorCommand}"
+                        ToolTip.Tip="Открыть Инспектор всего промпта, который уйдёт в LLM">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/code.svg" Width="14" Height="14"/>
+                        <TextBlock Text="Инспектор промпта" FontSize="12" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <ToggleSwitch Grid.Column="5"
+                              IsChecked="{Binding IsMemoryEnabled}"
+                              OnContent="Вкл"
+                              OffContent="Выкл"
+                              VerticalAlignment="Center"
+                              ToolTip.Tip="Включить или приостановить работу Блока Памяти"/>
+            </Grid>
+        </Border>
+
+        <!-- Навигация по 5 разделам Блока Памяти -->
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    Spacing="6"
+                    Margin="0,0,0,10">
+            <Button Classes="subtle"
+                    Classes.active="{Binding IsTabOverview}"
+                    Command="{Binding SelectTabCommand}"
+                    CommandParameter="0"
+                    Padding="12,7">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/activity.svg" Width="14" Height="14"/>
+                    <TextBlock Text="Обзор и RAG" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="subtle"
+                    Classes.active="{Binding IsTabMemories}"
+                    Command="{Binding SelectTabCommand}"
+                    CommandParameter="1"
+                    Padding="12,7">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/layers.svg" Width="14" Height="14"/>
+                    <TextBlock Text="{Binding TotalMemoriesCount, StringFormat='Воспоминания ({0})'}" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="subtle"
+                    Classes.active="{Binding IsTabRoadmap}"
+                    Command="{Binding SelectTabCommand}"
+                    CommandParameter="2"
+                    Padding="12,7">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/compass.svg" Width="14" Height="14"/>
+                    <TextBlock Text="{Binding RoadmapNodesCount, StringFormat='Дорожная карта ({0})'}" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="subtle"
+                    Classes.active="{Binding IsTabDataBank}"
+                    Command="{Binding SelectTabCommand}"
+                    CommandParameter="3"
+                    Padding="12,7">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/database.svg" Width="14" Height="14"/>
+                    <TextBlock Text="{Binding DataBankDocsCount, StringFormat='Data-Bank ({0})'}" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="subtle"
+                    Classes.active="{Binding IsTabSettings}"
+                    Command="{Binding SelectTabCommand}"
+                    CommandParameter="4"
+                    Padding="12,7">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/wrench.svg" Width="14" Height="14"/>
+                    <TextBlock Text="Настройки и API" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="subtle"
+                    Classes.active="{Binding IsTabPrompts}"
+                    Command="{Binding SelectTabCommand}"
+                    CommandParameter="5"
+                    Padding="12,7">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/terminal.svg" Width="14" Height="14"/>
+                    <TextBlock Text="Промпты памяти" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button Classes="subtle"
+                    Classes.active="{Binding IsTabWrec}"
+                    Command="{Binding SelectTabCommand}"
+                    CommandParameter="6"
+                    Padding="12,7">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/lightbulb.svg" Width="14" Height="14"/>
+                    <TextBlock Text="Предложения (WREC)" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </StackPanel>
+
+        <!-- Информационная полоса статуса -->
+        <Border Grid.Row="2"
+                IsVisible="{Binding HasActivityStatus}"
+                Background="{DynamicResource Theme.AccentSoftBrush}"
+                BorderBrush="{DynamicResource Theme.BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="10,6"
+                Margin="0,0,0,10">
+            <TextBlock Text="{Binding ActivityStatus}"
+                       FontSize="12"
+                       Foreground="{DynamicResource Theme.ForegroundBrush}"
+                       TextWrapping="Wrap"/>
+        </Border>
+
+        <!-- Контент вкладок -->
+        <Grid Grid.Row="3">
+
+            <!-- ВКЛАДКА 0: ОБЗОР, СЦЕНА И ЖИВОЙ RAG -->
+            <ScrollViewer IsVisible="{Binding IsTabOverview}" Padding="0,0,6,8">
+                <StackPanel Spacing="12">
+                    <!-- Метрики 4 уровней -->
+                    <Grid ColumnDefinitions="*, 10, *, 10, *, 10, *">
+                        <Border Grid.Column="0" Classes="inspCard" Padding="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="КРАТКОСРОЧНАЯ" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBlock Text="{Binding ShortTermCount}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <TextBlock Text="{Binding LastSummarizedSeq, StringFormat='Саммари до #{0}'}" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Classes="inspCard" Padding="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="ДОЛГОСРОЧНАЯ БД" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBlock Text="{Binding LongTermCount}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <TextBlock Text="Факты, эпизоды, ядро" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="4" Classes="inspCard" Padding="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="ДОРОЖНАЯ КАРТА" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBlock Text="{Binding RoadmapNodesCount}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <TextBlock Text="События и маршруты" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="6" Classes="inspCard" Padding="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="DATA-BANK RAG" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBlock Text="{Binding DataBankDocsCount}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <TextBlock Text="{Binding DataBankChunksCount, StringFormat='Векторных чанков: {0}'}" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Оперативная сцена (Краткосрочная память) -->
+                    <Border Classes="inspCard" Padding="14">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="Оперативная сцена (Краткосрочная память)"
+                                               FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBlock Text="Обновляется автоматически после каждых N сообщений или вручную. Удерживает локацию, участников и открытые сюжетные нити."
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                    <Button Classes="subtle" Content="Сводка сцены и RPG →" Padding="10,6" Command="{Binding OpenSceneSummaryCommand}" ToolTip.Tip="Открыть полную модульную панель «Сводка текущей сцены» (одежда, NPC, инвентарь, деньги, RPG)"/>
+                                    <Button Classes="subtle" Content="Сохранить сцену" Padding="12,6" Command="{Binding SaveSceneStateCommand}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*, 10, *" RowDefinitions="Auto, Auto" RowSpacing="8">
+                                <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="Текущая локация" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="modern" Text="{Binding CurrentLocation}" PlaceholderText="Например: Таверна «Ржавый якорь», 2 этаж"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="0" Grid.Column="2" Spacing="4">
+                                    <TextBlock Text="Присутствующие персонажи" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="modern" Text="{Binding PresentCharacters}" PlaceholderText="Кто сейчас находится в сцене"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="Атмосфера / состояние" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="modern" Text="{Binding ActiveMood}" PlaceholderText="Напряжённая, доверительная, тревожная…"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="2" Spacing="4">
+                                    <TextBlock Text="Открытые цели и обещания" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="modern" Text="{Binding OpenThreads}" PlaceholderText="Незавершённые квесты, тайны, договорённости"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Актуальная сводка текущей сцены" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                <TextBox Classes="inspectorBox"
+                                         Text="{Binding ActiveSceneSummary}"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         MinHeight="64"
+                                         VerticalContentAlignment="Top"
+                                         PlaceholderText="Краткое резюме того, что происходит прямо сейчас…"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Живая диагностика RAG и предпросмотр контекста -->
+                    <Border Classes="inspCard" Padding="14">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="Живой контекст памяти и экономия токенов"
+                                               FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBlock Text="{Binding CompressionSummaryLabel}"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                    <Button Classes="subtle" Padding="10,6" Command="{Binding ReindexVectorsCommand}" IsEnabled="{Binding !IsProcessing}">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/refresh.svg" Width="13" Height="13"/>
+                                            <TextBlock Text="Переиндексировать векторы" FontSize="11.5"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="danger" Padding="10,6" Content="Очистить память чата" Command="{Binding ClearChatMemoryCommand}" IsEnabled="{Binding !IsProcessing}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <ItemsControl ItemsSource="{Binding LastTraces}" IsVisible="{Binding HasLastTraces}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:MemoryRecallTraceItem">
+                                        <Border Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                                                BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="10,6"
+                                                Margin="0,0,0,5">
+                                            <Grid ColumnDefinitions="Auto, *, Auto, Auto" ColumnSpacing="10">
+                                                <Border Grid.Column="0" Background="{DynamicResource Theme.AccentSoftBrush}" CornerRadius="5" Padding="6,2" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding SourceKind}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                                </Border>
+                                                <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource Theme.ForegroundBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Reason}" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="3" Text="{Binding TokensUsed, StringFormat='~{0} ток.'}" FontSize="11" Foreground="{DynamicResource Theme.AccentBrush}" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Border IsVisible="{Binding HasLastPreview}"
+                                    Background="{DynamicResource Theme.SurfaceBrush}"
+                                    BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="10">
+                                <ScrollViewer MaxHeight="190">
+                                    <SelectableTextBlock Text="{Binding LastCompiledContextPreview}"
+                                                         FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                                         FontSize="11.5"
+                                                         Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                         TextWrapping="Wrap"/>
+                                </ScrollViewer>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ВКЛАДКА 1: БАЗА ВОСПОМИНАНИЙ И КЕЙВОРДЫ -->
+            <Grid IsVisible="{Binding IsTabMemories}" RowDefinitions="Auto, Auto, *">
+                <Grid Grid.Row="0" ColumnDefinitions="*, 180, Auto" ColumnSpacing="8" Margin="0,0,0,10">
+                    <TextBox Grid.Column="0"
+                             Classes="modern"
+                             Text="{Binding MemorySearchQuery}"
+                             PlaceholderText="Поиск по тексту, заголовку, локации или кейвордам…"/>
+                    <ComboBox Grid.Column="1"
+                              Classes="modern"
+                              ItemsSource="{Binding MemoryTierFilterOptions}"
+                              SelectedItem="{Binding MemoryTierFilter}"
+                              HorizontalAlignment="Stretch"/>
+                    <Button Grid.Column="2"
+                            Classes="purpleBtn"
+                            Padding="12,7"
+                            Command="{Binding BeginNewMemoryCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/plus.svg" Width="14" Height="14"/>
+                            <TextBlock Text="Добавить воспоминание" FontSize="12"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <!-- Встроенный редактор воспоминания + живой тестер кейвордов -->
+                <Border Grid.Row="1"
+                        IsVisible="{Binding IsMemoryEditorOpen}"
+                        Classes="inspCard"
+                        Padding="14"
+                        Margin="0,0,0,10">
+                    <ScrollViewer MaxHeight="310">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <TextBlock Text="{Binding MemoryEditorHeading}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <CheckBox Grid.Column="1" Content="Закрепить (всегда в контексте)" IsChecked="{Binding DraftMemoryIsPinned}"/>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*, 165, 165" ColumnSpacing="8">
+                                <TextBox Grid.Column="0" Classes="modern" Text="{Binding DraftMemoryTitle}" PlaceholderText="Короткий заголовок (например: Тайна старого ключа)"/>
+                                <ComboBox Grid.Column="1" Classes="modern" ItemsSource="{Binding MemoryTierEditOptions}" SelectedIndex="{Binding DraftMemoryTierIndex}" HorizontalAlignment="Stretch"/>
+                                <ComboBox Grid.Column="2" Classes="modern" ItemsSource="{Binding ScopeOptions}" SelectedIndex="{Binding DraftMemoryScopeIndex}" HorizontalAlignment="Stretch"/>
+                            </Grid>
+
+                            <TextBox Classes="inspectorBox"
+                                     Text="{Binding DraftMemoryContent}"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     MinHeight="72"
+                                     VerticalContentAlignment="Top"
+                                     PlaceholderText="Содержимое воспоминания (автоматически индексируется в векторное хранилище и сжимается при нехватке бюджета)…"/>
+
+                            <StackPanel Spacing="5">
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                    <TextBox Grid.Column="0"
+                                             Classes="modern"
+                                             Text="{Binding DraftMemoryKeywords}"
+                                             PlaceholderText="Ультра-кейворды: ключ &amp; сундук, &quot;таверна&quot;, меч* &amp; !деревян*, /северн\w+/i @80% ^1.5 ~8"/>
+                                    <Button Grid.Column="1" Classes="subtle" Content="Автокейворды" Padding="10,6" Command="{Binding AutoGenerateKeywordsForDraftCommand}"/>
+                                </Grid>
+                                <TextBlock Text="Синтаксис: ИЛИ (, |) · И (&amp; +) · НЕ (! -) · Маска (*) · Точное слово (&quot;…&quot;) · Regex (/…/i) · Шанс (@70%) · Вес (^1.5) · Глубина (~10)"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                           TextWrapping="Wrap"/>
+                                <Grid ColumnDefinitions="*, *" ColumnSpacing="8">
+                                    <TextBox Grid.Column="0"
+                                             Classes="modern"
+                                             Text="{Binding KeywordTestInput}"
+                                             PlaceholderText="Тест кейвордов: введите пример сообщения…"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding KeywordTestResultLabel}"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource Theme.AccentBrush}"
+                                               VerticalAlignment="Center"
+                                               TextWrapping="Wrap"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <Grid ColumnDefinitions="*, 10, *, 10, 150, 10, 90, 10, 90">
+                                <StackPanel Grid.Column="0" Spacing="3">
+                                    <TextBlock Text="Локация" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="modern" Text="{Binding DraftMemoryLocation}" PlaceholderText="Где произошло"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="3">
+                                    <TextBlock Text="Участники" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="modern" Text="{Binding DraftMemoryParticipants}" PlaceholderText="Кто участвовал"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4" Spacing="3">
+                                    <TextBlock Text="{Binding DraftMemoryImportance, StringFormat='Важность: {0:0%}'}" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <Slider Minimum="0.05" Maximum="1.0" Value="{Binding DraftMemoryImportance}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="6" Spacing="3">
+                                    <TextBlock Text="Кулдаун" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}" ToolTip.Tip="Пауза в ходах после срабатывания"/>
+                                    <TextBox Classes="modern" Text="{Binding DraftMemoryCooldownTurns, UpdateSourceTrigger=LostFocus}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="8" Spacing="3">
+                                    <TextBlock Text="Удержание" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}" ToolTip.Tip="Сколько ходов держать активным (Sticky)"/>
+                                    <TextBox Classes="modern" Text="{Binding DraftMemoryStickyTurns, UpdateSourceTrigger=LostFocus}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                                <Button Classes="subtle" Content="Отмена" Padding="14,7" Command="{Binding CancelDraftMemoryCommand}"/>
+                                <Button Classes="purpleBtn" Content="Сохранить и векторизовать" Padding="16,7" Command="{Binding SaveDraftMemoryCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Список записей памяти -->
+                <ScrollViewer Grid.Row="2" Padding="0,0,6,8">
+                    <StackPanel Spacing="8">
+                        <ItemsControl ItemsSource="{Binding FilteredMemories}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:MemoryEntry">
+                                    <Border Classes="inspCard" Padding="12" Margin="0,0,0,8">
+                                        <Grid RowDefinitions="Auto, Auto, Auto" RowSpacing="6">
+                                            <Grid Grid.Row="0" ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="8">
+                                                <Border Grid.Column="0" Background="{DynamicResource Theme.AccentSoftBrush}" CornerRadius="5" Padding="7,2" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding TierLabel}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                                </Border>
+                                                <Border Grid.Column="1" Background="{DynamicResource Theme.ControlSurfaceBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="6,2" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding ScopeLabel}" FontSize="10" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                                </Border>
+                                                <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding ImportancePercentLabel, StringFormat='Важн. {0}'}" FontSize="10.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                    <TextBlock Text="{Binding AccessCount, StringFormat='Вызов: {0}'}" FontSize="10.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                    <Button Classes="inspTinyBtn" Width="26" Height="26"
+                                                            ToolTip.Tip="Закрепить / открепить"
+                                                            Command="{Binding $parent[ItemsControl].((vm:MemoryWorkspaceViewModel)DataContext).ToggleMemoryPinCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/pin.svg" Width="13" Height="13"/>
+                                                    </Button>
+                                                    <Button Classes="inspTinyBtn" Width="26" Height="26"
+                                                            ToolTip.Tip="Редактировать"
+                                                            Command="{Binding $parent[ItemsControl].((vm:MemoryWorkspaceViewModel)DataContext).EditMemoryCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/edit.svg" Width="13" Height="13"/>
+                                                    </Button>
+                                                    <Button Classes="inspTinyBtn" Width="26" Height="26"
+                                                            ToolTip.Tip="Удалить"
+                                                            Command="{Binding $parent[ItemsControl].((vm:MemoryWorkspaceViewModel)DataContext).DeleteMemoryCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="13" Height="13"/>
+                                                    </Button>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <TextBlock Grid.Row="1"
+                                                       Text="{Binding Content}"
+                                                       FontSize="12.5"
+                                                       Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                       TextWrapping="Wrap"/>
+
+                                            <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="10">
+                                                <TextBlock IsVisible="{Binding IsPinned}" Text="★ Закреплено" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentBrush}"/>
+                                                <TextBlock IsVisible="{Binding HasLocation}" Text="{Binding Location, StringFormat='Локация: {0}'}" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                                <TextBlock IsVisible="{Binding HasKeywords}" Text="{Binding Keywords, StringFormat='Ключи: {0}'}" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border IsVisible="{Binding !HasFilteredMemories}" Classes="inspCard" Padding="20">
+                            <StackPanel Spacing="6" HorizontalAlignment="Center">
+                                <TextBlock Text="В базе воспоминаний пока нет записей по этому фильтру." FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Блок памяти заполняет её автоматически каждые несколько сообщений, либо вы можете добавить важные факты вручную."
+                                           FontSize="12" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- ВКЛАДКА 2: ДОРОЖНАЯ КАРТА СЮЖЕТА И ПЕРЕМЕЩЕНИЙ -->
+            <Grid IsVisible="{Binding IsTabRoadmap}" RowDefinitions="Auto, Auto, *">
+                <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8" Margin="0,0,0,10">
+                    <TextBlock Grid.Column="0"
+                               Text="Хронологическая дорожная карта фиксирует ключевые события, маршруты перемещений и их последствия — чтобы модель не путала локации и ход истории."
+                               FontSize="12"
+                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"/>
+                    <Button Grid.Column="1" Classes="subtle" Padding="10,7" Command="{Binding ConsolidateNowCommand}" IsEnabled="{Binding !IsProcessing}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/bolt.svg" Width="14" Height="14"/>
+                            <TextBlock Text="Извлечь из чата" FontSize="12"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="2" Classes="purpleBtn" Padding="12,7" Command="{Binding BeginNewRoadmapNodeCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/plus.svg" Width="14" Height="14"/>
+                            <TextBlock Text="Добавить этап" FontSize="12"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <!-- Встроенный редактор узла дорожной карты -->
+                <Border Grid.Row="1"
+                        IsVisible="{Binding IsRoadmapEditorOpen}"
+                        Classes="inspCard"
+                        Padding="14"
+                        Margin="0,0,0,10">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Text="{Binding RoadmapEditorHeading}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                            <CheckBox Grid.Column="1" Content="Ключевая веха (всегда в дорожной карте)" IsChecked="{Binding DraftNodeIsKeyMilestone}"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*, 150, 170, 90" ColumnSpacing="8">
+                            <TextBox Grid.Column="0" Classes="modern" Text="{Binding DraftNodeTitle}" PlaceholderText="Название события или перехода"/>
+                            <ComboBox Grid.Column="1" Classes="modern" ItemsSource="{Binding RoadmapEventTypeOptions}" SelectedIndex="{Binding DraftNodeEventTypeIndex}" HorizontalAlignment="Stretch"/>
+                            <TextBox Grid.Column="2" Classes="modern" Text="{Binding DraftNodeInWorldTime}" PlaceholderText="Время (День 2, вечер)"/>
+                            <TextBox Grid.Column="3" Classes="modern" Text="{Binding DraftNodeSignificance, UpdateSourceTrigger=LostFocus}" ToolTip.Tip="Значимость от 1 до 5"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*, Auto, *, 10, *" ColumnSpacing="8">
+                            <TextBox Grid.Column="0" Classes="modern" Text="{Binding DraftNodeLocationFrom}" PlaceholderText="Откуда (исходная локация)"/>
+                            <TextBlock Grid.Column="1" Text="→" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource Theme.AccentBrush}" VerticalAlignment="Center"/>
+                            <TextBox Grid.Column="2" Classes="modern" Text="{Binding DraftNodeLocationTo}" PlaceholderText="Куда / локация события"/>
+                            <TextBox Grid.Column="4" Classes="modern" Text="{Binding DraftNodeParticipants}" PlaceholderText="Участники события"/>
+                        </Grid>
+
+                        <TextBox Classes="inspectorBox"
+                                 Text="{Binding DraftNodeSummary}"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 MinHeight="56"
+                                 VerticalContentAlignment="Top"
+                                 PlaceholderText="Что произошло на этом этапе сюжета…"/>
+
+                        <TextBox Classes="modern" Text="{Binding DraftNodeConsequences}" PlaceholderText="Последствия и влияние на дальнейший сюжет (опционально)"/>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                            <Button Classes="subtle" Content="Отмена" Padding="14,7" Command="{Binding CancelDraftRoadmapNodeCommand}"/>
+                            <Button Classes="purpleBtn" Content="Сохранить этап" Padding="16,7" Command="{Binding SaveDraftRoadmapNodeCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Вертикальная лента хронологии -->
+                <ScrollViewer Grid.Row="2" Padding="0,0,6,8">
+                    <StackPanel Spacing="8">
+                        <ItemsControl ItemsSource="{Binding RoadmapNodes}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:PlotRoadmapNode">
+                                    <Grid ColumnDefinitions="44, *" Margin="0,0,0,8">
+                                        <!-- Ось хронологии слева -->
+                                        <Grid Grid.Column="0" RowDefinitions="Auto, *">
+                                            <Border Width="32" Height="32" CornerRadius="16"
+                                                    Background="{DynamicResource Theme.AccentSoftBrush}"
+                                                    BorderBrush="{DynamicResource Theme.AccentBrush}"
+                                                    BorderThickness="1.2"
+                                                    HorizontalAlignment="Center">
+                                                <TextBlock Text="{Binding StepBadge}" FontSize="11" FontWeight="Bold"
+                                                           Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <Border Grid.Row="1" Width="2" Background="{DynamicResource Theme.BorderBrush}" HorizontalAlignment="Center" Margin="0,4,0,-8"/>
+                                        </Grid>
+
+                                        <!-- Карточка события / перемещения -->
+                                        <Border Grid.Column="1" Classes="inspCard" Padding="12">
+                                            <Grid RowDefinitions="Auto, Auto, Auto, Auto" RowSpacing="5">
+                                                <Grid Grid.Row="0" ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="8">
+                                                    <Border Grid.Column="0" Background="{DynamicResource Theme.AccentSoftBrush}" CornerRadius="5" Padding="7,2" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding EventTypeLabel}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                                    </Border>
+                                                    <TextBlock Grid.Column="1" IsVisible="{Binding HasInWorldTime}" Text="{Binding InWorldTime}" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
+                                                        <Button Classes="inspTinyBtn" Width="26" Height="26" ToolTip.Tip="Ключевая веха"
+                                                                Command="{Binding $parent[ItemsControl].((vm:MemoryWorkspaceViewModel)DataContext).ToggleRoadmapMilestoneCommand}"
+                                                                CommandParameter="{Binding}">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/star.svg" Width="13" Height="13"/>
+                                                        </Button>
+                                                        <Button Classes="inspTinyBtn" Width="26" Height="26" ToolTip.Tip="Выше по хронологии"
+                                                                Command="{Binding $parent[ItemsControl].((vm:MemoryWorkspaceViewModel)DataContext).MoveRoadmapNodeUpCommand}"
+                                                                CommandParameter="{Binding}">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/arrow-up.svg" Width="13" Height="13"/>
+                                                        </Button>
+                                                        <Button Classes="inspTinyBtn" Width="26" Height="26" ToolTip.Tip="Ниже по хронологии"
+                                                                Command="{Binding $parent[ItemsControl].((vm:MemoryWorkspaceViewModel)DataContext).MoveRoadmapNodeDownCommand}"
+                                                                CommandParameter="{Binding}">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/arrow-down.svg" Width="13" Height="13"/>
+                                                        </Button>
+                                                        <Button Classes="inspTinyBtn" Width="26" Height="26" ToolTip.Tip="Редактировать"
+                                                                Command="{Binding $parent[ItemsControl].((vm:MemoryWorkspaceViewModel)DataContext).EditRoadmapNodeCommand}"
+                                                                CommandParameter="{Binding}">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/edit.svg" Width="13" Height="13"/>
+                                                        </Button>
+                                                        <Button Classes="inspTinyBtn" Width="26" Height="26" ToolTip.Tip="Удалить"
+                                                                Command="{Binding $parent[ItemsControl].((vm:MemoryWorkspaceViewModel)DataContext).DeleteRoadmapNodeCommand}"
+                                                                CommandParameter="{Binding}">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="13" Height="13"/>
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasMovement}">
+                                                    <Border Background="{DynamicResource Theme.ControlSurfaceBrush}" BorderBrush="{DynamicResource Theme.AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3">
+                                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/map-pin.svg" Width="12" Height="12" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="{Binding MovementLabel}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <TextBlock IsVisible="{Binding IsKeyMilestone}" Text="★ Ключевая веха" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentBrush}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+
+                                                <TextBlock Grid.Row="2" Text="{Binding Summary}" FontSize="12.5" Foreground="{DynamicResource Theme.ForegroundBrush}" TextWrapping="Wrap"/>
+
+                                                <StackPanel Grid.Row="3" Spacing="2">
+                                                    <TextBlock IsVisible="{Binding HasParticipants}" Text="{Binding Participants, StringFormat='Участники: {0}'}" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                                    <TextBlock IsVisible="{Binding HasConsequences}" Text="{Binding Consequences, StringFormat='Последствия: {0}'}" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource Theme.AccentBrush}" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border IsVisible="{Binding !HasRoadmapNodes}" Classes="inspCard" Padding="20">
+                            <StackPanel Spacing="6" HorizontalAlignment="Center">
+                                <TextBlock Text="Дорожная карта сюжета пока пуста." FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="По мере развития диалога Блок памяти будет автоматически добавлять события и маршруты перемещений."
+                                           FontSize="12" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- ВКЛАДКА 3: DATA-BANK (ВЕКТОРНАЯ БАЗА ЗНАНИЙ И ДОКУМЕНТОВ) -->
+            <Grid IsVisible="{Binding IsTabDataBank}" RowDefinitions="Auto, Auto, *">
+                <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8" Margin="0,0,0,10">
+                    <TextBlock Grid.Column="0"
+                               Text="Загружайте лор, книги мира, заметки или файлы (.txt, .md, .json) — документы автоматически режутся на чанки и индексируются для векторного RAG."
+                               FontSize="12"
+                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"/>
+                    <Button Grid.Column="1" Classes="subtle" Padding="10,7" Click="ImportDataBankFile_Click" IsEnabled="{Binding !IsProcessing}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/upload.svg" Width="14" Height="14"/>
+                            <TextBlock Text="Импорт файла…" FontSize="12"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="2" Classes="purpleBtn" Padding="12,7" Command="{Binding BeginNewDataBankDocCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/plus.svg" Width="14" Height="14"/>
+                            <TextBlock Text="Новая заметка" FontSize="12"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <!-- Редактор документа Data-Bank -->
+                <Border Grid.Row="1"
+                        IsVisible="{Binding IsDataBankEditorOpen}"
+                        Classes="inspCard"
+                        Padding="14"
+                        Margin="0,0,0,10">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="{Binding DataBankEditorHeading}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                        <Grid ColumnDefinitions="*, 180" ColumnSpacing="8">
+                            <TextBox Grid.Column="0" Classes="modern" Text="{Binding DraftDocTitle}" PlaceholderText="Название документа (например: Карта королевства и гильдии)"/>
+                            <ComboBox Grid.Column="1" Classes="modern" ItemsSource="{Binding ScopeOptions}" SelectedIndex="{Binding DraftDocScopeIndex}" HorizontalAlignment="Stretch"/>
+                        </Grid>
+                        <TextBox Classes="modern" Text="{Binding DraftDocKeywords}" PlaceholderText="Кейворды документа (опционально, поддерживается полный синтаксис &amp; | ! * /regex/)"/>
+                        <TextBox Classes="inspectorBox"
+                                 Text="{Binding DraftDocContent}"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 MinHeight="110"
+                                 MaxHeight="220"
+                                 VerticalContentAlignment="Top"
+                                 PlaceholderText="Вставьте текст лора, справки, описания мира или правил…"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                            <Button Classes="subtle" Content="Отмена" Padding="14,7" Command="{Binding CancelDraftDataBankDocCommand}"/>
+                            <Button Classes="purpleBtn" Content="Сохранить и проиндексировать" Padding="16,7" Command="{Binding SaveDraftDataBankDocCommand}" IsEnabled="{Binding !IsProcessing}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Список документов Data-Bank -->
+                <ScrollViewer Grid.Row="2" Padding="0,0,6,8">
+                    <StackPanel Spacing="8">
+                        <ItemsControl ItemsSource="{Binding DataBankDocuments}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:DataBankDocument">
+                                    <Border Classes="inspCard" Padding="12" Margin="0,0,0,8">
+                                        <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
+                                            <Border Grid.Column="0" Width="34" Height="34" CornerRadius="8" Background="{DynamicResource Theme.AccentSoftBrush}" VerticalAlignment="Top">
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/file-text.svg" Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Spacing="3">
+                                                <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                                <TextBlock Text="{Binding MetaSummary}" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                                <TextBlock IsVisible="{Binding HasKeywords}" Text="{Binding Keywords, StringFormat='Ключи: {0}'}" FontSize="11" Foreground="{DynamicResource Theme.AccentBrush}" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <ToggleSwitch IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                                              OnContent="" OffContent=""
+                                                              Command="{Binding $parent[ItemsControl].((vm:MemoryWorkspaceViewModel)DataContext).ToggleDataBankDocEnabledCommand}"
+                                                              CommandParameter="{Binding}"/>
+                                                <Button Classes="inspTinyBtn" Width="26" Height="26" ToolTip.Tip="Редактировать"
+                                                        Command="{Binding $parent[ItemsControl].((vm:MemoryWorkspaceViewModel)DataContext).EditDataBankDocCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/edit.svg" Width="13" Height="13"/>
+                                                </Button>
+                                                <Button Classes="inspTinyBtn" Width="26" Height="26" ToolTip.Tip="Удалить"
+                                                        Command="{Binding $parent[ItemsControl].((vm:MemoryWorkspaceViewModel)DataContext).DeleteDataBankDocCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="13" Height="13"/>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border IsVisible="{Binding !HasDataBankDocuments}" Classes="inspCard" Padding="20">
+                            <StackPanel Spacing="6" HorizontalAlignment="Center">
+                                <TextBlock Text="Data-Bank пока пуст." FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Добавьте текстовую заметку или импортируйте файл (.txt / .md / .json), чтобы подключить справочные знания через RAG."
+                                           FontSize="12" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- ВКЛАДКА 4: НАСТРОЙКИ ПАМЯТИ, ДЕШЁВЫХ МОДЕЛЕЙ И ВЕКТОРОВ -->
+            <Grid IsVisible="{Binding IsTabSettings}" RowDefinitions="*, Auto">
+                <ScrollViewer Grid.Row="0" Padding="0,0,6,10">
+                    <StackPanel Spacing="12">
+                        <!-- 1. Рабочая память и программное сжатие -->
+                        <Border Classes="inspCard" Padding="14">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="1. Рабочая память, бюджет и программное сжатие" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <Grid ColumnDefinitions="*, 110, 16, *, 110" RowDefinitions="Auto, Auto" RowSpacing="8">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Окно рабочей памяти (последних сообщений дословно)" VerticalAlignment="Center" Foreground="{DynamicResource Theme.ForegroundBrush}" FontSize="12"/>
+                                    <TextBox Grid.Row="0" Grid.Column="1" Classes="modern" Text="{Binding WorkingMemoryMessages, UpdateSourceTrigger=LostFocus}"/>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="Бюджет блока памяти (токены)" VerticalAlignment="Center" Foreground="{DynamicResource Theme.ForegroundBrush}" FontSize="12"/>
+                                    <TextBox Grid.Row="0" Grid.Column="4" Classes="modern" Text="{Binding MemoryTokenBudget, UpdateSourceTrigger=LostFocus}"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Уровень программного сжатия" VerticalAlignment="Center" Foreground="{DynamicResource Theme.ForegroundBrush}" FontSize="12"/>
+                                    <ComboBox Grid.Row="1" Grid.Column="1" Classes="modern" ItemsSource="{Binding CompressionLevelOptions}" SelectedIndex="{Binding CompressionLevelIndex}" HorizontalAlignment="Stretch"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="3" Text="Глубина вставки (сообщ. от конца)" VerticalAlignment="Center" Foreground="{DynamicResource Theme.ForegroundBrush}" FontSize="12"/>
+                                    <TextBox Grid.Row="1" Grid.Column="4" Classes="modern" Text="{Binding InjectionDepth, UpdateSourceTrigger=LostFocus}"/>
+                                </Grid>
+                                <CheckBox Content="Оптимизировать историю старше рабочей памяти (заменять уже просуммированные реплики блоком памяти + сжимать промежуточные)"
+                                          IsChecked="{Binding EnableHistoryWindowCompression}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 2. Автосаммари и дешёвая модель API -->
+                        <Border Classes="inspCard" Padding="14">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="2. Автосаммари, извлечение фактов и дешёвая модель API" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <CheckBox Grid.Column="0" Content="Автоматически обновлять память и дорожную карту в фоне" IsChecked="{Binding AutoSummarizeEnabled}"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="Каждые N сообщений:" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <TextBox Classes="modern" Width="76" Text="{Binding AutoSummarizeEveryMessages, UpdateSourceTrigger=LostFocus}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, 12, *" RowDefinitions="Auto, Auto" RowSpacing="8">
+                                    <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+                                        <TextBlock Text="Режим модели саммаризации" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <ComboBox Classes="modern" ItemsSource="{Binding SummarizerModeOptions}" SelectedIndex="{Binding SummarizerModeIndex}" HorizontalAlignment="Stretch"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="0" Grid.Column="2" Spacing="4">
+                                        <TextBlock Text="Переопределить модель (дешёвая, напр. gpt-4o-mini / gemini-2.0-flash-lite)" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <TextBox Classes="modern" Text="{Binding SummarizerModelOverride}" PlaceholderText="Пусто — модель из выбранного профиля"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Spacing="4" IsVisible="{Binding IsDedicatedSummarizerMode}">
+                                        <TextBlock Text="Выделенный дешёвый профиль подключения (из вкладки Подключения)" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <ComboBox Classes="modern"
+                                                  ItemsSource="{Binding AvailableProfiles}"
+                                                  SelectedItem="{Binding SelectedSummarizerProfile}"
+                                                  PlaceholderText="Выберите профиль API для дешёвой модели…"
+                                                  HorizontalAlignment="Stretch">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="models:ConnectionProfile">
+                                                    <TextBlock Text="{Binding Name}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 3. Векторное хранилище и RAG -->
+                        <Border Classes="inspCard" Padding="14">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="3. Векторное хранилище (RAG) и эмбеддинги" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <Grid ColumnDefinitions="*, 12, *" RowDefinitions="Auto, Auto" RowSpacing="8">
+                                    <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+                                        <TextBlock Text="Движок векторизации" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <ComboBox Classes="modern" ItemsSource="{Binding EmbeddingModeOptions}" SelectedIndex="{Binding EmbeddingModeIndex}" HorizontalAlignment="Stretch"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="0" Grid.Column="2" Spacing="4">
+                                        <TextBlock Text="{Binding MinRelevanceScore, StringFormat='Порог релевантности RAG: {0:0%}'}" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <Slider Minimum="0.05" Maximum="0.80" Value="{Binding MinRelevanceScore}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4" IsVisible="{Binding IsApiEmbeddingMode}">
+                                        <TextBlock Text="Профиль API для /embeddings" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <ComboBox Classes="modern"
+                                                  ItemsSource="{Binding AvailableProfiles}"
+                                                  SelectedItem="{Binding SelectedEmbeddingProfile}"
+                                                  PlaceholderText="Пусто — текущий профиль"
+                                                  HorizontalAlignment="Stretch">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="models:ConnectionProfile">
+                                                    <TextBlock Text="{Binding Name}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="2" Spacing="4" IsVisible="{Binding IsApiEmbeddingMode}">
+                                        <TextBlock Text="Модель эмбеддингов" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <TextBox Classes="modern" Text="{Binding EmbeddingModelOverride}" PlaceholderText="text-embedding-3-small"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, 90, 14, *, 90, 14, *, 90">
+                                    <TextBlock Grid.Column="0" Text="Top-K воспоминаний" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBox Grid.Column="1" Classes="modern" Text="{Binding TopKMemories, UpdateSourceTrigger=LostFocus}"/>
+
+                                    <TextBlock Grid.Column="3" Text="Top-K Data-Bank" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBox Grid.Column="4" Classes="modern" Text="{Binding TopKDataBankChunks, UpdateSourceTrigger=LostFocus}"/>
+
+                                    <TextBlock Grid.Column="6" Text="Размер чанка (симв.)" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBox Grid.Column="7" Classes="modern" Text="{Binding DataBankChunkSize, UpdateSourceTrigger=LostFocus}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 4. Кейворды, кривая забывания и дорожная карта -->
+                        <Border Classes="inspCard" Padding="14">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="4. Кейворды, человеческая кривая забывания и дорожная карта" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <Grid ColumnDefinitions="*, 100, 16, *, 100" RowDefinitions="Auto, Auto" RowSpacing="8">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Глубина сканирования кейвордов (сообщ.)" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBox Grid.Row="0" Grid.Column="1" Classes="modern" Text="{Binding KeywordScanDepth, UpdateSourceTrigger=LostFocus}"/>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="Узлов дорожной карты в контексте" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBox Grid.Row="0" Grid.Column="4" Classes="modern" Text="{Binding MaxRoadmapNodesInContext, UpdateSourceTrigger=LostFocus}"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding ForgettingHalfLifeDays, StringFormat='Полураспад забывания: {0:0} дн.'}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <Slider Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Minimum="1" Maximum="90" Value="{Binding ForgettingHalfLifeDays}"/>
+                                </Grid>
+
+                                <StackPanel Spacing="6">
+                                    <CheckBox Content="2-проходная ассоциативная активация кейвордов (сработавшая память пробуждает связанные факты и Data-Bank)" IsChecked="{Binding EnableRecursiveKeywords}"/>
+                                    <CheckBox Content="Кривая забывания Эббингауза (если выключено ходовое старение)" IsChecked="{Binding EnableForgettingCurve}"/>
+                                    <CheckBox Content="Включать хронологическую дорожную карту событий и перемещений в контекст модели" IsChecked="{Binding IncludeRoadmapInContext}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 5. Продвинутые механики (Horae + NemoLore + Qvink + VectorStorage + ReMemory + Continuity Guard) -->
+                        <Border Classes="inspCard" Padding="14">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="5. Продвинутые механики памяти (Multi-Query RAG, Ходовое старение, Ядро, Защита свежих реплик, Popup)"
+                                           FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+
+                                <Grid ColumnDefinitions="*, 90, 14, *, 90, 14, *, 90" RowDefinitions="Auto, Auto, Auto, Auto" RowSpacing="8">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Multi-Query запросов (Horae)" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBox Grid.Row="0" Grid.Column="1" Classes="modern" Text="{Binding MultiQueryCount, UpdateSourceTrigger=LostFocus}"/>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="Задержка саммари (Qvink)" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBox Grid.Row="0" Grid.Column="4" Classes="modern" Text="{Binding SummarizationDelayMessages, UpdateSourceTrigger=LostFocus}"/>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="6" Text="RAG Query окно (сообщ.)" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBox Grid.Row="0" Grid.Column="7" Classes="modern" Text="{Binding RagQueryRecentMessages, UpdateSourceTrigger=LostFocus}"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Защита свежих в RAG (Protect #)" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBox Grid.Row="1" Grid.Column="1" Classes="modern" Text="{Binding RagProtectRecentMessages, UpdateSourceTrigger=LostFocus}"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="3" Text="Льгота старения (сообщ.)" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBox Grid.Row="1" Grid.Column="4" Classes="modern" Text="{Binding AgingGraceMessages, UpdateSourceTrigger=LostFocus}"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="6" Text="Пол веса старения (0.1..0.9)" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBox Grid.Row="1" Grid.Column="7" Classes="modern" Text="{Binding AgingFloor, UpdateSourceTrigger=LostFocus}"/>
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Порог промоушена в Ядро" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBox Grid.Row="2" Grid.Column="1" Classes="modern" Text="{Binding CorePromotionImportanceThreshold, UpdateSourceTrigger=LostFocus}"/>
+
+                                    <TextBlock Grid.Row="2" Grid.Column="3" Text="Мин. записей для консолидации" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBox Grid.Row="2" Grid.Column="4" Classes="modern" Text="{Binding ConsolidationMinRecords, UpdateSourceTrigger=LostFocus}"/>
+
+                                    <TextBlock Grid.Row="2" Grid.Column="6" Text="Шанс Popup / затухание (%)" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <Grid Grid.Row="2" Grid.Column="7" ColumnDefinitions="*, 4, *">
+                                        <TextBox Grid.Column="0" Classes="modern" Text="{Binding PopupMemoryChancePercent, UpdateSourceTrigger=LostFocus}"/>
+                                        <TextBox Grid.Column="2" Classes="modern" Text="{Binding PopupMemoryFadePercent, UpdateSourceTrigger=LostFocus}"/>
+                                    </Grid>
+
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Отд. Data-Bank: роль" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <ComboBox Grid.Row="3" Grid.Column="1" Classes="modern" ItemsSource="{Binding InjectionRoleOptions}" SelectedItem="{Binding DataBankInjectionRole}" HorizontalAlignment="Stretch"/>
+
+                                    <TextBlock Grid.Row="3" Grid.Column="3" Text="Отд. Data-Bank: позиция" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <ComboBox Grid.Row="3" Grid.Column="4" Classes="modern" ItemsSource="{Binding InjectionPositionOptions}" SelectedIndex="{Binding DataBankInjectionPositionIndex}" HorizontalAlignment="Stretch"/>
+
+                                    <TextBlock Grid.Row="3" Grid.Column="6" Text="Отд. Data-Bank: глубина" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBox Grid.Row="3" Grid.Column="7" Classes="modern" Text="{Binding DataBankInjectionDepth, UpdateSourceTrigger=LostFocus}"/>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto, Auto, Auto" ColumnSpacing="12" RowSpacing="4">
+                                    <CheckBox Grid.Row="0" Grid.Column="0" Content="Multi-Query RAG Planner (разнонаправленные запросы без местоимений)" IsChecked="{Binding EnableMultiQueryRag}"/>
+                                    <CheckBox Grid.Row="0" Grid.Column="1" Content="Ходовое старение по числу сообщений с льготным периодом (NemoLore)" IsChecked="{Binding UseTurnBasedAging}"/>
+                                    <CheckBox Grid.Row="1" Grid.Column="0" Content="Авто-повышение особо важных фактов в несгораемое Ядро памяти" IsChecked="{Binding EnableAutoCorePromotion}"/>
+                                    <CheckBox Grid.Row="1" Grid.Column="1" Content="Авто-консолидация мелких записей одной сущности в плотную сводку" IsChecked="{Binding EnableAutoConsolidation}"/>
+                                    <CheckBox Grid.Row="2" Grid.Column="0" Content="Всплывающие «ностальгические» воспоминания с затуханием (ReMemory)" IsChecked="{Binding EnablePopupMemories}"/>
+                                    <CheckBox Grid.Row="2" Grid.Column="1" Content="Убирать имена {{char}} и {{user}} из авто-кейвордов (без ложных срабатываний)" IsChecked="{Binding StripMainNamesFromKeywords}"/>
+                                    <CheckBox Grid.Row="3" Grid.Column="0" Content="Отдельная инъекция Data-Bank со своей позицией и глубиной (VectorStorage)" IsChecked="{Binding SeparateDataBankInjection}"/>
+                                    <CheckBox Grid.Row="3" Grid.Column="1" Content="Continuity Guard — проверка противоречий сцены и сюжетных крючков" IsChecked="{Binding EnableContinuityGuard}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Grid.Row="1" BorderBrush="{DynamicResource Theme.DividerBrush}" BorderThickness="0,1,0,0" Padding="0,12,18,0">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                        <Button Classes="subtle" Content="Сбросить к оптимальным из коробки" Padding="14,8" Command="{Binding ResetDefaultSettingsCommand}"/>
+                        <Button Classes="purpleBtn" Content="Сохранить настройки памяти" Padding="18,8" Command="{Binding SaveSettingsCommand}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ВКЛАДКА 5: ПРОМПТЫ И ШАБЛОНЫ ИНЪЕКЦИЙ БЛОКА ПАМЯТИ -->
+            <Grid IsVisible="{Binding IsTabPrompts}" RowDefinitions="*, Auto">
+                <ScrollViewer Grid.Row="0" Padding="0,0,6,10">
+                    <StackPanel Spacing="12">
+                        <!-- 1. Инъекция памяти в основной диалог -->
+                        <Border Classes="inspCard" Padding="14">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="1. Инъекция блока памяти в основной промпт чата" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <TextBlock Text="Настройте роль, позицию и шаблон-обёртку того, как собранная память вставляется в запрос к основной модели. Поддерживаются макросы {{memory_body}} и {{char}}."
+                                           FontSize="12" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
+                                <Grid ColumnDefinitions="160, 12, *, 12, 110">
+                                    <StackPanel Grid.Column="0" Spacing="4">
+                                        <TextBlock Text="Роль сообщения" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <ComboBox Classes="modern" ItemsSource="{Binding InjectionRoleOptions}" SelectedItem="{Binding InjectionRole}" HorizontalAlignment="Stretch"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Spacing="4">
+                                        <TextBlock Text="Позиция вставки" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <ComboBox Classes="modern" ItemsSource="{Binding InjectionPositionOptions}" SelectedIndex="{Binding InjectionPositionIndex}" HorizontalAlignment="Stretch"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4" Spacing="4">
+                                        <TextBlock Text="Глубина" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <TextBox Classes="modern" Text="{Binding InjectionDepth, UpdateSourceTrigger=LostFocus}" ToolTip.Tip="Сколько сообщений от конца истории (для режима «На глубину»)"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Шаблон-обёртка инъекции памяти ({{memory_body}} — место подстановки секций памяти)" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="inspectorBox"
+                                             Text="{Binding MemoryInjectionWrapperTemplate}"
+                                             AcceptsReturn="True"
+                                             TextWrapping="Wrap"
+                                             MinHeight="92"
+                                             MaxHeight="180"
+                                             VerticalContentAlignment="Top"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 2. Заголовки секций внутри блока памяти -->
+                        <Border Classes="inspCard" Padding="14">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="2. Заголовки секций внутри блока памяти" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <Grid ColumnDefinitions="*, 12, *" RowDefinitions="Auto, Auto" RowSpacing="8">
+                                    <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+                                        <TextBlock Text="Краткосрочная память и сцена" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <TextBox Classes="modern" Text="{Binding SceneSectionHeader}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="0" Grid.Column="2" Spacing="4">
+                                        <TextBlock Text="Дорожная карта сюжета" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <TextBox Classes="modern" Text="{Binding RoadmapSectionHeader}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4">
+                                        <TextBlock Text="Долгосрочная память и факты" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <TextBox Classes="modern" Text="{Binding LongTermSectionHeader}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="2" Spacing="4">
+                                        <TextBlock Text="Data-Bank / Справочные знания" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <TextBox Classes="modern" Text="{Binding DataBankSectionHeader}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 3. Промпт модели автосаммаризации и извлечения фактов -->
+                        <Border Classes="inspCard" Padding="14">
+                            <StackPanel Spacing="10">
+                                <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10">
+                                    <StackPanel Grid.Column="0" Spacing="2">
+                                        <TextBlock Text="3. Промпт модели автосаммаризации, фактов и дорожной карты" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        <TextBlock Text="Этот системный и пользовательский промпт уходит дешёвой (или текущей) модели при обновлении памяти. Сохраняйте JSON-поля (short_summary, scene_state, facts, roadmap_events) для автопарсинга."
+                                                   FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="2" Width="92">
+                                        <TextBlock Text="Temp" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <TextBox Classes="modern" Text="{Binding SummarizerTemperature, UpdateSourceTrigger=LostFocus}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Spacing="2" Width="104">
+                                        <TextBlock Text="Max tokens" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <TextBox Classes="modern" Text="{Binding SummarizerMaxTokens, UpdateSourceTrigger=LostFocus}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Системный промпт саммаризатора (поддерживает {{char}}, {{user}})" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="inspectorBox"
+                                             Text="{Binding SummarizerSystemPrompt}"
+                                             AcceptsReturn="True"
+                                             TextWrapping="Wrap"
+                                             FontFamily="IBM Plex Mono, JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                             FontSize="12"
+                                             MinHeight="190"
+                                             MaxHeight="320"
+                                             VerticalContentAlignment="Top"/>
+                                </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Шаблон пользовательского промпта саммаризатора ({{char}}, {{user}}, {{location}}, {{previous_summary}}, {{messages}})" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="inspectorBox"
+                                             Text="{Binding SummarizerUserPromptTemplate}"
+                                             AcceptsReturn="True"
+                                             TextWrapping="Wrap"
+                                             MinHeight="96"
+                                             MaxHeight="180"
+                                             VerticalContentAlignment="Top"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 4. Предпросмотр реального запроса к модели саммари -->
+                        <Border Classes="inspCard" Padding="14">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="4. Предпросмотр реального запроса к модели саммаризации" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                        <TextBlock Text="{Binding SummarizerPreviewMeta}" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="subtle" Padding="10,6" Command="{Binding RefreshSummarizerPreviewCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/refresh.svg" Width="13" Height="13"/>
+                                            <TextBlock Text="Обновить предпросмотр" FontSize="11.5"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                                <TextBox IsVisible="{Binding HasSummarizerPreview}"
+                                         Classes="inspectorBox"
+                                         Text="{Binding SummarizerPreviewUserPrompt, Mode=OneWay}"
+                                         IsReadOnly="True"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         FontFamily="IBM Plex Mono, JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                         FontSize="11.5"
+                                         MaxHeight="210"
+                                         VerticalContentAlignment="Top"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 5. Промпты расширенных механик: Multi-Query RAG, Data-Bank, WREC и Roadway -->
+                        <Border Classes="inspCard" Padding="14">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="5. Редактируемые промпты Multi-Query RAG, отдельного Data-Bank, WREC и «Режиссёра развилок» (Roadway)"
+                                           FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Шаблон-обёртка отдельной инъекции Data-Bank ({{databank_body}}, {{char}}, {{user}})" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="inspectorBox" Text="{Binding DataBankInjectionWrapperTemplate}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" MaxHeight="140" VerticalContentAlignment="Top"/>
+                                </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Системный промпт Multi-Query RAG Planner (Horae)" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="inspectorBox" Text="{Binding RagQueryRewritePrompt}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="100" MaxHeight="180" VerticalContentAlignment="Top"/>
+                                </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Системный промпт AI-редактора предложений памяти WREC (Update-by-ID + Blacklist)" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="inspectorBox" Text="{Binding WrecSuggestionsSystemPrompt}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" MaxHeight="200" VerticalContentAlignment="Top"/>
+                                </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Системный промпт «Режиссёра развилок» (Roadway — 6 действий для {{user}})" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="inspectorBox" Text="{Binding RoadwaySystemPrompt}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="100" MaxHeight="180" VerticalContentAlignment="Top"/>
+                                </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Промпт Impersonate выбранной развилки от лица {{user}} ({{selected_action}}, {{char}}, {{user}})" FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                    <TextBox Classes="inspectorBox" Text="{Binding RoadwayImpersonatePrompt}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" MaxHeight="150" VerticalContentAlignment="Top"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Grid.Row="1" BorderBrush="{DynamicResource Theme.DividerBrush}" BorderThickness="0,1,0,0" Padding="0,12,18,0">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                        <Button Classes="subtle" Content="Сбросить промпты к стандартным" Padding="14,8" Command="{Binding ResetMemoryPromptsToDefaultCommand}"/>
+                        <Button Classes="purpleBtn" Content="Сохранить промпты памяти" Padding="18,8" Command="{Binding SaveSettingsCommand}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ВКЛАДКА 6: WREC AI-ПРЕДЛОЖЕНИЯ (Update-by-ID + Blacklist + Revise) -->
+            <Grid IsVisible="{Binding IsTabWrec}" RowDefinitions="Auto, Auto, *">
+                <Border Grid.Row="0" Classes="inspCard" Padding="12" Margin="0,0,0,10">
+                    <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
+                        <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="AI-предложения памяти (WREC: Update-by-ID + Чёрный список + Revise)"
+                                       FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                            <TextBlock Text="{Binding WrecBlacklistCount, StringFormat='Предлагает новые записи или точечные обновления существующих (#ID). Отклонённые темы в чёрном списке: {0}.'}"
+                                       FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="subtle" Padding="10,6" Command="{Binding ClearWrecBlacklistCommand}" Content="Очистить чёрный список"/>
+                        <Button Grid.Column="2" Classes="purpleBtn" Padding="12,6" IsEnabled="{Binding !IsProcessing}" Command="{Binding ScanWrecSuggestionsCommand}" Content="Сканировать чат"/>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Classes="inspCard" Padding="10" Margin="0,0,0,10" IsVisible="{Binding HasWrecSuggestions}">
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                        <TextBox Grid.Column="0" Classes="modern" Text="{Binding WrecReviseInstruction}"
+                                 PlaceholderText="Инструкция для Revise (например: «сделай формулировки короче» или «объедини записи о гильдии»)"/>
+                        <Button Grid.Column="1" Classes="subtle" Padding="12,6" IsEnabled="{Binding !IsProcessing}" Command="{Binding ReviseWrecSuggestionsCommand}" Content="Пересмотреть (Revise)"/>
+                    </Grid>
+                </Border>
+
+                <ScrollViewer Grid.Row="2" Padding="0,0,6,8">
+                    <StackPanel Spacing="10">
+                        <Border IsVisible="{Binding !HasWrecSuggestions}" Classes="inspCard" Padding="24">
+                            <StackPanel Spacing="6" HorizontalAlignment="Center">
+                                <TextBlock Text="Нажмите «Сканировать чат», чтобы WREC проанализировал переписку."
+                                           FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Все предложения можно отредактировать прямо здесь перед принятием или отправить в чёрный список, чтобы AI не повторял их."
+                                           FontSize="11.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding WrecSuggestions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:MemorySuggestionItem">
+                                    <Border Classes="inspCard" Padding="12" Margin="0,0,0,8">
+                                        <StackPanel Spacing="8">
+                                            <Grid ColumnDefinitions="Auto, *, Auto, Auto" ColumnSpacing="8">
+                                                <Border Grid.Column="0" Background="{DynamicResource Theme.AccentSoftBrush}" CornerRadius="6" Padding="7,3" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding ActionBadge}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                                </Border>
+                                                <TextBox Grid.Column="1" Classes="modern" Text="{Binding Title}" PlaceholderText="Заголовок записи"/>
+                                                <Button Grid.Column="2" Classes="purpleBtn" Padding="10,5"
+                                                        Command="{Binding $parent[ItemsControl].((vm:MemoryWorkspaceViewModel)DataContext).AcceptWrecSuggestionCommand}"
+                                                        CommandParameter="{Binding}" Content="Принять"/>
+                                                <Button Grid.Column="3" Classes="subtle" Padding="10,5"
+                                                        Command="{Binding $parent[ItemsControl].((vm:MemoryWorkspaceViewModel)DataContext).RejectWrecSuggestionCommand}"
+                                                        CommandParameter="{Binding}" Content="В чёрный список"/>
+                                            </Grid>
+                                            <TextBox Classes="inspectorBox" Text="{Binding Content}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60"/>
+                                            <Grid ColumnDefinitions="*, 180" ColumnSpacing="8">
+                                                <TextBox Grid.Column="0" Classes="modern" Text="{Binding Keywords}" PlaceholderText="Кейворды"/>
+                                                <TextBox Grid.Column="1" Classes="modern" Text="{Binding Location}" PlaceholderText="Локация"/>
+                                            </Grid>
+                                            <TextBlock Text="{Binding Rationale}" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

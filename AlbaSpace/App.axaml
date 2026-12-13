@@ -1,0 +1,24 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AlbaSpace.App"
+             xmlns:local="using:AlbaSpace"
+             RequestedThemeVariant="Dark">
+
+    <Application.DataTemplates>
+        <local:ViewLocator />
+    </Application.DataTemplates>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://AlbaSpace/Themes/WorkspaceResources.axaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://AlbaSpace/Themes/WorkspaceStyles.axaml"/>
+        <StyleInclude Source="avares://AlbaSpace/Themes/MoonlitTheme.axaml"/>
+    </Application.Styles>
+</Application>

@@ -1,0 +1,6 @@
+<!-- Солнце (переключатель светлой темы) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="3.75" />
+  <path d="M12 3.5v1.75M12 18.75v1.75M3.5 12h1.75M18.75 12h1.75" />
+  <path d="M6 6l1.25 1.25M16.75 16.75 18 18M18 6l-1.25 1.25M7.25 16.75 6 18" />
+</svg>

@@ -1,0 +1,7 @@
+<!-- Пользователи / групповой чат -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="9" cy="8.25" r="3.1" />
+  <path d="M3.5 19.5c0-2.9 2.46-4.75 5.5-4.75s5.5 1.85 5.5 4.75" />
+  <path d="M15 5.5a2.85 2.85 0 0 1 0 5.5" />
+  <path d="M16.5 15c2.25.4 4 1.9 4 4.5" />
+</svg>

@@ -1,0 +1,276 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Shell.SidebarDrawerView"
+             x:DataType="vm:MainWindowViewModel">
+    <Border
+            Background="{DynamicResource Theme.ControlSurfaceBrush}"
+            BorderBrush="{DynamicResource Theme.BorderBrush}"
+            BorderThickness="0,0,0,0">
+        <Grid RowDefinitions="Auto, Auto, *, Auto">
+            <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="14,12,10,8">
+                <TextBlock Grid.Column="0"
+                           Text="{Binding LeftSidebarTitle}"
+                           FontSize="11"
+                           FontWeight="Bold"
+                           LetterSpacing="0.5"
+                           Foreground="{DynamicResource Theme.ForegroundBrush}"
+                           VerticalAlignment="Center"/>
+                <Button Grid.Column="1"
+                        Classes="ghostIcon"
+                        ToolTip.Tip="Только избранные"
+                        Command="{Binding ToggleFavoritesFilterCommand}">
+                    <Panel>
+                        <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding !ShowFavoritesOnly}">
+                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/star.svg" Width="18" Height="18"/>
+                            <TextBlock Text="Все" FontSize="11" Foreground="{DynamicResource Theme.ForegroundBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding ShowFavoritesOnly}">
+                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/star.svg" Width="18" Height="18"/>
+                            <TextBlock Text="Избр." FontSize="11" Foreground="{DynamicResource Theme.ForegroundBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Panel>
+                </Button>
+            </Grid>
+
+            <Border Grid.Row="1" Padding="12,0,12,10">
+                <TextBox Classes="modern"
+                         Text="{Binding GlobalSearchQuery}"
+                         Height="32"
+                         Padding="10,5"
+                         FontSize="12.5"
+                         PlaceholderText="Поиск по чатам и сообщениям..."/>
+            </Border>
+
+            <ScrollViewer Grid.Row="2" Padding="10,0,10,12">
+                <Panel>
+                    <!-- ПЕРСОНАЖИ И ЧАТЫ -->
+                    <StackPanel Spacing="10" IsVisible="{Binding IsRailCharacters}">
+                        <Grid ColumnDefinitions="*, Auto" Margin="4,2,4,0">
+                            <TextBlock Grid.Column="0" Text="ЧАТЫ" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding ChatsCount}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding ChatGroups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChatGroup">
+                                    <StackPanel Spacing="4" Margin="0,0,0,8">
+                                        <TextBlock Text="{Binding CharacterName}"
+                                                   FontSize="11"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                   Margin="4,2,0,2"/>
+                                        <ItemsControl ItemsSource="{Binding Chats}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="models:Chat">
+                                                    <Border Classes="chatItem"
+                                                            Classes.active="{Binding IsSelected}"
+                                                            PointerPressed="ChatItem_PointerPressed"
+                                                            Margin="0,0,0,2">
+                                                        <Grid ColumnDefinitions="Auto, *, Auto, Auto">
+                                                            <Panel Grid.Column="0" Width="32" Height="32" Margin="0,0,9,0">
+                                                                <Border Width="32" Height="32"
+                                                                        CornerRadius="7"
+                                                                        Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                                                                        BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                                                        BorderThickness="1">
+                                                                    <TextBlock Text="{Binding DisplayInitials}"
+                                                                               FontSize="12"
+                                                                               FontWeight="Bold"
+                                                                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                                               HorizontalAlignment="Center"
+                                                                               VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <Ellipse Width="8" Height="8"
+                                                                         Fill="{Binding StatusColor}"
+                                                                         Stroke="{DynamicResource Theme.AccentBrush}"
+                                                                         StrokeThickness="1.5"
+                                                                         HorizontalAlignment="Right"
+                                                                         VerticalAlignment="Bottom"/>
+                                                            </Panel>
+
+                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                                                <TextBlock Text="{Binding Title}"
+                                                                           FontSize="12.5"
+                                                                           FontWeight="Medium"
+                                                                           Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                                           TextTrimming="CharacterEllipsis"/>
+                                                                <TextBlock Text="{Binding CharacterName}"
+                                                                           FontSize="11"
+                                                                           Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                                           TextTrimming="CharacterEllipsis"/>
+                                                            </StackPanel>
+
+                                                            <Button Grid.Column="2"
+                                                                    Classes="ghostIcon"
+                                                                    Padding="4,2"
+                                                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleChatFavoriteCommand}"
+                                                                    CommandParameter="{Binding}">
+                                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/star.svg" Width="20" Height="20"/>
+                                                            </Button>
+
+                                                            <TextBlock Grid.Column="3"
+                                                                       Text="{Binding FormattedTime}"
+                                                                       FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                                                       FontSize="10.5"
+                                                                       Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                                       VerticalAlignment="Center"
+                                                                       Margin="4,0,0,0"/>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="СТАРТОВЫЕ ПЕРСОНАЖИ" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" Margin="4,4,0,0"/>
+                        <ItemsControl ItemsSource="{Binding StarterCharacters}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:StarterCharacterCard">
+                                    <Button Classes="paletteItem"
+                                            Padding="7"
+                                            Margin="0,0,0,3"
+                                            Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                                            BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenStarterCharacterCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="Auto, *, Auto">
+                                            <Border Grid.Column="0"
+                                                    Width="30" Height="30"
+                                                    CornerRadius="7"
+                                                    Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                                                    BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                                    BorderThickness="1"
+                                                    Margin="0,0,9,0">
+                                                <TextBlock Text="{Binding Initials}"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           Foreground="{Binding AccentTint}"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                                <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource Theme.ForegroundBrush}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Subtitle}" FontSize="10.5" Foreground="{DynamicResource Theme.ForegroundBrush}" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <Border Grid.Column="2" Background="{DynamicResource Theme.ControlSurfaceBrush}" CornerRadius="6" Padding="6,2" VerticalAlignment="Center" Margin="6,0,0,0">
+                                                <TextBlock Text="{Binding Tag}" FontSize="10" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                            </Border>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- ИСТОРИЯ -->
+                    <StackPanel Spacing="6" IsVisible="{Binding IsRailHistory}">
+                        <TextBlock Text="ВСЕ ДИАЛОГИ" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" Margin="4,2,0,4"/>
+                        <ItemsControl ItemsSource="{Binding ChatGroups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChatGroup">
+                                    <ItemsControl ItemsSource="{Binding Chats}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="models:Chat">
+                                                <Border Classes="chatItem"
+                                                        Classes.active="{Binding IsSelected}"
+                                                        PointerPressed="ChatItem_PointerPressed"
+                                                        Margin="0,0,0,4">
+                                                    <Grid ColumnDefinitions="Auto, *, Auto">
+                                                        <Border Grid.Column="0" Width="28" Height="28" CornerRadius="6" Background="{DynamicResource Theme.AccentSoftBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" Margin="0,0,9,0">
+                                                            <TextBlock Text="{Binding DisplayInitials}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Theme.ForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource Theme.ForegroundBrush}" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Text="{Binding CharacterName}" FontSize="11" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="2" Text="{Binding FormattedTime}" FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace" FontSize="10.5" Foreground="{DynamicResource Theme.ForegroundBrush}" VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- ЛОРБУКИ -->
+                    <StackPanel Spacing="8" IsVisible="{Binding IsRailLorebooks}">
+                        <TextBlock Text="АКТИВНЫЕ ЛОРБУКИ" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" Margin="4,2,0,2"/>
+                        <ItemsControl ItemsSource="{Binding PreviewLorebooks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:LorebookPreviewItem">
+                                    <Border Classes="inspCard" Margin="0,0,0,6">
+                                        <Grid ColumnDefinitions="*, Auto">
+                                            <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,8,0">
+                                                <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                                <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{DynamicResource Theme.ForegroundBrush}" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="1" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- РАСШИРЕНИЯ -->
+                    <StackPanel Spacing="8" IsVisible="{Binding IsRailExtensions}">
+                        <TextBlock Text="МОДУЛИ И ИНСТРУМЕНТЫ" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" Margin="4,2,0,2"/>
+                        <ItemsControl ItemsSource="{Binding PreviewExtensions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ExtensionPreviewItem">
+                                    <Border Classes="inspCard" Margin="0,0,0,6">
+                                        <Grid ColumnDefinitions="*, Auto">
+                                            <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,8,0">
+                                                <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                                <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource Theme.ForegroundBrush}" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Column="1"
+                                                          IsChecked="{Binding IsEnabled}"
+                                                          OnContent="" OffContent=""
+                                                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleExtensionItemCommand}"
+                                                          CommandParameter="{Binding}"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                </Panel>
+            </ScrollViewer>
+
+            <Border Grid.Row="3"
+                    BorderBrush="{DynamicResource Theme.BorderBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="10,9">
+                <Grid ColumnDefinitions="*, 6, Auto">
+                    <Button Grid.Column="0"
+                            Classes="purpleBtn"
+                            Content="+ Новый чат"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Command="{Binding CreateChatCommand}"
+                            IsEnabled="{Binding !IsBusy}"/>
+                    <Button Grid.Column="2"
+                            Classes="subtle"
+                            Content="Импорт"
+                            ToolTip.Tip="Импортировать карточку персонажа (PNG / JSON)"
+                            IsEnabled="{Binding !IsBusy}"
+                            Click="ImportCharacterCard_Click"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,5 @@
+<!-- Компас (навигация, каталог, discover) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="8.5" />
+  <path d="M15.75 8.25 14 14l-5.75 1.75L10 10l5.75-1.75Z" />
+</svg>

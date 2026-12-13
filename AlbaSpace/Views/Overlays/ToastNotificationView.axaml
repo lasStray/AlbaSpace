@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Overlays.ToastNotificationView"
+             x:DataType="vm:MainWindowViewModel">
+    <Border HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Margin="0,0,22,22"
+            MaxWidth="420"
+            Background="{DynamicResource Theme.ControlSurfaceBrush}"
+            BorderBrush="{DynamicResource Theme.BorderBrush}"
+            BorderThickness="1.2"
+            CornerRadius="10"
+            Padding="13,9"
+            BoxShadow="0 12 32 0 #1A000000"
+            IsVisible="{Binding HasStatusMessage}">
+        <Grid ColumnDefinitions="*, Auto">
+            <TextBlock Grid.Column="0"
+                       Text="{Binding StatusMessage}"
+                       FontSize="12.5"
+                       Foreground="{DynamicResource Theme.ForegroundBrush}"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center"
+                       Margin="0,0,10,0"/>
+            <Button Grid.Column="1"
+                    Classes="ghostIcon"
+                    Padding="4,2"
+                    Command="{Binding DismissStatusCommand}">
+                <Canvas Width="12" Height="12">
+                    <Path Stroke="{DynamicResource Theme.ForegroundBrush}" StrokeThickness="1.5" StrokeLineCap="Round"
+                          Data="M 2 2 L 10 10 M 10 2 L 2 10"/>
+                </Canvas>
+            </Button>
+        </Grid>
+    </Border>
+</UserControl>

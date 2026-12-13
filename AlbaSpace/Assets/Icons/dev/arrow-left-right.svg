@@ -1,0 +1,5 @@
+<!-- Встречные горизонтальные стрелки (обмен / перевод) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4.5 7.75h15M16 4.25l3.5 3.5-3.5 3.5" />
+  <path d="M19.5 16.25h-15M8 12.75l-3.5 3.5 3.5 3.5" />
+</svg>

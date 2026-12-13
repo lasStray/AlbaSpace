@@ -1,0 +1,6 @@
+<!-- Бриллиант / кристалл (кредиты, ценность) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6.75 5h10.5L20.5 9.75 12 19.5 3.5 9.75 6.75 5Z" />
+  <line x1="3.5" y1="9.75" x2="20.5" y2="9.75" />
+  <path d="M9 9.75 12 19.5l3-9.75L12 5 9 9.75Z" />
+</svg>

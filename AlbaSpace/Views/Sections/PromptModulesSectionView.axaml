@@ -1,0 +1,534 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Sections.PromptModulesSectionView"
+             x:DataType="vm:MainWindowViewModel">
+
+    <UserControl.Styles>
+        <!-- Clean ListBox item reset for Figma section & prompt cards -->
+        <Style Selector="ListBox.genCleanList ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="ListBox.genCleanList ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBox.genCleanList ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- Section tile default, search match, hover & selected highlight (#294653 + #5B808B) -->
+        <Style Selector="Border.genSectionTile">
+            <Setter Property="Background" Value="#13212B"/>
+            <Setter Property="BorderBrush" Value="#364C59"/>
+        </Style>
+        <Style Selector="Border.genSectionTile.searchMatch">
+            <Setter Property="Background" Value="#233944"/>
+        </Style>
+        <Style Selector="ListBox.genSectionList ListBoxItem:pointerover Border.genSectionTile">
+            <Setter Property="BorderBrush" Value="#547181"/>
+        </Style>
+        <Style Selector="ListBox.genSectionList ListBoxItem:selected Border.genSectionTile">
+            <Setter Property="Background" Value="#294653"/>
+            <Setter Property="BorderBrush" Value="#5B808B"/>
+        </Style>
+
+        <!-- Prompt row default, hover & selected highlight -->
+        <Style Selector="Border.genPromptRow">
+            <Setter Property="BorderBrush" Value="#364C59"/>
+        </Style>
+        <Style Selector="ListBox.genPromptList ListBoxItem:pointerover Border.genPromptRow">
+            <Setter Property="BorderBrush" Value="#547181"/>
+        </Style>
+        <Style Selector="ListBox.genPromptList ListBoxItem:selected Border.genPromptRow">
+            <Setter Property="BorderBrush" Value="#5B808B"/>
+        </Style>
+
+        <!-- Compact square action button (32x30, #263946, border #364C59, radius 8) -->
+        <Style Selector="Button.genRowActionBtn">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="#263946"/>
+            <Setter Property="BorderBrush" Value="#364C59"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.genRowActionBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2F4655"/>
+            <Setter Property="BorderBrush" Value="#547181"/>
+        </Style>
+        <Style Selector="Button.genRowActionBtn:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#20313D"/>
+            <Setter Property="BorderBrush" Value="#547181"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="16">
+
+        <!-- Заголовок и создание промпта -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+            <StackPanel Spacing="3" VerticalAlignment="Center">
+                <TextBlock Text="Архив промптов"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           Foreground="#F2F7FA"/>
+                <TextBlock Text="Собирайте промпт из секций и блоков. Данные и выбор сохраняются при смене режима."
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           Foreground="#B0C4CE"/>
+            </StackPanel>
+            <Border Grid.Column="1"
+                    Background="#233944"
+                    CornerRadius="8"
+                    Padding="10,6"
+                    VerticalAlignment="Center">
+                <TextBlock Text="{Binding TotalPromptTokens, StringFormat='Активно: {0} ток.'}"
+                           FontSize="12"
+                           FontWeight="Medium"
+                           FontFamily="IBM Plex Mono, JetBrains Mono, Cascadia Code, Consolas, monospace"
+                           Foreground="#AEE4EB"
+                           VerticalAlignment="Center"/>
+            </Border>
+            <Button Grid.Column="2"
+                    Classes="genAccentBtn"
+                    Height="38"
+                    Padding="12,0"
+                    Command="{Binding AddPromptModuleCommand}"
+                    VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/plus.svg"
+                             Width="16" Height="16"
+                             VerticalAlignment="Center"/>
+                    <TextBlock Text="Новый промпт" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Двухколоночная рабочая область: Секции (192px) + Содержимое (*) -->
+        <Grid Grid.Row="1" ColumnDefinitions="192,*" ColumnSpacing="12">
+
+            <!-- Левая карточка: Секции архива -->
+            <Border Grid.Column="0"
+                    Background="#1D2D38"
+                    BorderBrush="#364C59"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="12">
+                <Grid RowDefinitions="Auto,*" RowSpacing="12">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="Секции"
+                                       FontSize="14"
+                                       FontWeight="Medium"
+                                       Foreground="#F2F7FA"/>
+                            <TextBlock Text="Папки архива промптов"
+                                       FontSize="12"
+                                       Foreground="#B0C4CE"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Classes="genRowActionBtn"
+                                Command="{Binding AddPromptSectionCommand}"
+                                ToolTip.Tip="Создать новую секцию"
+                                VerticalAlignment="Center">
+                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/plus.svg"
+                                     Width="16" Height="16"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center"/>
+                        </Button>
+                    </Grid>
+
+                    <ListBox Grid.Row="1"
+                             Classes="genCleanList genSectionList"
+                             ItemsSource="{Binding PromptWorkspace.RootSections}"
+                             SelectedItem="{Binding PromptWorkspace.SelectedCategory, Mode=TwoWay}"
+                             SelectionMode="Single"
+                             Background="Transparent"
+                             BorderThickness="0">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel/>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PromptNodeViewModel">
+                                <Border Classes="genSectionTile"
+                                        Classes.searchMatch="{Binding ContainsSearchMatch}"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="8,10"
+                                        Margin="0,0,0,8"
+                                        Cursor="Hand"
+                                        ToolTip.Tip="{Binding Description}">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
+                                        <svg:Svg Grid.Column="0"
+                                                 Path="avares://AlbaSpace/Assets/Icons/dev/folder.svg"
+                                                 Width="15" Height="15"
+                                                 VerticalAlignment="Center"/>
+                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#F2F7FA"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding CountLabel}"
+                                                       FontSize="11"
+                                                       FontWeight="Medium"
+                                                       FontFamily="IBM Plex Mono, JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                                       Foreground="#9EDDE7"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="2"
+                                                  Classes="genCheck"
+                                                  IsChecked="{Binding IsBranchEnabled, Mode=TwoWay}"
+                                                  VerticalAlignment="Center"
+                                                  ToolTip.Tip="Включить или выключить всё содержимое секции"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- Правая карточка: Содержимое выбранной секции -->
+            <Border Grid.Column="1"
+                    Background="#1D2D38"
+                    BorderBrush="#364C59"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="13">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" RowSpacing="10">
+
+                    <!-- Строка 0: Активная секция -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                        <TextBlock Text="{Binding PromptWorkspace.SelectedCategory.Name, FallbackValue='Все промпты'}"
+                                   FontSize="17"
+                                   FontWeight="SemiBold"
+                                   Foreground="#F2F7FA"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding PromptWorkspace.SelectedCategory.CountLabel}"
+                                   IsVisible="{Binding PromptWorkspace.SelectedCategory, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                   FontSize="12"
+                                   FontWeight="Medium"
+                                   FontFamily="IBM Plex Mono, JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                   Foreground="#9EDDE7"
+                                   VerticalAlignment="Center"/>
+                        <ToggleButton Grid.Column="2"
+                                      Classes="genToggle"
+                                      Content="Вся секция"
+                                      IsVisible="{Binding PromptWorkspace.SelectedCategory, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                      IsChecked="{Binding PromptWorkspace.SelectedCategory.IsBranchEnabled, Mode=TwoWay}"
+                                      ToolTip.Tip="Массовое включение или выключение секции"/>
+                    </Grid>
+
+                    <!-- Строка 1: Поиск -->
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Border Background="#13212B"
+                                BorderBrush="#364C59"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Height="38"
+                                Padding="11,0">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/search.svg"
+                                         Width="15" Height="15"
+                                         VerticalAlignment="Center"/>
+                                <TextBox Grid.Column="1"
+                                         Classes="genSearchInput"
+                                         Text="{Binding PromptWorkspace.SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                         PlaceholderText="Поиск по названию, категории, тегам и описанию…"/>
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    Spacing="7"
+                                    VerticalAlignment="Center">
+                            <CheckBox Classes="genCheck"
+                                      IsChecked="{Binding PromptWorkspace.IsTextSearch}"
+                                      ToolTip.Tip="Полнотекстовый поиск выполняется асинхронно и отменяет устаревшие запросы"/>
+                            <TextBlock Text="Также в тексте"
+                                       FontSize="12"
+                                       Foreground="#B0C4CE"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Строка 2: Режим просмотра и счётчик -->
+                    <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6">
+                        <ToggleButton Grid.Column="0"
+                                      Classes="genToggle"
+                                      Content="Аккордеон"
+                                      IsChecked="{Binding PromptWorkspace.IsAccordionMode}"
+                                      ToolTip.Tip="Иерархическое дерево всех разделов"/>
+                        <ToggleButton Grid.Column="1"
+                                      Classes="genToggle"
+                                      Content="Категории"
+                                      IsChecked="{Binding PromptWorkspace.IsCategoryTrayMode}"
+                                      ToolTip.Tip="Плитки корневых секций и дерево выбранной категории"/>
+                        <TextBlock Grid.Column="2"
+                                   Text="{Binding PromptWorkspace.SearchStatus}"
+                                   FontSize="11"
+                                   Foreground="#9EDDE7"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"
+                                   Margin="6,0"/>
+                        <TextBlock Grid.Column="3"
+                                   Text="{Binding PromptWorkspace.ResultSummary}"
+                                   FontSize="12"
+                                   Foreground="#B0C4CE"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- Строка 3: Навигация и перемещение -->
+                    <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                        <ComboBox Grid.Column="0"
+                                  Classes="genCombo"
+                                  ItemsSource="{Binding PromptWorkspace.RootSections}"
+                                  SelectedItem="{Binding PromptWorkspace.SelectedCategory}"
+                                  IsVisible="{Binding PromptWorkspace.IsAccordion}"
+                                  PlaceholderText="Перейти к секции"
+                                  HorizontalAlignment="Stretch"
+                                  ToolTip.Tip="Мини-навигатор по корневым секциям"/>
+                        <Button Grid.Column="1"
+                                Classes="genBtn"
+                                Content="Перейти"
+                                IsVisible="{Binding PromptWorkspace.IsAccordion}"
+                                Command="{Binding PromptWorkspace.JumpSelectedCategoryCommand}"/>
+                        <ComboBox Grid.Column="2"
+                                  Classes="genCombo"
+                                  Width="164"
+                                  ItemsSource="{Binding PromptWorkspace.MoveTargets}"
+                                  SelectedItem="{Binding PromptWorkspace.SelectedMoveTarget}"
+                                  PlaceholderText="Переместить в секцию"
+                                  ToolTip.Tip="Выберите секцию назначения для выделенного узла"/>
+                        <Button Grid.Column="3"
+                                Classes="genBtn"
+                                Content="Переместить"
+                                MinWidth="98"
+                                Command="{Binding PromptWorkspace.MoveSelectedCommand}"/>
+                    </Grid>
+
+                    <!-- Строка 4: Разделитель -->
+                    <Border Grid.Row="4" Height="1" Background="#364C59"/>
+
+                    <!-- Строка 5: Список промптов или пустое состояние -->
+                    <Panel Grid.Row="5">
+                        <ListBox x:Name="PromptNodeList"
+                                 Classes="genCleanList genPromptList"
+                                 ItemsSource="{Binding PromptWorkspace.VisibleNodes}"
+                                 SelectedItem="{Binding PromptWorkspace.SelectedNode, Mode=TwoWay}"
+                                 IsVisible="{Binding PromptWorkspace.HasVisibleNodes}"
+                                 SelectionMode="Single"
+                                 Background="Transparent"
+                                 BorderThickness="0">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel/>
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PromptNodeViewModel">
+                                    <Border Classes="genPromptRow"
+                                            Background="{Binding RowBackground}"
+                                            BorderThickness="1"
+                                            CornerRadius="9"
+                                            Padding="10,8"
+                                            Margin="{Binding IndentMargin}"
+                                            ToolTip.Tip="{Binding Description}">
+                                        <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,Auto,Auto"
+                                              RowDefinitions="Auto,Auto"
+                                              ColumnSpacing="8"
+                                              RowSpacing="4">
+                                            <Button Grid.Column="0"
+                                                    Content="{Binding ExpandGlyph}"
+                                                    IsVisible="{Binding HasChildren}"
+                                                    Command="{Binding ToggleExpandedCommand}"
+                                                    Width="20"
+                                                    Height="24"
+                                                    Padding="0"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Foreground="#B0C4CE"
+                                                    VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding Icon}"
+                                                       Foreground="#B0C4CE"
+                                                       FontSize="13"
+                                                       VerticalAlignment="Center"/>
+                                            <CheckBox Grid.Column="2"
+                                                      Classes="genCheck"
+                                                      IsVisible="{Binding IsNotPickOne}"
+                                                      IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                                      VerticalAlignment="Center"/>
+                                            <RadioButton Grid.Column="2"
+                                                         IsVisible="{Binding IsPickOne}"
+                                                         GroupName="{Binding GroupName}"
+                                                         IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                                         VerticalAlignment="Center"/>
+                                            <StackPanel Grid.Column="3" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontSize="14"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="#F2F7FA"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <TextBlock Text="{Binding RoleBadge}"
+                                                               FontSize="12"
+                                                               Foreground="#B0C4CE"
+                                                               VerticalAlignment="Center"/>
+                                                    <Border Background="#233944"
+                                                            CornerRadius="5"
+                                                            Padding="5,1"
+                                                            IsVisible="{Binding HasEstimatedTokens}">
+                                                        <TextBlock Text="{Binding TokensLabel}"
+                                                                   FontSize="10"
+                                                                   FontFamily="IBM Plex Mono, JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                                                   Foreground="#9EDDE7"/>
+                                                    </Border>
+                                                    <Border Background="#233944"
+                                                            CornerRadius="5"
+                                                            Padding="5,1"
+                                                            IsVisible="{Binding HasGroupBadge}">
+                                                        <TextBlock Text="{Binding GroupBadge}"
+                                                                   FontSize="10"
+                                                                   Foreground="#AEE4EB"/>
+                                                    </Border>
+                                                    <ItemsControl ItemsSource="{Binding Tags}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <StackPanel Orientation="Horizontal" Spacing="4"/>
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Background="#263946" CornerRadius="5" Padding="5,1">
+                                                                    <TextBlock Text="{Binding}" FontSize="10" Foreground="#B7C9D3"/>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/alert-triangle.svg"
+                                                             Width="13" Height="13"
+                                                             IsVisible="{Binding HasRuleWarning}"
+                                                             ToolTip.Tip="{Binding RuleWarning}"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="4"
+                                                       Text="{Binding CountLabel}"
+                                                       FontSize="11"
+                                                       FontWeight="Medium"
+                                                       FontFamily="IBM Plex Mono, JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                                       Foreground="#9EDDE7"
+                                                       VerticalAlignment="Center"/>
+                                            <ToggleButton Grid.Column="5"
+                                                          Classes="genToggle"
+                                                          Height="34"
+                                                          Padding="8,0"
+                                                          FontSize="12"
+                                                          IsVisible="{Binding IsContainer}"
+                                                          IsChecked="{Binding IsBranchEnabled, Mode=TwoWay}"
+                                                          Content="Ветка"
+                                                          ToolTip.Tip="Включить или выключить всё поддерево"
+                                                          VerticalAlignment="Center"/>
+                                            <Button Grid.Column="6"
+                                                    Classes="genRowActionBtn"
+                                                    Command="{Binding JumpCommand}"
+                                                    ToolTip.Tip="Перейти к этому узлу"
+                                                    VerticalAlignment="Center">
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/arrow-up-right.svg"
+                                                         Width="16" Height="16"
+                                                         HorizontalAlignment="Center"
+                                                         VerticalAlignment="Center"/>
+                                            </Button>
+                                            <Button Grid.Column="7"
+                                                    Classes="genRowActionBtn"
+                                                    Command="{Binding EditCommand}"
+                                                    ToolTip.Tip="Открыть редактор промпта"
+                                                    VerticalAlignment="Center">
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/edit.svg"
+                                                         Width="16" Height="16"
+                                                         HorizontalAlignment="Center"
+                                                         VerticalAlignment="Center"/>
+                                            </Button>
+                                            <Button Grid.Column="8"
+                                                    Classes="genRowActionBtn"
+                                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeletePromptModuleCommand}"
+                                                    CommandParameter="{Binding TreeNode.Item}"
+                                                    ToolTip.Tip="Удалить блок промпта"
+                                                    VerticalAlignment="Center">
+                                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg"
+                                                         Width="16" Height="16"
+                                                         HorizontalAlignment="Center"
+                                                         VerticalAlignment="Center"/>
+                                            </Button>
+                                            <TextBlock Grid.Row="1"
+                                                       Grid.Column="3"
+                                                       Grid.ColumnSpan="6"
+                                                       Text="{Binding RuleWarning}"
+                                                       IsVisible="{Binding HasRuleWarning}"
+                                                       FontSize="10"
+                                                       Foreground="#E3BE86"
+                                                       TextWrapping="Wrap"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <Border IsVisible="{Binding PromptWorkspace.IsEmpty}"
+                                Background="#13212B"
+                                BorderBrush="#364C59"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="24">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/layers.svg"
+                                         Width="28" Height="28"
+                                         HorizontalAlignment="Center"/>
+                                <TextBlock Text="Пока пусто"
+                                           FontSize="15"
+                                           FontWeight="SemiBold"
+                                           Foreground="#F2F7FA"
+                                           HorizontalAlignment="Center"/>
+                                <TextBlock Text="{Binding PromptWorkspace.EmptyMessage}"
+                                           MaxWidth="360"
+                                           TextWrapping="Wrap"
+                                           TextAlignment="Center"
+                                           FontSize="12"
+                                           Foreground="#B0C4CE"/>
+                            </StackPanel>
+                        </Border>
+                    </Panel>
+
+                    <!-- Строка 6: Ошибка -->
+                    <Border Grid.Row="6"
+                            Background="#33C06A66"
+                            BorderBrush="#E3A09C"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10,7"
+                            IsVisible="{Binding PromptWorkspace.HasError}">
+                        <TextBlock Text="{Binding PromptWorkspace.ErrorMessage}"
+                                   Foreground="#FFC1C2"
+                                   FontSize="11"
+                                   TextWrapping="Wrap"/>
+                    </Border>
+
+                </Grid>
+            </Border>
+
+        </Grid>
+    </Grid>
+</UserControl>

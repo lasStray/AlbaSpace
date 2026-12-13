@@ -1,0 +1,6 @@
+<!-- Меч (ролевой режим, бой, действие) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M19.5 4.5 15.75 5.25 7.75 13.25l3 3 8-8 .75-3.75Z" />
+  <line x1="6" y1="11.5" x2="12.5" y2="18" />
+  <line x1="4.5" y1="19.5" x2="9.25" y2="14.75" />
+</svg>

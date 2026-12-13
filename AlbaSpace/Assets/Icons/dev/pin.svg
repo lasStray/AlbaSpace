@@ -1,0 +1,5 @@
+<!-- Закрепить (кнопка-булавка) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 4.25h8l-1 5.25 2.5 2.75v1.25h-11v-1.25L9 9.5 8 4.25Z" />
+  <line x1="12" y1="13.5" x2="12" y2="20" />
+</svg>

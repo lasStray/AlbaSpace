@@ -1,0 +1,5 @@
+<!-- 02. Персона пользователя (силуэт головы и плеч) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="7.75" r="3.5" />
+  <path d="M5 19.75c0-3.18 3.13-5.25 7-5.25s7 2.07 7 5.25" />
+</svg>

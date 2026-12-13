@@ -1,0 +1,6 @@
+<!-- Календарь / расписание -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3.5" y="5.25" width="17" height="15" rx="2.25" />
+  <line x1="3.5" y1="10.25" x2="20.5" y2="10.25" />
+  <path d="M8 3.25v3.5M16 3.25v3.5" />
+</svg>

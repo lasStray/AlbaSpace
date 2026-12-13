@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Overlays.DeleteChatDialogView"
+             x:DataType="vm:MainWindowViewModel">
+    <Border x:Name="DeleteChatBackdrop"
+            Background="#99000000" PointerPressed="OverlayBackdrop_PointerPressed"
+            IsVisible="{Binding IsDeleteConfirmationOpen}"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch">
+        <Border x:Name="DeleteChatWindow"
+                Classes="inspCard"
+                Width="400"
+                Height="195"
+                Padding="18,16,22,18"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+            <Grid RowDefinitions="Auto, *, Auto" RowSpacing="12">
+                <TextBlock Grid.Row="0"
+                           Text="Удалить карточку персонажа?"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource Theme.ForegroundBrush}"
+                           Background="Transparent"
+                           Cursor="SizeAll"
+                           ToolTip.Tip="Перетащите окно за заголовок (двойной клик — сбросить размер и позицию)"/>
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                    <TextBlock Text="{Binding DeleteConfirmationMessage}"
+                               FontSize="12"
+                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                               TextWrapping="Wrap"/>
+                </ScrollViewer>
+                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,0,8,0">
+                    <Button Classes="subtle"
+                            Content="Отмена"
+                            Click="CancelDeleteChat_Click"/>
+                    <Button Classes="danger"
+                            Content="Удалить"
+                            Click="ConfirmDeleteChat_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Border>
+</UserControl>

@@ -1,0 +1,192 @@
+<Styles xmlns="https://github.com/avaloniaui">
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource Theme.BackgroundBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Theme.ForegroundBrush}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource Theme.FontFamily}"/>
+        <Setter Property="FontSize" Value="{DynamicResource Theme.FontSize}"/>
+    </Style>
+    <Style Selector="Button">
+        <Setter Property="Foreground" Value="{DynamicResource Theme.ForegroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderBrush}"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.14"/>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.14"/>
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Theme.HoverBrush}"/>
+    </Style>
+    <Style Selector="Button:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Theme.PressedBrush}"/>
+    </Style>
+    <Style Selector="Button:disabled">
+        <Setter Property="Opacity" Value="{DynamicResource Theme.DisabledOpacity}"/>
+    </Style>
+    <Style Selector="Button.topToggle, Button.railBtn, Button.squareTool, Button.inspTinyBtn, Button.tagMoreBtn, Button.inspectorPill, Button.iconBtn, Button.ghostIcon, Button.subtle, Button.purpleBtn, Button.danger, Button.qrChip, Button.navTab, Button.providerTile, Button.paletteItem">
+        <Setter Property="Background" Value="{DynamicResource Theme.ControlSurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Theme.ForegroundBrush}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource Theme.HairlineThickness}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Theme.BorderRadius}"/>
+    </Style>
+    <Style Selector="Button.topToggle:pointerover /template/ ContentPresenter, Button.railBtn:pointerover /template/ ContentPresenter, Button.squareTool:pointerover /template/ ContentPresenter, Button.inspTinyBtn:pointerover /template/ ContentPresenter, Button.tagMoreBtn:pointerover /template/ ContentPresenter, Button.inspectorPill:pointerover /template/ ContentPresenter, Button.iconBtn:pointerover /template/ ContentPresenter, Button.ghostIcon:pointerover /template/ ContentPresenter, Button.subtle:pointerover /template/ ContentPresenter, Button.purpleBtn:pointerover /template/ ContentPresenter, Button.danger:pointerover /template/ ContentPresenter, Button.qrChip:pointerover /template/ ContentPresenter, Button.navTab:pointerover /template/ ContentPresenter, Button.providerTile:pointerover /template/ ContentPresenter, Button.paletteItem:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Theme.HoverBrush}"/>
+    </Style>
+    <Style Selector="Button.topToggle:pressed /template/ ContentPresenter, Button.railBtn:pressed /template/ ContentPresenter, Button.squareTool:pressed /template/ ContentPresenter, Button.inspTinyBtn:pressed /template/ ContentPresenter, Button.tagMoreBtn:pressed /template/ ContentPresenter, Button.inspectorPill:pressed /template/ ContentPresenter, Button.iconBtn:pressed /template/ ContentPresenter, Button.ghostIcon:pressed /template/ ContentPresenter, Button.subtle:pressed /template/ ContentPresenter, Button.purpleBtn:pressed /template/ ContentPresenter, Button.danger:pressed /template/ ContentPresenter, Button.qrChip:pressed /template/ ContentPresenter, Button.navTab:pressed /template/ ContentPresenter, Button.providerTile:pressed /template/ ContentPresenter, Button.paletteItem:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Theme.PressedBrush}"/>
+    </Style>
+    <Style Selector="Button.iconBtn, Button.ghostIcon, Button.navTab, Button.paletteItem">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.topToggle.active, Button.railBtn.active, Button.navTab.active">
+        <Setter Property="Background" Value="{DynamicResource Theme.AccentSoftBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.AccentBrush}"/>
+    </Style>
+    <Style Selector="TextBox">
+        <Setter Property="Background" Value="{DynamicResource Theme.ControlSurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Theme.ForegroundBrush}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource Theme.HairlineThickness}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderBrush}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Theme.BorderRadius}"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.14"/>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.14"/>
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="TextBox:focus">
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.FocusBrush}"/>
+    </Style>
+    <Style Selector="TextBox.modern, TextBox.inspectorBox, TextBox.metaField">
+        <Setter Property="Background" Value="{DynamicResource Theme.ControlSurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Theme.ForegroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderBrush}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Theme.BorderRadius}"/>
+    </Style>
+    <Style Selector="TextBlock.themeMuted, TextBlock.metadata">
+        <Setter Property="Foreground" Value="{DynamicResource Theme.MutedForegroundBrush}"/>
+    </Style>
+    <Style Selector="ComboBox">
+        <Setter Property="Background" Value="{DynamicResource Theme.ControlSurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Theme.ForegroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderBrush}"/>
+    </Style>
+    <Style Selector="CheckBox, RadioButton, ToggleSwitch">
+        <Setter Property="Foreground" Value="{DynamicResource Theme.ForegroundBrush}"/>
+    </Style>
+    <Style Selector="CheckBox:checked, RadioButton:checked, ToggleSwitch:checked">
+        <Setter Property="Foreground" Value="{DynamicResource Theme.AccentBrush}"/>
+    </Style>
+    <Style Selector="CheckBox:pointerover, RadioButton:pointerover, ToggleSwitch:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource Theme.AccentBrush}"/>
+    </Style>
+    <Style Selector="ToolTip">
+        <Setter Property="Background" Value="{DynamicResource Theme.SurfaceRaisedBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Theme.BorderRadius}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Theme.ForegroundBrush}"/>
+        <Setter Property="Padding" Value="9,5"/>
+   </Style>
+    <Style Selector="ToolTip /template/ Border">
+        <Setter Property="BoxShadow" Value="{DynamicResource Theme.Shadow}"/>
+    </Style>
+    <Style Selector="ScrollBar">
+        <Setter Property="Opacity" Value="{DynamicResource Theme.ScrollbarOpacity}"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.18"/>
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="ScrollBar:pointerover">
+        <Setter Property="Opacity" Value="{DynamicResource Theme.ScrollbarHoverOpacity}"/>
+    </Style>
+    <Style Selector="Border.themeCard, Border.galleryCard, Border.chatItem, Border.inspCard">
+        <Setter Property="Background" Value="{DynamicResource Theme.SurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderBrush}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Theme.BorderRadius}"/>
+        <Setter Property="BoxShadow" Value="{DynamicResource Theme.Shadow}"/>
+    </Style>
+    <Style Selector="Border.themeBadge">
+        <Setter Property="Background" Value="{DynamicResource Theme.AccentSoftBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderBrush}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Theme.PillRadius}"/>
+    </Style>
+    <Style Selector="Border.themeDivider">
+        <Setter Property="Background" Value="{DynamicResource Theme.DividerBrush}"/>
+    </Style>
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource Theme.WindowBrush}"/>
+    </Style>
+    <Style Selector="Button.purpleBtn">
+        <Setter Property="Background" Value="{DynamicResource Theme.AccentSoftBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.AccentBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Theme.FocusBrush}"/>
+    </Style>
+    <Style Selector="Button.purpleBtn:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Theme.HoverBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.FocusBrush}"/>
+    </Style>
+    <Style Selector="Button.danger">
+        <Setter Property="Background" Value="{DynamicResource Theme.DangerSoftBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.DangerBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Theme.DangerBrush}"/>
+    </Style>
+    <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource Theme.DangerSoftBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.DangerBrush}"/>
+    </Style>
+    <Style Selector="Button.qrChip, Button.subtle, Button.inspectorPill, Button.squareTool, Button.inspTinyBtn, Button.tagMoreBtn">
+        <Setter Property="Foreground" Value="{DynamicResource Theme.ForegroundBrush}"/>
+    </Style>
+    <Style Selector="Button.providerTile:pointerover /template/ ContentPresenter, Button.qrChip:pointerover /template/ ContentPresenter, Button.subtle:pointerover /template/ ContentPresenter, Button.inspectorPill:pointerover /template/ ContentPresenter">
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.FocusBrush}"/>
+    </Style>
+    <Style Selector="Button.railBtn Path">
+        <Setter Property="Stroke" Value="{DynamicResource Theme.MutedForegroundBrush}"/>
+    </Style>
+    <Style Selector="Button.railBtn:pointerover Path, Button.railBtn.active Path">
+        <Setter Property="Stroke" Value="{DynamicResource Theme.FocusBrush}"/>
+    </Style>
+    <Style Selector="Grid.slantedTab Rectangle.tabEdge">
+        <Setter Property="Fill" Value="{DynamicResource Theme.ControlSurfaceBrush}"/>
+        <Setter Property="Stroke" Value="{DynamicResource Theme.BorderBrush}"/>
+    </Style>
+    <Style Selector="Grid.slantedTab:pointerover Rectangle.tabEdge">
+        <Setter Property="Fill" Value="{DynamicResource Theme.HoverBrush}"/>
+    </Style>
+    <Style Selector="Grid.slantedTab.active Rectangle.tabEdge">
+        <Setter Property="Fill" Value="{DynamicResource Theme.AccentSoftBrush}"/>
+        <Setter Property="Stroke" Value="{DynamicResource Theme.AccentBrush}"/>
+    </Style>
+    <Style Selector="Border.chatItem:pointerover">
+        <Setter Property="Background" Value="{DynamicResource Theme.HoverBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.FocusBrush}"/>
+    </Style>
+    <Style Selector="Border.chatItem.active">
+        <Setter Property="Background" Value="{DynamicResource Theme.AccentSoftBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.AccentBrush}"/>
+    </Style>
+    <Style Selector="Border.mesBlock">
+        <Setter Property="Background" Value="{DynamicResource Theme.SurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.DividerBrush}"/>
+    </Style>
+    <Style Selector="Border.mesBlock.userMsg">
+        <Setter Property="Background" Value="{DynamicResource Theme.ControlSurfaceBrush}"/>
+    </Style>
+    <Style Selector="Border.mesBlock.book">
+        <Setter Property="Background" Value="{DynamicResource Theme.SurfaceRaisedBrush}"/>
+    </Style>
+    <Style Selector="Border.inspCard, Border.chatItem, Border.galleryCard">
+        <Setter Property="BoxShadow" Value="0 4 18 0 #26000000"/>
+    </Style>
+    <Style Selector="TextBox.modern:focus /template/ Border#PART_BorderElement, TextBox.inspectorBox:focus /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.FocusBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource Theme.ControlSurfaceBrush}"/>
+    </Style>
+</Styles>

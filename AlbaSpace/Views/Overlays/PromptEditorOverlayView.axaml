@@ -1,0 +1,167 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svc="using:AlbaSpace.Services"
+             xmlns:controls="using:AlbaSpace.Views.Controls"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Overlays.PromptEditorOverlayView"
+             x:DataType="vm:MainWindowViewModel">
+    <Grid x:Name="PromptEditorBackdrop"
+          IsVisible="{Binding PromptWorkspace.IsEditorOpen}" PointerPressed="OverlayBackdrop_PointerPressed"
+          Background="#C9000000"
+          HorizontalAlignment="Stretch"
+          VerticalAlignment="Stretch"
+          ZIndex="100">
+        <Border x:Name="PromptEditorWindow"
+                Width="1060"
+                Height="780"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{DynamicResource Theme.SurfaceBrush}"
+                BorderBrush="{DynamicResource Theme.BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="18"
+                BoxShadow="0 28 90 0 #99000000"
+                ClipToBounds="True">
+            <Grid DataContext="{Binding PromptWorkspace}"
+                  x:DataType="vm:PromptWorkspaceViewModel"
+                  RowDefinitions="Auto,Auto,*,Auto">
+                <Grid Margin="28,24,28,18" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Background="Transparent" Cursor="SizeAll"
+                      ToolTip.Tip="Перетащите окно за шапку (двойной клик — сбросить размер и позицию)">
+                    <Border Width="48" Height="48" CornerRadius="13" Background="{DynamicResource Theme.AccentSoftBrush}" VerticalAlignment="Center">
+                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/11-magic.svg" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center">
+                        <TextBlock Text="Редактор промпта" FontSize="21" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                        <TextBlock Text="Соберите блок и его правила в одном месте — без служебной разметки в тексте."
+                                   FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Top">
+                        <Border Background="{DynamicResource Theme.SurfaceBrush}" CornerRadius="10" Padding="10,6" VerticalAlignment="Center" IsVisible="{Binding !IsSavingEditor}">
+                            <TextBlock Text="ЧЕРНОВИК" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                        </Border>
+                        <Border Background="{DynamicResource Theme.AccentSoftBrush}" CornerRadius="10" Padding="10,6" VerticalAlignment="Center" IsVisible="{Binding IsSavingEditor}">
+                            <TextBlock Text="СОХРАНЕНИЕ…" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.InfoBrush}"/>
+                        </Border>
+                        <Button Width="34" Height="34" Padding="0"
+                                Background="{DynamicResource Theme.SurfaceBrush}" Foreground="{DynamicResource Theme.ForegroundBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                Command="{Binding ClosePromptEditorCommand}" ToolTip.Tip="Закрыть редактор"><svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/close.svg" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
+                    </StackPanel>
+                </Grid>
+
+                <Border Grid.Row="1" Height="1" Background="{DynamicResource Theme.SurfaceBrush}"/>
+
+                <Grid Grid.Row="2" Margin="28,18,28,18" RowDefinitions="Auto,Auto,*" RowSpacing="16">
+                    <Grid ColumnDefinitions="1.3*,*,*" ColumnSpacing="14">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="НАЗВАНИЕ" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                            <TextBox Text="{Binding EditorName, Mode=TwoWay}" PlaceholderText="Например, стиль диалогов"
+                                     Background="{DynamicResource Theme.SurfaceBrush}" Foreground="{DynamicResource Theme.ForegroundBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1"
+                                     Padding="11,9" FontSize="13"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock Text="РОЛЬ БЛОКА" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                            <ComboBox ItemsSource="{Binding EditorRoleOptions}" SelectedItem="{Binding SelectedEditorRole, Mode=TwoWay}"
+                                      Background="{DynamicResource Theme.SurfaceBrush}" Foreground="{DynamicResource Theme.ForegroundBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1"
+                                      Padding="8,6">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PromptRoleOption">
+                                        <TextBlock Text="{Binding Label}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="6">
+                            <TextBlock Text="РАЗДЕЛ" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                            <Border Background="{DynamicResource Theme.SurfaceBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="11,10">
+                                <TextBlock Text="{Binding EditorSectionPath}" FontSize="12" Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding EditorSectionPath}"/>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="14">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="ГРУППА ВЫБОРА" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                            <ComboBox ItemsSource="{Binding EditorGroupModeOptions}" SelectedItem="{Binding SelectedEditorGroupMode, Mode=TwoWay}"
+                                      Background="{DynamicResource Theme.SurfaceBrush}" Foreground="{DynamicResource Theme.ForegroundBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1"
+                                      Padding="8,6">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PromptGroupModeOption">
+                                        <TextBlock Text="{Binding Label}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6" IsVisible="{Binding IsEditorPickOne}">
+                            <TextBlock Text="НАЗВАНИЕ ГРУППЫ" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                            <TextBox Text="{Binding EditorGroup, Mode=TwoWay}" PlaceholderText="Например, tone"
+                                     Background="{DynamicResource Theme.SurfaceBrush}" Foreground="{DynamicResource Theme.ForegroundBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1"
+                                     Padding="11,9" FontSize="12"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="6">
+                            <TextBlock Text="ТЕГИ" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                            <TextBox Text="{Binding EditorTags, Mode=TwoWay}" PlaceholderText="стиль, персонаж, формат"
+                                     Background="{DynamicResource Theme.SurfaceBrush}" Foreground="{DynamicResource Theme.ForegroundBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1"
+                                     Padding="11,9" FontSize="12" ToolTip.Tip="Несколько тегов через запятую"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Grid.Row="2" Background="{DynamicResource Theme.SurfaceBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14">
+                        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="ТЕКСТ ПРОМПТА" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <TextBlock Text="Только содержимое — правила и метаданные редактируются выше."
+                                               FontSize="10" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" Background="{DynamicResource Theme.AccentSoftBrush}" CornerRadius="8" Padding="9,5" VerticalAlignment="Center">
+                                    <TextBlock Text="PROMPT" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentBrush}"/>
+                                </Border>
+                            </Grid>
+                            <TextBox Grid.Row="1" Text="{Binding EditorDescription, Mode=TwoWay}"
+                                     PlaceholderText="Короткое описание для подсказки в архиве"
+                                     Background="{DynamicResource Theme.SurfaceBrush}" Foreground="{DynamicResource Theme.ForegroundBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1"
+                                     Padding="10,8" FontSize="11"/>
+                            <Grid Grid.Row="2" RowDefinitions="*,Auto" RowSpacing="10">
+                                <TextBox Text="{Binding EditorPromptContent, Mode=TwoWay}"
+                                         AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                                         PlaceholderText="Напишите инструкцию, стиль или фрагмент контекста…"
+                                         Background="{DynamicResource Theme.SurfaceBrush}" Foreground="{DynamicResource Theme.ForegroundBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1"
+                                         Padding="14" FontSize="13"/>
+                                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
+                                    <StackPanel Spacing="5">
+                                        <TextBlock Text="ТРЕБУЕТ" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <TextBox Text="{Binding EditorRequires, Mode=TwoWay}" PlaceholderText="ключи через запятую"
+                                                 Background="{DynamicResource Theme.SurfaceBrush}" Foreground="{DynamicResource Theme.ForegroundBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1"
+                                                 Padding="10,7" FontSize="11"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="5">
+                                        <TextBlock Text="НЕ СОЧЕТАЕТСЯ С" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <TextBox Text="{Binding EditorConflicts, Mode=TwoWay}" PlaceholderText="ключи через запятую"
+                                                 Background="{DynamicResource Theme.SurfaceBrush}" Foreground="{DynamicResource Theme.ForegroundBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1"
+                                                 Padding="10,7" FontSize="11"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <Grid Grid.Row="3" Margin="28,0,28,22" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                    <StackPanel Spacing="3" VerticalAlignment="Center" IsVisible="{Binding HasEditorError}">
+                        <TextBlock Text="ПРОБЛЕМА СОХРАНЕНИЯ" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.DangerBrush}"/>
+                        <TextBlock Text="{Binding EditorError}" FontSize="10" Foreground="{DynamicResource Theme.DangerBrush}" TextWrapping="Wrap" MaxWidth="500"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Отмена" Padding="18,10" MinWidth="96"
+                            Background="{DynamicResource Theme.SurfaceBrush}" Foreground="{DynamicResource Theme.ForegroundBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}"
+                            Command="{Binding ClosePromptEditorCommand}"/>
+                    <Button Grid.Column="2" Content="Сохранить изменения" Padding="20,10" MinWidth="170"
+                            Background="{DynamicResource Theme.AccentSoftBrush}" Foreground="White" BorderBrush="{DynamicResource Theme.BorderBrush}"
+                            Command="{Binding SavePromptEditorCommand}"/>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

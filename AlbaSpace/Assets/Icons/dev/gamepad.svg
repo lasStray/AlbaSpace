@@ -1,0 +1,6 @@
+<!-- Игровой контроллер -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6.5 7.5h11a3.75 3.75 0 0 1 3.65 4.6l-.8 3.6a2.75 2.75 0 0 1-4.85 1.15L14 15h-4l-1.5 1.85a2.75 2.75 0 0 1-4.85-1.15l-.8-3.6A3.75 3.75 0 0 1 6.5 7.5Z" />
+  <path d="M8.25 10v3M6.75 11.5h3" />
+  <path d="M15 12.25h.05M17.25 10.75h.05" />
+</svg>

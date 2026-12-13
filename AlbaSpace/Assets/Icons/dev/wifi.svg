@@ -1,0 +1,7 @@
+<!-- Беспроводное соединение (онлайн) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.5 9.25a12.5 12.5 0 0 1 17 0" />
+  <path d="M6.75 12.75a8 8 0 0 1 10.5 0" />
+  <path d="M10 16.25a3.25 3.25 0 0 1 4 0" />
+  <line x1="12" y1="19.25" x2="12" y2="19.35" />
+</svg>

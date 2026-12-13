@@ -1,0 +1,5 @@
+<!-- Отправить сообщение (бумажный самолётик) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M20 4 11 13" />
+  <path d="M20 4 14 20l-3-7-7-3 16-6Z" />
+</svg>

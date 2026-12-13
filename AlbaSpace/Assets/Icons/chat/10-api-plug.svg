@@ -1,0 +1,7 @@
+<!-- 10. API подключения (лаконичная вертикальная вилка) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M9 3.5V8M15 3.5V8" />
+  <line x1="5.5" y1="8" x2="18.5" y2="8" />
+  <path d="M7 8v3a5 5 0 0 0 10 0V8" />
+  <line x1="12" y1="16" x2="12" y2="20.5" />
+</svg>

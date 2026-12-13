@@ -1,0 +1,613 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AlbaSpace.Views.Overlays.PromptInspectorOverlayView"
+             x:DataType="vm:PromptInspectorViewModel">
+    <Grid x:Name="PromptInspectorBackdrop"
+          IsVisible="{Binding IsOpen}"
+          Background="#88000000"
+          PointerPressed="Backdrop_PointerPressed">
+        <Border x:Name="PromptInspectorWindow"
+                Width="1120"
+                Height="760"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{DynamicResource Theme.SurfaceRaisedBrush}"
+                BorderBrush="{DynamicResource Theme.BorderBrush}"
+                BorderThickness="1.5"
+                CornerRadius="14"
+                BoxShadow="0 24 64 0 #44000000"
+                ClipToBounds="True">
+            <Grid RowDefinitions="Auto, Auto, Auto, Auto, *, Auto">
+
+                <!-- 1. Шапка окна (drag & drop + двойной клик сброс) -->
+                <Border Grid.Row="0"
+                        BorderBrush="{DynamicResource Theme.DividerBrush}"
+                        BorderThickness="0,0,0,1"
+                        Padding="20,14,16,12"
+                        Background="Transparent"
+                        Cursor="SizeAll"
+                        ToolTip.Tip="Перетащите окно за шапку (двойной клик — сбросить размер и позицию)">
+                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
+                        <Border Grid.Column="0"
+                                Width="38"
+                                Height="38"
+                                CornerRadius="10"
+                                Background="{DynamicResource Theme.AccentSoftBrush}"
+                                BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/code.svg"
+                                     Width="20" Height="20"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center"/>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="Инспектор всего промпта"
+                                           FontSize="17"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <TextBlock Text="{Binding LastUpdatedLabel}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding ChatContextTitle}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Classes="subtle"
+                                    Padding="10,6"
+                                    IsEnabled="{Binding !IsLoading}"
+                                    Command="{Binding RefreshCommand}"
+                                    ToolTip.Tip="Пересобрать промпт и пересчитать память">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/refresh.svg" Width="14" Height="14"/>
+                                    <TextBlock Text="Обновить" FontSize="12" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="subtle"
+                                    Padding="10,6"
+                                    Click="CopyPlainText_Click"
+                                    ToolTip.Tip="Скопировать читаемую расшифровку всех сообщений промпта">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/clipboard.svg" Width="14" Height="14"/>
+                                    <TextBlock Text="Текст" FontSize="12" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="subtle"
+                                    Padding="10,6"
+                                    Click="CopyRawJson_Click"
+                                    ToolTip.Tip="Скопировать точный JSON HTTP-запроса /chat/completions">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/copy.svg" Width="14" Height="14"/>
+                                    <TextBlock Text="JSON" FontSize="12" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="iconBtn"
+                                    ToolTip.Tip="Закрыть (Esc)"
+                                    Command="{Binding CloseCommand}">
+                                <Canvas Width="14" Height="14">
+                                    <Path Stroke="{DynamicResource Theme.ForegroundBrush}"
+                                          StrokeThickness="1.6"
+                                          StrokeLineCap="Round"
+                                          Data="M 2 2 L 12 12 M 12 2 L 2 12"/>
+                                </Canvas>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 2. Сводка запроса: модель, эндпоинт, токены, экономия памяти -->
+                <Border Grid.Row="1"
+                        Margin="18,12,18,0"
+                        Classes="inspCard"
+                        Padding="12,10">
+                    <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto, Auto" RowSpacing="6" ColumnSpacing="14">
+                        <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="10">
+                            <Border Background="{DynamicResource Theme.AccentSoftBrush}"
+                                    BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="7,2">
+                                <TextBlock Text="{Binding ModelName}"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                            </Border>
+                            <TextBlock Text="{Binding ParametersSummary}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="0" Grid.Column="1"
+                                   Text="{Binding TokenSummaryLabel}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                   Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                   VerticalAlignment="Center"/>
+
+                        <ProgressBar Grid.Row="1" Grid.ColumnSpan="2"
+                                     Minimum="0"
+                                     Maximum="100"
+                                     Height="5"
+                                     Value="{Binding ContextUsagePercent}"/>
+
+                        <Grid Grid.Row="2" Grid.ColumnSpan="2" ColumnDefinitions="*, Auto" ColumnSpacing="12">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Text="{Binding HistorySummaryLabel}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding MemorySavingsSummary}"
+                                           IsVisible="{Binding HasMemorySavings}"
+                                           FontSize="11"
+                                           FontWeight="Medium"
+                                           Foreground="{DynamicResource Theme.AccentBrush}"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding EndpointUrl}"
+                                       FontSize="10.5"
+                                       FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                       Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                       VerticalAlignment="Center"
+                                       MaxWidth="380"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- 3. Симуляция следующего сообщения пользователя + предупреждения -->
+                <StackPanel Grid.Row="2" Margin="18,8,18,0" Spacing="6">
+                    <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="6">
+                        <TextBox Grid.Column="0"
+                                 Classes="modern"
+                                 Text="{Binding SimulatedUserInput}"
+                                 KeyDown="SimulatedInput_KeyDown"
+                                 PlaceholderText="Симулировать следующее сообщение пользователя (проверить триггеры кейвордов, RAG памяти и итоговый промпт)..."
+                                 FontSize="12"/>
+                        <Button Grid.Column="1"
+                                Classes="purpleBtn"
+                                Padding="12,6"
+                                IsEnabled="{Binding !IsLoading}"
+                                Command="{Binding RefreshCommand}"
+                                Content="Проверить"/>
+                        <Button Grid.Column="2"
+                                Classes="subtle"
+                                Padding="10,6"
+                                IsVisible="{Binding HasSimulatedInput}"
+                                Command="{Binding ClearSimulatedInputCommand}"
+                                Content="Сбросить"/>
+                    </Grid>
+
+                    <Border IsVisible="{Binding HasWarning}"
+                            Background="{DynamicResource Theme.DangerSoftBrush}"
+                            BorderBrush="{DynamicResource Theme.DangerBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10,6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/alert-triangle.svg" Width="15" Height="15" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding WarningMessage}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 4. Вкладки инспектора -->
+                <Grid Grid.Row="3" ColumnDefinitions="*, Auto" Margin="18,10,18,8">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+                        <Button Classes="subtle"
+                                Classes.active="{Binding IsTabMessages}"
+                                Command="{Binding SelectTabCommand}"
+                                CommandParameter="0"
+                                Padding="12,7">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/terminal.svg" Width="14" Height="14"/>
+                                <TextBlock Text="{Binding MessagesTabLabel}" FontSize="12" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="subtle"
+                                Classes.active="{Binding IsTabLayers}"
+                                Command="{Binding SelectTabCommand}"
+                                CommandParameter="1"
+                                Padding="12,7">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/layers.svg" Width="14" Height="14"/>
+                                <TextBlock Text="{Binding LayersTabLabel}" FontSize="12" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="subtle"
+                                Classes.active="{Binding IsTabRawJson}"
+                                Command="{Binding SelectTabCommand}"
+                                CommandParameter="2"
+                                Padding="12,7">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/braces.svg" Width="14" Height="14"/>
+                                <TextBlock Text="Сырой JSON" FontSize="12" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="subtle"
+                                Classes.active="{Binding IsTabSummarizer}"
+                                Command="{Binding SelectTabCommand}"
+                                CommandParameter="3"
+                                Padding="12,7">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/brain.svg" Width="14" Height="14"/>
+                                <TextBlock Text="Промпт саммаризатора" FontSize="12" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Быстрые переходы в редакторы промптов -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                        <Button Classes="subtle"
+                                Padding="10,6"
+                                Command="{Binding OpenGenerationPromptsCommand}"
+                                ToolTip.Tip="Перейти к редактированию базового промпта, шаблона персонажа, HTML и заметки автора">
+                            <TextBlock Text="Промпты генерации" FontSize="11.5"/>
+                        </Button>
+                        <Button Classes="subtle"
+                                Padding="10,6"
+                                Command="{Binding OpenMemoryPromptsCommand}"
+                                ToolTip.Tip="Перейти к настройке промптов Блока Памяти и саммаризатора">
+                            <TextBlock Text="Промпты памяти" FontSize="11.5"/>
+                        </Button>
+                        <Button Classes="subtle"
+                                Padding="10,6"
+                                Command="{Binding OpenSceneSummaryCommand}"
+                                ToolTip.Tip="Перейти к модульной Сводке текущей сцены, RPG-модулям и её промптам">
+                            <TextBlock Text="Сводка сцены" FontSize="11.5"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 5. Содержимое выбранной вкладки -->
+                <Panel Grid.Row="4" Margin="18,0,18,10">
+
+                    <!-- TAB 0: Лента API messages[] -->
+                    <Grid RowDefinitions="Auto, *" RowSpacing="8" IsVisible="{Binding IsTabMessages}">
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4">
+                                <Button Classes="subtle" Classes.active="{Binding IsRoleFilterAll}" Padding="9,5" FontSize="11.5"
+                                        Command="{Binding SetRoleFilterCommand}" CommandParameter="all" Content="Все"/>
+                                <Button Classes="subtle" Classes.active="{Binding IsRoleFilterSystem}" Padding="9,5" FontSize="11.5"
+                                        Command="{Binding SetRoleFilterCommand}" CommandParameter="system" Content="system"/>
+                                <Button Classes="subtle" Classes.active="{Binding IsRoleFilterUser}" Padding="9,5" FontSize="11.5"
+                                        Command="{Binding SetRoleFilterCommand}" CommandParameter="user" Content="user"/>
+                                <Button Classes="subtle" Classes.active="{Binding IsRoleFilterAssistant}" Padding="9,5" FontSize="11.5"
+                                        Command="{Binding SetRoleFilterCommand}" CommandParameter="assistant" Content="assistant"/>
+                            </StackPanel>
+
+                            <TextBox Grid.Column="1"
+                                     Classes="modern"
+                                     Text="{Binding SearchQuery}"
+                                     PlaceholderText="Поиск по тексту или источнику сообщения в итоговом промпте..."
+                                     FontSize="12"/>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1">
+                            <StackPanel Spacing="8" Margin="0,0,6,0">
+                                <Border Classes="inspCard"
+                                        Padding="16"
+                                        IsVisible="{Binding !HasFilteredMessages}">
+                                    <TextBlock Text="По текущему фильтру сообщений не найдено."
+                                               FontSize="12.5"
+                                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                               HorizontalAlignment="Center"/>
+                                </Border>
+
+                                <ItemsControl ItemsSource="{Binding FilteredApiMessages}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PromptInspectorMessageItem">
+                                            <Border Classes="inspCard" Padding="12" Margin="0,0,0,8">
+                                                <StackPanel Spacing="8">
+                                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
+                                                        <Border Grid.Column="0"
+                                                                Background="{Binding RoleBadgeBrush}"
+                                                                CornerRadius="6"
+                                                                Padding="8,2"
+                                                                VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding RoleUpper}"
+                                                                       FontSize="10.5"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="#FFFFFF"/>
+                                                        </Border>
+                                                        <TextBlock Grid.Column="1"
+                                                                   Text="{Binding MetaLine}"
+                                                                   FontSize="11.5"
+                                                                   FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                                                   Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                                                   VerticalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                        <Button Grid.Column="2"
+                                                                Classes="iconBtn"
+                                                                ToolTip.Tip="Скопировать текст этого сообщения"
+                                                                Click="CopySingleMessage_Click">
+                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/copy.svg" Width="15" Height="15"/>
+                                                        </Button>
+                                                    </Grid>
+
+                                                    <TextBox Classes="inspectorBox"
+                                                             Text="{Binding Content, Mode=OneWay}"
+                                                             IsReadOnly="True"
+                                                             AcceptsReturn="True"
+                                                             TextWrapping="Wrap"
+                                                             FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                                             FontSize="12"
+                                                             MaxHeight="320"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- TAB 1: Слои и бюджет токенов + трассировка RAG -->
+                    <ScrollViewer IsVisible="{Binding IsTabLayers}">
+                        <StackPanel Spacing="10" Margin="0,0,6,0">
+                            <ItemsControl ItemsSource="{Binding LayerBreakdowns}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:PromptLayerBreakdownItem">
+                                        <Border Classes="inspCard" Padding="12" Margin="0,0,0,8">
+                                            <StackPanel Spacing="6">
+                                                <Grid ColumnDefinitions="Auto, *, Auto, Auto" ColumnSpacing="8">
+                                                    <Border Grid.Column="0"
+                                                            Background="{DynamicResource Theme.AccentSoftBrush}"
+                                                            BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="6"
+                                                            Padding="7,2"
+                                                            VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Category}"
+                                                                   FontSize="10.5"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                                    </Border>
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding Title}"
+                                                               FontSize="13"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis"/>
+                                                    <Border Grid.Column="2"
+                                                            Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                                                            BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="6"
+                                                            Padding="7,2"
+                                                            VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding StatusLabel}"
+                                                                   FontSize="11"
+                                                                   Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                                    </Border>
+                                                    <TextBlock Grid.Column="3"
+                                                               Text="{Binding TokenShareLabel}"
+                                                               FontSize="11.5"
+                                                               FontWeight="SemiBold"
+                                                               FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                                               Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                               VerticalAlignment="Center"/>
+                                                </Grid>
+
+                                                <TextBlock Text="{Binding Detail}"
+                                                           FontSize="11.5"
+                                                           Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                                           TextWrapping="Wrap"/>
+
+                                                <ProgressBar Minimum="0"
+                                                             Maximum="100"
+                                                             Height="4"
+                                                             Value="{Binding SharePercent}"/>
+
+                                                <Border IsVisible="{Binding HasPreview}"
+                                                        Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                                                        BorderBrush="{DynamicResource Theme.DividerBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="8"
+                                                        Padding="9,7">
+                                                    <TextBlock Text="{Binding PreviewText}"
+                                                               FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                                               FontSize="11"
+                                                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                                               TextWrapping="Wrap"/>
+                                                </Border>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Трассировка сработавших элементов памяти и Data-Bank -->
+                            <Border Classes="inspCard" Padding="12" IsVisible="{Binding HasMemoryTraces}">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Трассировка сработавших воспоминаний и Data-Bank (RAG / кейворды)"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                    <ItemsControl ItemsSource="{Binding MemoryTraces}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="models:MemoryRecallTraceItem">
+                                                <Border Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                                                        BorderBrush="{DynamicResource Theme.DividerBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="8"
+                                                        Padding="10,7"
+                                                        Margin="0,0,0,6">
+                                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
+                                                        <Border Grid.Column="0"
+                                                                Background="{DynamicResource Theme.AccentSoftBrush}"
+                                                                CornerRadius="5"
+                                                                Padding="6,2"
+                                                                VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding SourceKind}" FontSize="10.5" FontWeight="SemiBold"/>
+                                                        </Border>
+                                                        <StackPanel Grid.Column="1" Spacing="2">
+                                                            <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Text="{Binding Reason}" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="2"
+                                                                   Text="{Binding TokensUsed, StringFormat='~{0} ток.'}"
+                                                                   FontSize="11"
+                                                                   FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                                                   Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                                                   VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- TAB 2: Сырой JSON запроса /chat/completions -->
+                    <Grid RowDefinitions="Auto, *" RowSpacing="8" IsVisible="{Binding IsTabRawJson}">
+                        <Grid Grid.Row="0" ColumnDefinitions="*, Auto">
+                            <TextBlock Text="Точное JSON-тело HTTP POST /chat/completions, формируемое LlmClientService:"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                       VerticalAlignment="Center"/>
+                            <Button Grid.Column="1"
+                                    Classes="subtle"
+                                    Padding="10,5"
+                                    Click="CopyRawJson_Click"
+                                    Content="Копировать JSON"/>
+                        </Grid>
+                        <TextBox Grid.Row="1"
+                                 Classes="inspectorBox"
+                                 Text="{Binding RawJson, Mode=OneWay}"
+                                 IsReadOnly="True"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                 FontSize="12"
+                                 VerticalContentAlignment="Top"/>
+                    </Grid>
+
+                    <!-- TAB 3: Точный промпт автосаммаризатора памяти -->
+                    <ScrollViewer IsVisible="{Binding IsTabSummarizer}">
+                        <StackPanel Spacing="10" Margin="0,0,6,0">
+                            <Border Classes="inspCard" Padding="12">
+                                <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto" RowSpacing="4">
+                                    <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding SummarizerModeLabel}" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="·" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <TextBlock Text="{Binding SummarizerProfileLabel}" FontSize="12" Foreground="{DynamicResource Theme.MutedForegroundBrush}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Row="0" Grid.Column="1"
+                                               Text="{Binding SummarizerModelName}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"/>
+                                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2"
+                                               Text="{Binding SummarizerParamsLabel}"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                </Grid>
+                            </Border>
+
+                            <Border IsVisible="{Binding HasSummarizerNotice}"
+                                    Background="{DynamicResource Theme.AccentSoftBrush}"
+                                    BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="10,7">
+                                <TextBlock Text="{Binding SummarizerNotice}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                           TextWrapping="Wrap"/>
+                            </Border>
+
+                            <Border Classes="inspCard" Padding="12">
+                                <StackPanel Spacing="6">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Text="System-промпт саммаризатора (роль: system)"
+                                                   FontSize="12.5"
+                                                   FontWeight="SemiBold"/>
+                                        <Button Grid.Column="1"
+                                                Classes="subtle"
+                                                Padding="9,4"
+                                                FontSize="11"
+                                                Click="CopySummarizerSystem_Click"
+                                                Content="Копировать"/>
+                                    </Grid>
+                                    <TextBox Classes="inspectorBox"
+                                             Text="{Binding SummarizerSystemPrompt, Mode=OneWay}"
+                                             IsReadOnly="True"
+                                             AcceptsReturn="True"
+                                             TextWrapping="Wrap"
+                                             FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                             FontSize="12"
+                                             MinHeight="110"
+                                             MaxHeight="240"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="inspCard" Padding="12">
+                                <StackPanel Spacing="6">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Text="User-промпт саммаризатора (роль: user, с подставленными репликами)"
+                                                   FontSize="12.5"
+                                                   FontWeight="SemiBold"/>
+                                        <Button Grid.Column="1"
+                                                Classes="subtle"
+                                                Padding="9,4"
+                                                FontSize="11"
+                                                Click="CopySummarizerUser_Click"
+                                                Content="Копировать"/>
+                                    </Grid>
+                                    <TextBox Classes="inspectorBox"
+                                             Text="{Binding SummarizerUserPrompt, Mode=OneWay}"
+                                             IsReadOnly="True"
+                                             AcceptsReturn="True"
+                                             TextWrapping="Wrap"
+                                             FontFamily="JetBrains Mono, Cascadia Code, Consolas, monospace"
+                                             FontSize="12"
+                                             MinHeight="180"
+                                             MaxHeight="360"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+
+                <!-- 6. Нижняя строка -->
+                <Border Grid.Row="5"
+                        BorderBrush="{DynamicResource Theme.DividerBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="18,10,28,10">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <TextBlock Text="Показан точный состав запроса после применения всех макросов, Архива промптов, карточки персонажа, HTML-режима, заметки автора и Блока Памяти."
+                                   FontSize="11"
+                                   Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <Button Grid.Column="1"
+                                Classes="subtle"
+                                Padding="16,7"
+                                Command="{Binding CloseCommand}"
+                                Content="Закрыть"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

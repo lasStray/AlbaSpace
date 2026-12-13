@@ -1,0 +1,6 @@
+<!-- Лампочка (идея, подсказка, совет) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M9 15.5c0-1.4-.9-2.3-1.8-3.4A5.75 5.75 0 1 1 16.8 12.1c-.9 1.1-1.8 2-1.8 3.4" />
+  <line x1="9.25" y1="17.25" x2="14.75" y2="17.25" />
+  <line x1="10.25" y1="20" x2="13.75" y2="20" />
+</svg>

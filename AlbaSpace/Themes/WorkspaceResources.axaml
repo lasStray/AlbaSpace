@@ -1,0 +1,17 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <LinearGradientBrush x:Key="PortraitFallbackBot" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="{DynamicResource Theme.BackgroundColor}" Offset="0"/>
+        <GradientStop Color="{DynamicResource Theme.BackgroundColor}" Offset="1"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="PortraitFallbackUser" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="{DynamicResource Theme.BackgroundColor}" Offset="0"/>
+        <GradientStop Color="{DynamicResource Theme.BackgroundColor}" Offset="1"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="ContextMeterBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Color="{DynamicResource Theme.AccentStartColor}" Offset="0"/>
+        <GradientStop Color="{DynamicResource Theme.AccentEndColor}" Offset="1"/>
+    </LinearGradientBrush>
+</ResourceDictionary>

@@ -1,0 +1,6 @@
+<!-- Загрузка / восстановление из облака -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M7 18a4 4 0 0 1-.4-7.98 5.5 5.5 0 0 1 10.65-1.3A3.75 3.75 0 0 1 17 18" />
+  <line x1="12" y1="11.75" x2="12" y2="19.75" />
+  <path d="M9 16.75 12 19.75l3-3" />
+</svg>

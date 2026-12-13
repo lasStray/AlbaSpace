@@ -1,0 +1,6 @@
+<!-- Загрузить файл на сервер -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DCE0F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 14.5v3a2.5 2.5 0 0 0 2.5 2.5h11a2.5 2.5 0 0 0 2.5-2.5v-3" />
+  <line x1="12" y1="15" x2="12" y2="4" />
+  <path d="M8 8 12 4l4 4" />
+</svg>
