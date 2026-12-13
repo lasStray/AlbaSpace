@@ -60,34 +60,6 @@ public partial class MainWindowViewModel : ViewModelBase
             Tag = "AI"
         });
 
-        var lore1 = new LorebookPreviewItem
-        {
-            Icon = "🌍",
-            Title = "Нео-Токио 2099",
-            Description = "Корпорации, районы и ключевые локации сеттинга",
-            IsEnabled = true
-        };
-        var lore2 = new LorebookPreviewItem
-        {
-            Icon = "📘",
-            Title = "Правила боёвки",
-            Description = "Броски d20 и баланс сцен",
-            IsEnabled = true
-        };
-        var lore3 = new LorebookPreviewItem
-        {
-            Icon = "🏰",
-            Title = "Архив магии",
-            Description = "Школы заклинаний и артефакты",
-            IsEnabled = false
-        };
-
-        foreach (var item in new[] { lore1, lore2, lore3 })
-        {
-            item.PropertyChanged += (_, _) => OnPropertyChanged(nameof(ActiveLorebooksBadge));
-            PreviewLorebooks.Add(item);
-        }
-
         PreviewExtensions.Add(new ExtensionPreviewItem
         {
             Title = "Quick Replies & Макросы",

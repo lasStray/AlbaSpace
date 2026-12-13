@@ -99,10 +99,40 @@ public partial class MainWindowViewModel : ViewModelBase
         OpenCharacterInEditor(target, returnSection);
     }
 
+    private void OpenLorebookFromCharacterEditor(Lorebook book)
+    {
+        LorebookWorkspace.SelectedLorebook = book;
+        ActiveRailSection = "lorebooks";
+        IsLeftPanelCollapsed = true;
+        IsSectionPanelOpen = true;
+        OnPropertyChanged(nameof(SectionPanelTitle));
+    }
+
+    [RelayCommand]
+    private async Task OpenCharacterLorebookAsync()
+    {
+        if (_currentChat is null)
+            return;
+
+        var characterName = string.IsNullOrWhiteSpace(_currentChat.CharacterName)
+            ? _currentChat.Title.Trim()
+            : _currentChat.CharacterName.Trim();
+        await LorebookWorkspace.UpsertCharacterLorebookAsync(characterName, null);
+        LorebookWorkspace.SelectedLorebook = LorebookWorkspace.Books.FirstOrDefault(book => book.Type == LorebookTypes.Character &&
+            book.BoundCharacterNames.Contains(characterName, StringComparer.OrdinalIgnoreCase));
+        ActiveRailSection = "lorebooks";
+        IsLeftPanelCollapsed = true;
+        IsSectionPanelOpen = true;
+        OnPropertyChanged(nameof(SectionPanelTitle));
+    }
+
     private void OpenCharacterInEditor(Chat chat, string? returnSection)
     {
         var alternates = ParseAlternateGreetings(chat.AlternateGreetings);
         CharacterConstructor.LoadCharacterForEdit(chat, alternates, returnSection);
+        var characterName = string.IsNullOrWhiteSpace(chat.CharacterName) ? chat.Title.Trim() : chat.CharacterName.Trim();
+        CharacterConstructor.SetLinkedLorebooks(LorebookWorkspace.Books.Where(book => book.Type == LorebookTypes.Character &&
+            book.BoundCharacterNames.Contains(characterName, StringComparer.OrdinalIgnoreCase)));
         ActiveRailSection = "character-constructor";
         IsLeftPanelCollapsed = true;
         IsSectionPanelOpen = true;
@@ -168,6 +198,8 @@ public partial class MainWindowViewModel : ViewModelBase
             if (ReferenceEquals(chat, _currentChat))
                 currentChatUpdated = true;
         }
+
+        await LorebookWorkspace.UpsertCharacterLorebookAsync(card.Name, card.CharacterBookJson, trimmedOriginal);
 
         if (string.Equals(_mainCharacterName, trimmedOriginal, StringComparison.OrdinalIgnoreCase))
         {
@@ -263,6 +295,7 @@ public partial class MainWindowViewModel : ViewModelBase
             importedChat.AvatarBitmap = LocalMediaStorageService.TryLoadBitmap(avatarPath);
 
             await _db.UpdateChatDetailsAsync(importedChat);
+            await LorebookWorkspace.UpsertCharacterLorebookAsync(card.Name, card.CharacterBookJson);
             Chats.Insert(0, importedChat);
             RebuildChatGroups();
             await LoadChatAsync(importedChat);
@@ -576,7 +609,10 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             if (ReferenceEquals(sender, SelectedChat))
                 ChatMacroProcessor.CharName = SelectedChat?.CharacterName ?? "";
-            RefreshCurrentCharacterChats();
+                RefreshCurrentCharacterChats();
+                LorebookWorkspace.RefreshCharacters(CharacterGalleryItems
+                    .Where(item => !item.IsAddCard)
+                    .Select(item => item.Name));
         }
     }
 

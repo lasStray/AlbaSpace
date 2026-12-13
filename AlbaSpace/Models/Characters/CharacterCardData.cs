@@ -19,4 +19,5 @@ public sealed class CharacterCardData
     public string Gender { get; init; } = string.Empty;
     public string Genre { get; init; } = string.Empty;
     public string AvatarPath { get; init; } = string.Empty;
+    public string? CharacterBookJson { get; init; }
 }

@@ -311,6 +311,16 @@ public partial class DatabaseService
             );
             """);
 
+        await connection.ExecuteAsync("""
+            CREATE TABLE IF NOT EXISTS Lorebooks (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                Name TEXT NOT NULL,
+                IsEnabled INTEGER NOT NULL DEFAULT 1,
+                DataJson TEXT NOT NULL,
+                UpdatedAt TEXT NOT NULL
+            );
+            """);
+
         await MigrateAsync(connection);
 
         var memSettingsCount = await connection.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM MemorySettings;");

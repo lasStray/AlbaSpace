@@ -93,9 +93,21 @@ public partial class MainWindowViewModel : ViewModelBase
                 }
             },
             message => StatusMessage = message,
-            () => OnPropertyChanged(nameof(SectionPanelTitle)));
+            () => OnPropertyChanged(nameof(SectionPanelTitle)),
+            OpenLorebookFromCharacterEditor);
 
         PersonaEditor = new PersonaEditorViewModel(SaveEditedPersonaAsync);
+        LorebookWorkspace = new LorebookWorkspaceViewModel(_db, message =>
+        {
+            StatusMessage = message;
+            OnPropertyChanged(nameof(ActiveLorebooksBadge));
+        });
+        LorebookWorkspace.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(LorebookWorkspaceViewModel.EnabledBooksCount) or nameof(LorebookWorkspaceViewModel.Summary))
+                OnPropertyChanged(nameof(ActiveLorebooksBadge));
+        };
+        LorebookWorkspace.Books.CollectionChanged += (_, _) => OnPropertyChanged(nameof(ActiveLorebooksBadge));
 
         _memoryEngine = new HumanMemoryEngine(_db, _llm);
         _sceneEngine = new SceneStateEngine(_db, _llm);
@@ -233,6 +245,9 @@ public partial class MainWindowViewModel : ViewModelBase
 
             RefreshCharacterGalleryItems();
             RefreshCurrentCharacterChats();
+            LorebookWorkspace.RefreshCharacters(CharacterGalleryItems
+                .Where(item => !item.IsAddCard)
+                .Select(item => item.Name));
         };
 
         SeedUiPreviewCollections();
@@ -369,6 +384,7 @@ public partial class MainWindowViewModel : ViewModelBase
             _promptStateManager.ApplyDesiredStates(
                 PromptModules.Cast<IPromptItem>(), GetPromptStateRequests());
             PromptWorkspace.RefreshItems();
+            await LorebookWorkspace.LoadAsync();
 
             var chats = await _db.GetChatsAsync();
             var tokenCounts = await _db.GetChatTokenCountsAsync();

@@ -20,6 +20,7 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
     private readonly Action<string?> _onCloseRequested;
     private readonly Action<string> _onNotify;
     private readonly Action _onModeChanged;
+    private readonly Action<Lorebook> _onOpenLorebook;
 
     private string? _editingOriginalName;
     private string? _editingSourceJsonPath;
@@ -51,15 +52,6 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
     [ObservableProperty]
     private string _exampleDialogue = string.Empty;
 
-    [ObservableProperty]
-    private string _lorebookName = string.Empty;
-
-    [ObservableProperty]
-    private string _attachedLorebookFileName = string.Empty;
-
-    [ObservableProperty]
-    private string _attachedLorebookSummary = string.Empty;
-
     private string? _attachedLorebookRawJson;
 
     [ObservableProperty]
@@ -83,24 +75,24 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
     [ObservableProperty]
     private string _validationError = string.Empty;
 
-    [ObservableProperty]
-    private string _lorebookError = string.Empty;
-
     public ObservableCollection<ConstructorAlternateGreetingItem> AlternateGreetings { get; } = new();
-    public ObservableCollection<ConstructorLorebookEntryItem> LorebookEntries { get; } = new();
+    public ObservableCollection<Lorebook> LinkedLorebooks { get; } = new();
+    public bool HasLinkedLorebooks => LinkedLorebooks.Count > 0;
 
     public CharacterConstructorViewModel(
         Func<CharacterCardData, string, Task> onCharacterCreatedAsync,
         Func<string, CharacterCardData, string, Task> onCharacterUpdatedAsync,
         Action<string?> onCloseRequested,
         Action<string> onNotify,
-        Action onModeChanged)
+        Action onModeChanged,
+        Action<Lorebook> onOpenLorebook)
     {
         _onCharacterCreatedAsync = onCharacterCreatedAsync;
         _onCharacterUpdatedAsync = onCharacterUpdatedAsync;
         _onCloseRequested = onCloseRequested;
         _onNotify = onNotify;
         _onModeChanged = onModeChanged;
+        _onOpenLorebook = onOpenLorebook;
 
         AlternateGreetings.CollectionChanged += (_, _) =>
         {
@@ -109,19 +101,12 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
             OnPropertyChanged(nameof(FirstMessageSectionSummary));
         };
 
-        LorebookEntries.CollectionChanged += (_, _) =>
-        {
-            OnPropertyChanged(nameof(HasLorebookEntries));
-            NotifyAdvancedSummaryChanged();
-        };
+        LinkedLorebooks.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasLinkedLorebooks));
     }
 
     public bool HasAvatar => AvatarBitmap is not null;
     public bool HasAlternateGreetings => AlternateGreetings.Count > 0;
-    public bool HasLorebookEntries => LorebookEntries.Count > 0;
-    public bool HasAttachedLorebookFile => !string.IsNullOrWhiteSpace(_attachedLorebookRawJson);
     public bool HasValidationError => !string.IsNullOrWhiteSpace(ValidationError);
-    public bool HasLorebookError => !string.IsNullOrWhiteSpace(LorebookError);
     public string PrimaryActionLabel => IsEditMode ? "Сохранить изменения" : "Создать персонажа!";
 
     public string Initials
@@ -165,10 +150,6 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
                 count++;
             if (!string.IsNullOrWhiteSpace(ExampleDialogue))
                 count++;
-            if (HasAttachedLorebookFile ||
-                !string.IsNullOrWhiteSpace(LorebookName) ||
-                LorebookEntries.Any(e => !string.IsNullOrWhiteSpace(e.Keys) || !string.IsNullOrWhiteSpace(e.Content)))
-                count++;
             return count;
         }
     }
@@ -189,18 +170,34 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
     partial void OnSystemPromptChanged(string value) => NotifyAdvancedSummaryChanged();
     partial void OnPostHistoryInstructionsChanged(string value) => NotifyAdvancedSummaryChanged();
     partial void OnExampleDialogueChanged(string value) => NotifyAdvancedSummaryChanged();
-    partial void OnLorebookNameChanged(string value) => NotifyAdvancedSummaryChanged();
     partial void OnAvatarBitmapChanged(Bitmap? value) => OnPropertyChanged(nameof(HasAvatar));
     partial void OnValidationErrorChanged(string value) => OnPropertyChanged(nameof(HasValidationError));
-    partial void OnLorebookErrorChanged(string value) => OnPropertyChanged(nameof(HasLorebookError));
     partial void OnIsEditModeChanged(bool value)
     {
         OnPropertyChanged(nameof(PrimaryActionLabel));
         _onModeChanged();
     }
 
+    public void SetLinkedLorebooks(IEnumerable<Lorebook> books)
+    {
+        LinkedLorebooks.Clear();
+        foreach (var book in books)
+            LinkedLorebooks.Add(book);
+
+        if (LinkedLorebooks.FirstOrDefault() is { } linkedBook)
+            _attachedLorebookRawJson = LorebookService.Serialize(linkedBook);
+    }
+
+    [RelayCommand]
+    private void OpenLinkedLorebook(Lorebook? book)
+    {
+        if (book is not null)
+            _onOpenLorebook(book);
+    }
+
     public void BeginCreate()
     {
+        SetLinkedLorebooks(Array.Empty<Lorebook>());
         ClearEditingContext();
         ResetForm();
         IsAdvancedOpen = false;
@@ -247,15 +244,7 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
         }
 
         var embeddedBook = CharacterCardExporter.TryExtractCharacterBook(_editingSourceJsonPath);
-        if (embeddedBook is { } book)
-        {
-            _attachedLorebookRawJson = book.NormalizedJson;
-            LorebookName = book.DetectedName;
-            AttachedLorebookFileName = Path.GetFileName(_editingSourceJsonPath!);
-            AttachedLorebookSummary = $"Встроенный лорбук · записей: {book.EntryCount}";
-            OnPropertyChanged(nameof(HasAttachedLorebookFile));
-            NotifyAdvancedSummaryChanged();
-        }
+        _attachedLorebookRawJson = embeddedBook?.NormalizedJson;
 
         IsFirstMessageExpanded = true;
         IsScenarioExpanded = !string.IsNullOrWhiteSpace(Scenario);
@@ -318,35 +307,6 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
         AlternateGreetings.Remove(item);
     }
 
-    [RelayCommand]
-    private void AddLorebookEntry()
-    {
-        var entry = new ConstructorLorebookEntryItem();
-        entry.PropertyChanged += LorebookEntry_PropertyChanged;
-        LorebookEntries.Add(entry);
-    }
-
-    [RelayCommand]
-    private void RemoveLorebookEntry(ConstructorLorebookEntryItem? entry)
-    {
-        if (entry is null)
-            return;
-
-        entry.PropertyChanged -= LorebookEntry_PropertyChanged;
-        LorebookEntries.Remove(entry);
-    }
-
-    [RelayCommand]
-    private void ClearAttachedLorebook()
-    {
-        _attachedLorebookRawJson = null;
-        AttachedLorebookFileName = string.Empty;
-        AttachedLorebookSummary = string.Empty;
-        LorebookError = string.Empty;
-        OnPropertyChanged(nameof(HasAttachedLorebookFile));
-        NotifyAdvancedSummaryChanged();
-    }
-
     public void SetAvatar(string path)
     {
         try
@@ -373,26 +333,6 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
         AvatarPath = string.Empty;
         AvatarBitmap = null;
         previous?.Dispose();
-    }
-
-    public void AttachLorebookFile(string filePath)
-    {
-        try
-        {
-            var (normalizedJson, detectedName, entryCount) = CharacterCardExporter.ParseLorebookFile(filePath);
-            _attachedLorebookRawJson = normalizedJson;
-            AttachedLorebookFileName = Path.GetFileName(filePath);
-            AttachedLorebookSummary = $"Валидный JSON · записей: {entryCount}";
-            if (string.IsNullOrWhiteSpace(LorebookName) && !string.IsNullOrWhiteSpace(detectedName))
-                LorebookName = detectedName;
-            LorebookError = string.Empty;
-            OnPropertyChanged(nameof(HasAttachedLorebookFile));
-            NotifyAdvancedSummaryChanged();
-        }
-        catch (Exception ex)
-        {
-            LorebookError = ex.Message;
-        }
     }
 
     public string GetSuggestedFileName() => $"{CharacterCardExporter.BuildSafeFileName(Name)}.json";
@@ -481,22 +421,16 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
         SystemPrompt = string.Empty;
         PostHistoryInstructions = string.Empty;
         ExampleDialogue = string.Empty;
-        LorebookName = string.Empty;
-        ClearAttachedLorebook();
         ClearAvatar();
 
         foreach (var greeting in AlternateGreetings)
             greeting.PropertyChanged -= AlternateGreeting_PropertyChanged;
         AlternateGreetings.Clear();
 
-        foreach (var entry in LorebookEntries)
-            entry.PropertyChanged -= LorebookEntry_PropertyChanged;
-        LorebookEntries.Clear();
 
         IsFirstMessageExpanded = true;
         IsScenarioExpanded = false;
         ValidationError = string.Empty;
-        LorebookError = string.Empty;
     }
 
     private CharacterCardDraft BuildDraft() => new(
@@ -508,11 +442,9 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
         SystemPrompt: SystemPrompt,
         PostHistoryInstructions: PostHistoryInstructions,
         ExampleDialogue: ExampleDialogue,
-        LorebookName: LorebookName,
+        LorebookName: string.Empty,
         LorebookRawJson: _attachedLorebookRawJson,
-        LorebookEntries: LorebookEntries
-            .Select(e => new CharacterCardLorebookEntryDraft(e.Keys, e.Content, e.Comment, e.Enabled))
-            .ToList(),
+        LorebookEntries: Array.Empty<CharacterCardLorebookEntryDraft>(),
         Personality: _preservedPersonality,
         CreatorNotes: _preservedCreatorNotes);
 
@@ -528,8 +460,6 @@ public sealed partial class CharacterConstructorViewModel : ObservableObject
             OnPropertyChanged(nameof(FirstMessageSectionSummary));
     }
 
-    private void LorebookEntry_PropertyChanged(object? sender, PropertyChangedEventArgs e) =>
-        NotifyAdvancedSummaryChanged();
 
     private void NotifyAdvancedSummaryChanged()
     {

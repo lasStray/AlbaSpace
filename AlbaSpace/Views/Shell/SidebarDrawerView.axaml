@@ -209,11 +209,11 @@
                         <TextBlock Text="АКТИВНЫЕ ЛОРБУКИ" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" Margin="4,2,0,2"/>
                         <ItemsControl ItemsSource="{Binding PreviewLorebooks}">
                             <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:LorebookPreviewItem">
+                                <DataTemplate x:DataType="models:Lorebook">
                                     <Border Classes="inspCard" Margin="0,0,0,6">
                                         <Grid ColumnDefinitions="*, Auto">
                                             <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,8,0">
-                                                <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                                <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
                                                 <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{DynamicResource Theme.ForegroundBrush}" TextWrapping="Wrap"/>
                                             </StackPanel>
                                             <CheckBox Grid.Column="1" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"/>

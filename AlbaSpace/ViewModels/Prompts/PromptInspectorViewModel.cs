@@ -571,6 +571,23 @@ public partial class PromptInspectorViewModel : ViewModelBase
             "Собирается по редактируемому шаблону карточки ({{char}}, {{bio}}, {{description}}, {{personality}}, {{scenario}}, {{tags}})",
             snap.CharacterPromptText);
 
+        // Lorebook-инъекции добавляются отдельно от системного промпта и должны быть видны в точном предпросмотре.
+        var lorebookInjections = snap.GenerationSettings.Injections
+            .Where(injection => injection.Source.StartsWith("Лорбук:", StringComparison.Ordinal))
+            .ToList();
+        var firedLorebooks = lorebookInjections.Select(injection => injection.Source)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        AddLayer(
+            "Лорбуки",
+            $"Срабатывания лорбуков ({firedLorebooks.Count})",
+            lorebookInjections.Count > 0,
+            lorebookInjections.Count > 0 ? $"Добавлено блоков: {lorebookInjections.Count}" : "Нет сработавших записей",
+            lorebookInjections.Count > 0
+                ? string.Join(" · ", firedLorebooks.Select(source => source["Лорбук:".Length..].Trim()))
+                : "Проверьте, что книга включена, соответствует выбранному персонажу и ключи есть в последних сообщениях",
+            string.Join("\n---\n", lorebookInjections.Select(injection => $"[{injection.Source} · {injection.Role} · pos={injection.Position} depth={injection.Depth}]\n{injection.Content}")));
+
         // 4. Инструкция HTML-генерации
         AddLayer(
             "HTML-разметка",

@@ -50,12 +50,6 @@
 
                         <sections:PersonaGallerySectionView/>
 
-                        <StackPanel IsVisible="{Binding IsSectionLorebooks}">
-                            <TextBlock Text="Панель лорбуков пока пуста."
-                                       FontSize="14"
-                                       Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
-                        </StackPanel>
-
                         <StackPanel Spacing="8" IsVisible="{Binding IsSectionExtensions}">
                             <TextBlock Text="Модули и инструменты"
                                        FontSize="13"
@@ -98,6 +92,11 @@
                       Margin="22,0,22,18"
                       IsVisible="{Binding IsSectionScene}">
                     <sections:SceneStateSectionView DataContext="{Binding SceneWorkspace}"/>
+                </Grid>
+                <Grid Grid.Row="1"
+                      Margin="22,0,22,18"
+                      IsVisible="{Binding IsSectionLorebooks}">
+                    <sections:LorebookSectionView DataContext="{Binding LorebookWorkspace}"/>
                 </Grid>
             </Grid>
         </Border>

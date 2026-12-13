@@ -171,7 +171,6 @@
                                 <Button.Flyout>
                                     <MenuFlyout>
                                         <MenuItem Header="Дублировать карточку" Command="{Binding BranchCurrentChatCommand}"/>
-                                        <MenuItem Header="Лорбук персонажа" Command="{Binding SelectRailSectionCommand}" CommandParameter="lorebooks"/>
                                     </MenuFlyout>
                                 </Button.Flyout>
                             </Button>
@@ -227,6 +226,19 @@
                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
                         <svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/04-new-chat.svg" Width="17" Height="17"/>
                         <TextBlock Text="Начать новый чат" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Classes="subtle"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Padding="12,8"
+                        Margin="0,2,0,0"
+                        Command="{Binding OpenCharacterLorebookCommand}"
+                        ToolTip.Tip="Открыть лорбук, привязанный к этой карточке">
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/06-lorebook.svg" Width="17" Height="17"/>
+                        <TextBlock Text="Перейти к лорбуку персонажа" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
 

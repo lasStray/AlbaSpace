@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
              xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
              x:Class="AlbaSpace.Views.Overlays.CharacterConstructorAdvancedOverlayView"
              x:DataType="vm:CharacterConstructorViewModel">
@@ -114,126 +115,54 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Привязываемый лорбук -->
-                        <Border Classes="inspCard" Padding="16">
-                            <StackPanel Spacing="12">
-                                <Grid ColumnDefinitions="Auto, *" ColumnSpacing="8">
-                                    <svg:Svg Path="avares://AlbaSpace/Assets/Icons/chat/06-lorebook.svg" Width="18" Height="18" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Column="1"
-                                               Text="Привязываемый лорбук (character_book)"
-                                               FontSize="13.5"
-                                               FontWeight="SemiBold"
-                                               Foreground="{DynamicResource Theme.ForegroundBrush}"
-                                               VerticalAlignment="Center"/>
-                                </Grid>
-
-                                <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
-                                    <TextBox Grid.Column="0"
-                                             Classes="modern"
-                                             Text="{Binding LorebookName}"
-                                             PlaceholderText="Название лорбука (опционально)"/>
-                                    <Button Grid.Column="1"
-                                            Classes="subtle"
-                                            Padding="12,7"
-                                            Click="AttachLorebook_Click">
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/upload.svg" Width="14" Height="14"/>
-                                            <TextBlock Text="Загрузить JSON…" FontSize="12" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </Button>
-                                    <Button Grid.Column="2"
-                                            Classes="danger"
-                                            Padding="10,7"
-                                            IsVisible="{Binding HasAttachedLorebookFile}"
-                                            Command="{Binding ClearAttachedLorebookCommand}"
-                                            Content="Открепить"/>
-                                </Grid>
-
-                                <Border IsVisible="{Binding HasAttachedLorebookFile}"
-                                        Background="{DynamicResource Theme.AccentSoftBrush}"
-                                        BorderBrush="{DynamicResource Theme.BorderBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="8"
-                                        Padding="10,7">
-                                    <StackPanel Spacing="1">
-                                        <TextBlock Text="{Binding AttachedLorebookFileName}"
-                                                   FontSize="12"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource Theme.ForegroundBrush}"/>
-                                        <TextBlock Text="{Binding AttachedLorebookSummary}"
-                                                   FontSize="11"
-                                                   Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
-                                    </StackPanel>
-                                </Border>
-
-                                <Border IsVisible="{Binding HasLorebookError}"
-                                        Background="{DynamicResource Theme.DangerSoftBrush}"
-                                        BorderBrush="{DynamicResource Theme.DangerBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="8"
-                                        Padding="10,7">
-                                    <TextBlock Text="{Binding LorebookError}"
-                                               FontSize="11.5"
-                                               Foreground="{DynamicResource Theme.ForegroundBrush}"
-                                               TextWrapping="Wrap"/>
-                                </Border>
-
-                                <ItemsControl ItemsSource="{Binding LorebookEntries}"
-                                              IsVisible="{Binding HasLorebookEntries}">
+                        <Border Classes="inspCard" Padding="16" IsVisible="{Binding HasLinkedLorebooks}">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Лорбуки, подключённые к карточке"
+                                           FontSize="13.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                                <ItemsControl ItemsSource="{Binding LinkedLorebooks}">
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:ConstructorLorebookEntryItem">
-                                            <Border Background="{DynamicResource Theme.ControlSurfaceBrush}"
-                                                    BorderBrush="{DynamicResource Theme.BorderBrush}"
-                                                    BorderThickness="1"
-                                                    CornerRadius="10"
-                                                    Padding="12"
-                                                    Margin="0,0,0,10">
-                                                <StackPanel Spacing="8">
-                                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="8">
-                                                        <CheckBox Grid.Column="0"
-                                                                  IsChecked="{Binding Enabled}"
-                                                                  ToolTip.Tip="Включена"/>
-                                                        <TextBox Grid.Column="1"
-                                                                 Classes="modern"
-                                                                 Text="{Binding Comment}"
-                                                                 PlaceholderText="Название записи (опционально)"/>
-                                                        <Button Grid.Column="2"
-                                                                Classes="inspTinyBtn"
-                                                                Width="26"
-                                                                Height="26"
-                                                                ToolTip.Tip="Удалить запись"
-                                                                Command="{Binding $parent[ItemsControl].((vm:CharacterConstructorViewModel)DataContext).RemoveLorebookEntryCommand}"
-                                                                CommandParameter="{Binding}">
-                                                            <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/trash.svg" Width="14" Height="14"/>
-                                                        </Button>
+                                        <DataTemplate x:DataType="models:Lorebook">
+                                            <Button Padding="0"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    HorizontalAlignment="Stretch"
+                                                    Cursor="Hand"
+                                                    Command="{Binding $parent[ItemsControl].((vm:CharacterConstructorViewModel)DataContext).OpenLinkedLorebookCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <Border Background="{DynamicResource Theme.ControlSurfaceBrush}"
+                                                        BorderBrush="{DynamicResource Theme.BorderBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="8"
+                                                        Padding="10,8"
+                                                        Margin="0,0,0,6">
+                                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                                        <TextBlock Text="{Binding Name}"
+                                                                   FontSize="12.5"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource Theme.ForegroundBrush}"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Grid.Column="1"
+                                                                   Text="{Binding RuntimeStatus}"
+                                                                   FontSize="10.5"
+                                                                   Foreground="{DynamicResource Theme.AccentBrush}"
+                                                                   VerticalAlignment="Center"/>
+                                                        <TextBlock Grid.Row="1"
+                                                                   Grid.ColumnSpan="2"
+                                                                   Text="{Binding Entries.Count, StringFormat='{}{0} записей'}"
+                                                                   FontSize="11"
+                                                                   Foreground="{DynamicResource Theme.MutedForegroundBrush}"
+                                                                   Margin="0,3,0,0"/>
                                                     </Grid>
-                                                    <TextBox Classes="modern"
-                                                             Text="{Binding Keys}"
-                                                             PlaceholderText="Ключевые слова через запятую (пусто — запись активна всегда)"/>
-                                                    <TextBox Classes="modern"
-                                                             Text="{Binding Content}"
-                                                             AcceptsReturn="True"
-                                                             TextWrapping="Wrap"
-                                                             MinHeight="68"
-                                                             VerticalContentAlignment="Top"
-                                                             PlaceholderText="Текст факта, локации или правила мира..."/>
-                                                </StackPanel>
-                                            </Border>
-                                        </DataTemplate>
+                                                </Border>
+                                            </Button>
+                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-
-                                <Button Classes="subtle"
-                                        HorizontalAlignment="Left"
-                                        Padding="12,6"
-                                        Command="{Binding AddLorebookEntryCommand}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <svg:Svg Path="avares://AlbaSpace/Assets/Icons/dev/plus.svg" Width="14" Height="14"/>
-                                        <TextBlock Text="Добавить запись лорбука" FontSize="12" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
                             </StackPanel>
                         </Border>
+
                     </StackPanel>
                 </ScrollViewer>
 

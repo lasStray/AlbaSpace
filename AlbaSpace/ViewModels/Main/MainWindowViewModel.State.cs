@@ -36,6 +36,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public PromptWorkspaceViewModel PromptWorkspace { get; }
     public CharacterConstructorViewModel CharacterConstructor { get; }
     public PersonaEditorViewModel PersonaEditor { get; }
+    public LorebookWorkspaceViewModel LorebookWorkspace { get; }
     public MemoryWorkspaceViewModel MemoryWorkspace { get; }
     public SceneWorkspaceViewModel SceneWorkspace { get; }
     public PromptInspectorViewModel PromptInspector { get; }
@@ -50,7 +51,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public ObservableCollection<ChatGroup> ChatGroups { get; } = new();
     public ObservableCollection<WorkspaceTab> OpenChatTabs { get; } = new();
     public ObservableCollection<StarterCharacterCard> StarterCharacters { get; } = new();
-    public ObservableCollection<LorebookPreviewItem> PreviewLorebooks { get; } = new();
+    public ObservableCollection<Lorebook> PreviewLorebooks => LorebookWorkspace.Books;
     public ObservableCollection<ExtensionPreviewItem> PreviewExtensions { get; } = new();
     public ObservableCollection<CommandPaletteItem> FilteredPaletteItems { get; } = new();
     public ObservableCollection<HomeRecentCharacterItem> HomeRecentCharacters { get; } = new();
@@ -180,7 +181,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public bool IsSectionExtensions => ActiveRailSection == "extensions";
     public bool IsSectionScene => ActiveRailSection == "scene";
     public bool IsSectionGeneration => ActiveRailSection == "generation";
-    public bool IsSectionFullBleed => IsSectionCharacterConstructor || IsSectionMemory || IsSectionScene;
+    public bool IsSectionFullBleed => IsSectionCharacterConstructor || IsSectionMemory || IsSectionScene || IsSectionLorebooks;
 
     public string SectionPanelTitle => ActiveRailSection switch
     {

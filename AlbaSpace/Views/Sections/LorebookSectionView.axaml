@@ -1,0 +1,160 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AlbaSpace.ViewModels"
+             xmlns:models="using:AlbaSpace.Models"
+             x:Class="AlbaSpace.Views.Sections.LorebookSectionView"
+             x:DataType="vm:LorebookWorkspaceViewModel">
+    <Grid RowDefinitions="Auto, *" RowSpacing="16">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="3" VerticalAlignment="Center">
+                <TextBlock Text="World Info" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}"/>
+                <TextBlock Text="{Binding Summary}" FontSize="12" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Classes="subtle" Content="Импорт JSON" Click="Import_Click" IsEnabled="{Binding !IsBusy}" MinHeight="40" VerticalAlignment="Center"/>
+                <Button Classes="subtle" Content="Экспорт" IsEnabled="{Binding HasSelectedLorebook}" Click="Export_Click" MinHeight="40" VerticalAlignment="Center"/>
+                <Button Classes="purpleBtn" Content="+ Создать" MinHeight="40" VerticalAlignment="Center">
+                    <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuItem Header="Лор персонажа" Tag="Лор персонажа" Click="CreateLorebook_Click"/>
+                            <MenuItem Header="Лор мира" Tag="Лор мира" Click="CreateLorebook_Click"/>
+                            <MenuItem Header="Вспомогательные лорбуки" Tag="Вспомогательные лорбуки" Click="CreateLorebook_Click"/>
+                            <MenuItem Header="Технические лорбуки" Tag="Технические лорбуки" Click="CreateLorebook_Click"/>
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+            </StackPanel>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="260,*" ColumnSpacing="18">
+            <Border Grid.Column="0" Classes="inspCard" Padding="12">
+                <Grid RowDefinitions="Auto,Auto,Auto,*">
+                    <TextBox Watermark="Найти лорбук..." Text="{Binding SearchText, Mode=TwoWay}" Margin="0,0,0,8"/>
+                    <ComboBox Grid.Row="1" ItemsSource="{Binding BookSortOptions}" SelectedItem="{Binding BookSortMode, Mode=TwoWay}" Margin="0,0,0,6"/>
+                    <StackPanel Grid.Row="2" Spacing="2" Margin="0,0,0,8">
+                        <CheckBox Content="Скрыть пустые" IsChecked="{Binding HideEmptyBooks, Mode=TwoWay}"/>
+                        <CheckBox Content="Только активные" IsChecked="{Binding OnlyEnabledBooks, Mode=TwoWay}"/>
+                        <TextBlock Text="{Binding VisibleBooksSummary}" FontSize="10.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                    </StackPanel>
+                    <ListBox Grid.Row="3" ItemsSource="{Binding FilteredBooks}" SelectedItem="{Binding SelectedLorebook, Mode=TwoWay}" Background="Transparent" BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:Lorebook">
+                                <Border Padding="9" Margin="0,0,0,5" CornerRadius="8" Background="{DynamicResource Theme.ControlSurfaceBrush}">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource Theme.ForegroundBrush}" TextTrimming="CharacterEllipsis"/>
+                                        <CheckBox Grid.Column="1" IsChecked="{Binding IsEnabled, Mode=TwoWay}" ToolTip.Tip="Использовать в запросе"/>
+                                        <TextBlock Grid.Row="1" Text="{Binding Entries.Count, StringFormat='{}{0} записей'}" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}" Margin="0,4,0,0"/>
+                                        <TextBlock Grid.Row="2" Text="{Binding RuntimeStatus}" FontSize="11" Foreground="{DynamicResource Theme.AccentBrush}" Margin="0,3,0,0"/>
+                                        <TextBlock Grid.Row="3" Text="{Binding ScopeLabel}" FontSize="10" Foreground="{DynamicResource Theme.MutedForegroundBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+            <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="12" IsVisible="{Binding HasSelectedLorebook}">
+                <Border Classes="inspCard" Padding="14">
+                    <Grid ColumnDefinitions="*,*,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                        <TextBox Grid.Column="0" Grid.ColumnSpan="2" Watermark="Название лорбука" Text="{Binding SelectedLorebook.Name, Mode=TwoWay}"/>
+                        <CheckBox Grid.Column="2" Content="Активен" IsChecked="{Binding SelectedLorebook.IsEnabled, Mode=TwoWay}" VerticalAlignment="Center"/>
+                        <Button Grid.Column="3" Content="Удалить" Classes="subtle" Command="{Binding DeleteCommand}"/>
+                        <TextBox Grid.Row="1" Grid.ColumnSpan="2" Watermark="Описание" Text="{Binding SelectedLorebook.Description, Mode=TwoWay}"/>
+                        <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Vertical" Spacing="4" VerticalAlignment="Center"><TextBlock Text="Глубина" VerticalAlignment="Center" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/><NumericUpDown Width="140" Minimum="1" Maximum="200" Value="{Binding SelectedLorebook.ScanDepth, Mode=TwoWay}"/></StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Vertical" Spacing="4" VerticalAlignment="Center"><TextBlock Text="Бюджет токенов" VerticalAlignment="Center" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/><NumericUpDown Width="160" Minimum="1" Maximum="100000" Value="{Binding SelectedLorebook.TokenBudget, Mode=TwoWay}"/></StackPanel>
+                        <CheckBox Grid.Row="2" Content="Рекурсивное сканирование" IsChecked="{Binding SelectedLorebook.RecursiveScanning, Mode=TwoWay}"/>
+                        <StackPanel Grid.Row="2" Grid.Column="2" Orientation="Vertical" Spacing="4" VerticalAlignment="Center"><TextBlock Text="Шаги рекурсии" VerticalAlignment="Center" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/><NumericUpDown Width="140" Minimum="0" Maximum="20" Value="{Binding SelectedLorebook.MaxRecursionSteps, Mode=TwoWay}"/></StackPanel>
+                        <Button Grid.Row="2" Grid.Column="3" Content="Сохранить" Classes="purpleBtn" Command="{Binding SaveCommand}" IsEnabled="{Binding !IsBusy}" HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Тип лорбука" VerticalAlignment="Center" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                        <ComboBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" MinWidth="220" ItemsSource="{Binding Source={x:Static models:LorebookTypes.All}}" SelectedItem="{Binding SelectedLorebook.Type, Mode=TwoWay}"/>
+                        <StackPanel Grid.Row="4" Grid.ColumnSpan="4" Spacing="4" IsVisible="{Binding SelectedLorebook.IsCharacterLorebook}">
+                            <TextBlock Text="Подключить к персонажам" FontSize="12" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                            <Button Content="{Binding CharacterSelectionSummary}" MinWidth="220" HorizontalAlignment="Stretch">
+                                <Button.Flyout>
+                                    <Flyout Placement="Bottom">
+                                        <Border Classes="inspCard" Padding="8" Width="300">
+                                            <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                                                <ItemsControl ItemsSource="{Binding CharacterOptions}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="models:LorebookCharacterOption">
+                                                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Grid Grid.Row="1" ColumnDefinitions="270,*" ColumnSpacing="12">
+                    <Border Classes="inspCard" Padding="10">
+                        <Grid RowDefinitions="Auto,Auto,Auto,*">
+                            <Button Content="+ Добавить запись" Classes="subtle" Command="{Binding AddEntryCommand}" Margin="0,0,0,8"/>
+                            <ListBox Grid.Row="1" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry, Mode=TwoWay}" Background="Transparent" BorderThickness="0">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:LorebookEntry">
+                                        <Border Padding="8" Margin="0,0,0,4" CornerRadius="7" Background="{DynamicResource Theme.ControlSurfaceBrush}">
+                                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                                <TextBlock Text="{Binding Comment}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource Theme.ForegroundBrush}" TextTrimming="CharacterEllipsis"/>
+                                                <CheckBox Grid.Column="1" IsChecked="{Binding Enabled, Mode=TwoWay}"/>
+                                                <TextBlock Grid.Row="1" Text="{Binding Keys}" FontSize="10.5" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="1" Classes="inspCard" Padding="14" IsVisible="{Binding HasSelectedEntry}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Spacing="9">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBox Watermark="Заметка / название записи" Text="{Binding SelectedEntry.Comment, Mode=TwoWay}"/>
+                                    <Button Grid.Column="1" Content="Убрать запись" Classes="subtle" Command="{Binding RemoveEntryCommand}" CommandParameter="{Binding SelectedEntry}" Margin="8,0,0,0"/>
+                                </Grid>
+                                <TextBox Watermark="Ключевые слова (через запятую)" Text="{Binding SelectedEntry.Keys, Mode=TwoWay}"/>
+                                <TextBox Watermark="Дополнительные ключи для выборочного совпадения" Text="{Binding SelectedEntry.SecondaryKeys, Mode=TwoWay}"/>
+                                <TextBox Watermark="Содержимое записи" Text="{Binding SelectedEntry.Content, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="150" VerticalContentAlignment="Top"/>
+                                <WrapPanel Orientation="Horizontal">
+                                    <CheckBox Content="Всегда активна" IsChecked="{Binding SelectedEntry.Constant, Mode=TwoWay}" Margin="0,0,16,6"/>
+                                    <CheckBox Content="Учитывать доп. ключи" IsChecked="{Binding SelectedEntry.Selective, Mode=TwoWay}" Margin="0,0,16,6"/>
+                                    <CheckBox Content="Учитывать регистр" IsChecked="{Binding SelectedEntry.CaseSensitive, Mode=TwoWay}" Margin="0,0,16,6"/>
+                                    <CheckBox Content="Целые слова" IsChecked="{Binding SelectedEntry.WholeWords, Mode=TwoWay}" Margin="0,0,16,6"/>
+                                    <CheckBox Content="Вероятность включена" IsChecked="{Binding SelectedEntry.UseProbability, Mode=TwoWay}" Margin="0,0,16,6"/>
+                                </WrapPanel>
+                                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                                    <StackPanel Spacing="4"><TextBlock Text="Логика доп. ключей" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/><ComboBox MinWidth="150" ItemsSource="{Binding SelectiveLogicOptions}" SelectedIndex="{Binding SelectedEntry.SelectiveLogic, Mode=TwoWay}"/></StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="Позиция" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/><ComboBox MinWidth="150" ItemsSource="{Binding PositionOptions}" SelectedItem="{Binding SelectedEntry.Position, Mode=TwoWay}"/></StackPanel>
+                                    <StackPanel Grid.Row="1" Spacing="4"><TextBlock Text="Глубина" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/><NumericUpDown Width="140" Minimum="0" Maximum="50" Value="{Binding SelectedEntry.Depth, Mode=TwoWay}"/></StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4"><TextBlock Text="Порядок / шанс %" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/><NumericUpDown Width="140" Minimum="0" Maximum="100000" Value="{Binding SelectedEntry.InsertionOrder, Mode=TwoWay}"/><NumericUpDown Width="140" Minimum="0" Maximum="100" Value="{Binding SelectedEntry.Probability, Mode=TwoWay}" IsEnabled="{Binding SelectedEntry.UseProbability}"/></StackPanel>
+                                </Grid>
+                                <Border Padding="10" CornerRadius="8" Background="{DynamicResource Theme.ControlSurfaceBrush}">
+                                    <StackPanel Spacing="7">
+                                        <TextBlock Text="ПРОВЕРКА АКТИВАЦИИ" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <TextBox Watermark="Введите текст для проверки ключей и regex" Text="{Binding MatchPreviewText, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="58"/>
+                                        <TextBlock Text="{Binding MatchPreviewSummary}" FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                                        <ItemsControl ItemsSource="{Binding MatchPreview}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="models:LorebookEntry">
+                                                    <Border Padding="6" Margin="0,0,0,3" CornerRadius="5" Background="{DynamicResource Theme.AccentSoftBrush}">
+                                                        <TextBlock Text="{Binding DisplayName}" FontSize="11" Foreground="{DynamicResource Theme.ForegroundBrush}" TextTrimming="CharacterEllipsis"/>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="Книга сканирует последние сообщения диалога; в рекурсию попадают только принятые по бюджету записи." FontSize="11" Foreground="{DynamicResource Theme.MutedForegroundBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
+
+
+

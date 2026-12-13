@@ -31,15 +31,6 @@ public partial class CharacterConstructorAdvancedOverlayView : UserControl
         }
     }
 
-    private async void AttachLorebook_Click(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not CharacterConstructorViewModel vm)
-            return;
-
-        var path = await StoragePickerHelper.PickLorebookJsonAsync(this);
-        if (path is not null)
-            vm.AttachLorebookFile(path);
-    }
 
     private async void ExportJson_Click(object? sender, RoutedEventArgs e)
     {

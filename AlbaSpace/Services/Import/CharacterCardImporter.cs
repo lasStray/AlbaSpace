@@ -229,6 +229,9 @@ public static class CharacterCardImporter
             SystemPrompt = ReadText(data, "system_prompt"),
             PostHistoryInstructions = ReadText(data, "post_history_instructions"),
             AlternateGreetings = ReadStringArrayJson(data, "alternate_greetings", "alternateGreetings"),
+            CharacterBookJson = TryGetProperty(data, "character_book", out var characterBook) && characterBook.ValueKind == JsonValueKind.Object
+                ? characterBook.GetRawText()
+                : null,
             Tags = ReadText(data, "tags"),
             Age = age.Trim(),
             Sex = sex.Trim(),

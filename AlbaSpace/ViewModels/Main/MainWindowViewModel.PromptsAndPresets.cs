@@ -83,6 +83,10 @@ public partial class MainWindowViewModel : ViewModelBase
                 injections.Add(new PromptInjection(m.Role, text, m.InjectionPosition, m.InjectionDepth, $"Архив: {m.Name}"));
         }
 
+        var lorebookInjections = LorebookService.Activate(PreviewLorebooks, Messages.ToList(), _currentChat?.CharacterName);
+        injections.AddRange(lorebookInjections);
+        LorebookWorkspace.UpdateRuntimeStatuses(_currentChat?.CharacterName, lorebookInjections);
+
         if (!string.IsNullOrWhiteSpace(PostHistoryInstruction))
         {
             var renderedPost = _promptCompiler.RenderWithContext(PostHistoryInstruction.Trim(), compilation.Context, allItems);

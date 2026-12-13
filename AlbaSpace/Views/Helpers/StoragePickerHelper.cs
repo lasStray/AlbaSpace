@@ -40,6 +40,26 @@ internal static class StoragePickerHelper
     public static Task<string?> PickLorebookJsonAsync(Control owner) =>
         PickSingleFileAsync(owner, "Выберите JSON-файл лорбука", "Лорбуки JSON", "*.json");
 
+    public static async Task<string?> SaveLorebookJsonAsync(Control owner, string suggestedFileName)
+    {
+        var storageProvider = TopLevel.GetTopLevel(owner)?.StorageProvider;
+        if (storageProvider is null)
+            return null;
+
+        var file = await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Экспортировать лорбук",
+            SuggestedFileName = suggestedFileName,
+            DefaultExtension = "json",
+            FileTypeChoices = new[]
+            {
+                new FilePickerFileType("JSON лорбука") { Patterns = new[] { "*.json" } }
+            }
+        });
+
+        return file?.Path.LocalPath;
+    }
+
     public static Task<string?> PickDataBankDocumentAsync(Control owner) =>
         PickSingleFileAsync(owner, "Выберите документ для Data-Bank", "Текстовые документы", "*.txt", "*.md", "*.json", "*.csv");
 
