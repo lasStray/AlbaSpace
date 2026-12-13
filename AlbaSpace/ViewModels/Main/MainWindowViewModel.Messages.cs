@@ -68,17 +68,149 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task ContinueGenerationAsync()
     {
-        if (IsBusy) return;
+        if (IsBusy || _currentChat is null) return;
 
         var lastBot = Messages.LastOrDefault(m => !m.IsUser);
-        if (lastBot is not null)
-        {
-            await RegenerateMessageAsync(lastBot);
-        }
-        else
+        if (lastBot is null)
         {
             StatusMessage = "Сначала отправьте сообщение, чтобы сгенерировать ответ";
+            return;
         }
+
+        if (string.IsNullOrWhiteSpace(BaseUrl))
+        {
+            StatusMessage = "Сначала укажите Base URL в настройках!";
+            SelectedSettingsTab = 0;
+            IsSettingsOpen = true;
+            return;
+        }
+
+        IsBusy = true;
+        IsGenerating = true;
+        IsTyping = true;
+        StatusMessage = "Продолжение ответа...";
+
+        var originalContent = lastBot.Content ?? string.Empty;
+        var originalSeconds = lastBot.GenerationSeconds;
+        var latestContinuation = string.Empty;
+
+        using var cts = new CancellationTokenSource();
+        _generationCts = cts;
+        var sw = Stopwatch.StartNew();
+        try
+        {
+            var botIdx = Messages.IndexOf(lastBot);
+            var history = Messages.Take(botIdx + 1).ToList();
+            var settings = BuildGenerationSettings(includePromptModules: true);
+            settings.SwipesPerGeneration = 1;
+            var preparedHistory = await PrepareMemoryAugmentedHistoryAsync(_currentChat, history, settings, cts.Token);
+            var postfix = LlmClientService.ResolveContinuePostfix(settings.ContinuePostfix);
+            var charPrompt = BuildCharacterPrompt(_currentChat);
+            var profile = BuildActiveProfile();
+
+            string continuation;
+            if (settings.StreamResponse)
+            {
+                var lastUiTick = Environment.TickCount64 - 100;
+                continuation = await _llm.StreamContinueChatAsync(
+                    profile,
+                    settings,
+                    preparedHistory,
+                    charPrompt,
+                    accumulated =>
+                    {
+                        Volatile.Write(ref latestContinuation, accumulated);
+                        var nowTick = Environment.TickCount64;
+                        if (nowTick - Interlocked.Read(ref lastUiTick) < 40)
+                            return;
+                        Interlocked.Exchange(ref lastUiTick, nowTick);
+                        Dispatcher.UIThread.Post(() =>
+                        {
+                            if (!cts.IsCancellationRequested)
+                                lastBot.Content = AppendContinuation(originalContent, postfix, Volatile.Read(ref latestContinuation));
+                        });
+                    },
+                    cts.Token);
+            }
+            else
+            {
+                continuation = await _llm.ContinueChatAsync(profile, settings, preparedHistory, charPrompt, cts.Token);
+            }
+
+            sw.Stop();
+            var merged = AppendContinuation(originalContent, postfix, continuation);
+            lastBot.Content = merged;
+            lastBot.GenerationSeconds = originalSeconds + sw.Elapsed.TotalSeconds;
+            await _db.UpdateMessageContentAsync(lastBot.Id, merged, lastBot.GenerationSeconds);
+            UpdateSelectedChatMessageSummary();
+            UpdateContextStats();
+
+            var updatedAt = await _db.TouchChatAsync(_currentChat.Id);
+            MoveCurrentChatToTop(updatedAt);
+            StatusMessage = string.Empty;
+        }
+        catch (OperationCanceledException)
+        {
+            sw.Stop();
+            var partial = Volatile.Read(ref latestContinuation);
+            if (!string.IsNullOrWhiteSpace(partial))
+            {
+                var postfix = LlmClientService.ResolveContinuePostfix(ContinuePostfix);
+                var merged = AppendContinuation(originalContent, postfix, partial);
+                lastBot.Content = merged;
+                lastBot.GenerationSeconds = originalSeconds + sw.Elapsed.TotalSeconds;
+                await _db.UpdateMessageContentAsync(lastBot.Id, merged, lastBot.GenerationSeconds);
+                UpdateSelectedChatMessageSummary();
+                UpdateContextStats();
+                StatusMessage = "Продолжение остановлено (частичный ответ сохранён)";
+            }
+            else
+            {
+                lastBot.Content = originalContent;
+                lastBot.GenerationSeconds = originalSeconds;
+                StatusMessage = "Продолжение остановлено";
+            }
+        }
+        catch (Exception ex)
+        {
+            var partial = Volatile.Read(ref latestContinuation);
+            if (string.IsNullOrWhiteSpace(partial))
+            {
+                lastBot.Content = originalContent;
+                lastBot.GenerationSeconds = originalSeconds;
+            }
+            StatusMessage = ex.Message;
+        }
+        finally
+        {
+            if (ReferenceEquals(_generationCts, cts))
+                _generationCts = null;
+            IsTyping = false;
+            IsGenerating = false;
+            IsBusy = false;
+        }
+    }
+
+    private static string AppendContinuation(string baseText, string postfix, string continuation)
+    {
+        if (string.IsNullOrEmpty(continuation))
+            return baseText;
+        if (string.IsNullOrEmpty(baseText))
+            return continuation;
+
+        var effectivePostfix = postfix;
+        if (!string.IsNullOrEmpty(effectivePostfix) &&
+            (char.IsWhiteSpace(baseText[^1]) || char.IsWhiteSpace(continuation[0])))
+        {
+            if (effectivePostfix == " ")
+                effectivePostfix = string.Empty;
+            else if (effectivePostfix == "\n" && (baseText.EndsWith('\n') || continuation.StartsWith('\n')))
+                effectivePostfix = string.Empty;
+            else if (effectivePostfix == "\n\n" && (baseText.EndsWith("\n\n") || continuation.StartsWith("\n\n")))
+                effectivePostfix = string.Empty;
+        }
+
+        return $"{baseText}{effectivePostfix}{continuation}";
     }
 
     public void NotifyFileDropped(string fileName)
@@ -142,7 +274,7 @@ public partial class MainWindowViewModel : ViewModelBase
         ResetSwipeState();
 
         var lastMsg = Messages.LastOrDefault();
-        if (lastMsg is not null && !lastMsg.IsUser && !string.IsNullOrEmpty(lastMsg.GroupId))
+        if (lastMsg is not null && !lastMsg.IsUser && !string.IsNullOrEmpty(lastMsg.GroupId) && !lastMsg.IsGreeting)
         {
             var variants = await _db.GetVariantsAsync(lastMsg.GroupId);
             if (variants.Count > 0)
@@ -155,6 +287,7 @@ public partial class MainWindowViewModel : ViewModelBase
             }
         }
 
+        UpdateSelectedChatMessageSummary();
         UpdateContextStats();
         StatusMessage = "Сообщение удалено";
     }
@@ -185,7 +318,11 @@ public partial class MainWindowViewModel : ViewModelBase
                 GroupId = src.Role == MessageRole.Assistant ? Guid.NewGuid().ToString("N") : string.Empty,
                 VariantIndex = 0,
                 IsPinned = src.IsPinned,
-                GenerationSeconds = src.GenerationSeconds
+                GenerationSeconds = src.GenerationSeconds,
+                MicroSummary = src.MicroSummary,
+                IsMemoryPinned = src.IsMemoryPinned,
+                IsExcludedFromMemory = src.IsExcludedFromMemory,
+                IsHiddenFromContext = src.IsHiddenFromContext
             });
         }
 
@@ -248,6 +385,10 @@ public partial class MainWindowViewModel : ViewModelBase
             return;
         }
 
+        var originalContent = message.Content;
+        var originalDuration = message.GenerationSeconds;
+        var latestStreamed = string.Empty;
+
         IsBusy = true;
         IsGenerating = true;
         IsTyping = true;
@@ -263,22 +404,76 @@ public partial class MainWindowViewModel : ViewModelBase
             var settings = BuildGenerationSettings(includePromptModules: true);
             settings.SwipesPerGeneration = 1;
             var preparedHistory = await PrepareMemoryAugmentedHistoryAsync(_currentChat, history, settings, cts.Token);
+            var charPrompt = BuildCharacterPrompt(_currentChat);
+            var profile = BuildActiveProfile();
 
-            var reply = await _llm.SendChatAsync(BuildActiveProfile(), settings, preparedHistory, BuildCharacterPrompt(_currentChat), cts.Token);
+            string reply;
+            if (settings.StreamResponse)
+            {
+                message.Content = string.Empty;
+                var lastUiTick = Environment.TickCount64 - 100;
+                reply = await _llm.StreamChatAsync(
+                    profile,
+                    settings,
+                    preparedHistory,
+                    charPrompt,
+                    accumulated =>
+                    {
+                        Volatile.Write(ref latestStreamed, accumulated);
+                        var nowTick = Environment.TickCount64;
+                        if (nowTick - Interlocked.Read(ref lastUiTick) < 40)
+                            return;
+                        Interlocked.Exchange(ref lastUiTick, nowTick);
+                        Dispatcher.UIThread.Post(() =>
+                        {
+                            if (!cts.IsCancellationRequested)
+                                message.Content = Volatile.Read(ref latestStreamed);
+                        });
+                    },
+                    cts.Token);
+            }
+            else
+            {
+                reply = await _llm.SendChatAsync(profile, settings, preparedHistory, charPrompt, cts.Token);
+            }
             sw.Stop();
 
             message.Content = reply;
             message.GenerationSeconds = sw.Elapsed.TotalSeconds;
             await _db.UpdateMessageContentAsync(message.Id, reply, message.GenerationSeconds);
+            UpdateSelectedChatMessageSummary();
             UpdateContextStats();
             StatusMessage = string.Empty;
         }
         catch (OperationCanceledException)
         {
-            StatusMessage = "Генерация остановлена";
+            sw.Stop();
+            var partial = Volatile.Read(ref latestStreamed);
+            if (!string.IsNullOrWhiteSpace(partial))
+            {
+                message.Content = partial;
+                message.GenerationSeconds = sw.Elapsed.TotalSeconds;
+                await _db.UpdateMessageContentAsync(message.Id, partial, message.GenerationSeconds);
+                UpdateSelectedChatMessageSummary();
+                UpdateContextStats();
+                StatusMessage = "Генерация остановлена (частичный ответ сохранён)";
+            }
+            else
+            {
+                message.Content = originalContent;
+                message.GenerationSeconds = originalDuration;
+                UpdateContextStats();
+                StatusMessage = "Генерация остановлена";
+            }
         }
         catch (Exception ex)
         {
+            if (string.IsNullOrWhiteSpace(Volatile.Read(ref latestStreamed)))
+            {
+                message.Content = originalContent;
+                message.GenerationSeconds = originalDuration;
+                UpdateContextStats();
+            }
             StatusMessage = ex.Message;
         }
         finally
@@ -303,6 +498,13 @@ public partial class MainWindowViewModel : ViewModelBase
             return;
         }
 
+        var prevId = inFeed.Id;
+        var prevContent = inFeed.Content;
+        var prevVariantIndex = inFeed.VariantIndex;
+        var prevDuration = inFeed.GenerationSeconds;
+        var latestStreamed = string.Empty;
+        var startedStreaming = false;
+
         IsBusy = true;
         IsGenerating = true;
         IsTyping = true;
@@ -317,8 +519,40 @@ public partial class MainWindowViewModel : ViewModelBase
             var history = Messages.Take(feedIndex).ToList();
             var settings = BuildGenerationSettings(includePromptModules: true);
             var preparedHistory = await PrepareMemoryAugmentedHistoryAsync(_currentChat, history, settings, cts.Token);
+            var charPrompt = BuildCharacterPrompt(_currentChat);
+            var profile = BuildActiveProfile();
 
-            var replies = await _llm.SendChatVariantsAsync(BuildActiveProfile(), settings, preparedHistory, BuildCharacterPrompt(_currentChat), cts.Token);
+            List<string> replies;
+            if (settings.StreamResponse && settings.SwipesPerGeneration <= 1)
+            {
+                startedStreaming = true;
+                inFeed.Content = string.Empty;
+                var lastUiTick = Environment.TickCount64 - 100;
+                var reply = await _llm.StreamChatAsync(
+                    profile,
+                    settings,
+                    preparedHistory,
+                    charPrompt,
+                    accumulated =>
+                    {
+                        Volatile.Write(ref latestStreamed, accumulated);
+                        var nowTick = Environment.TickCount64;
+                        if (nowTick - Interlocked.Read(ref lastUiTick) < 40)
+                            return;
+                        Interlocked.Exchange(ref lastUiTick, nowTick);
+                        Dispatcher.UIThread.Post(() =>
+                        {
+                            if (!cts.IsCancellationRequested)
+                                inFeed.Content = Volatile.Read(ref latestStreamed);
+                        });
+                    },
+                    cts.Token);
+                replies = new List<string> { reply };
+            }
+            else
+            {
+                replies = await _llm.SendChatVariantsAsync(profile, settings, preparedHistory, charPrompt, cts.Token);
+            }
             sw.Stop();
 
             var elapsed = sw.Elapsed.TotalSeconds;
@@ -345,6 +579,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
             SwipeCount = previousCount + newVariants.Count;
             SwipePosition = previousCount;
+            UpdateSelectedChatMessageSummary();
             UpdateContextStats();
 
             var updatedAt = await _db.TouchChatAsync(_currentChat.Id);
@@ -356,10 +591,55 @@ public partial class MainWindowViewModel : ViewModelBase
         }
         catch (OperationCanceledException)
         {
-            StatusMessage = "Генерация остановлена";
+            sw.Stop();
+            var partial = Volatile.Read(ref latestStreamed);
+            if (startedStreaming && !string.IsNullOrWhiteSpace(partial))
+            {
+                var newVariant = new Message
+                {
+                    ChatId = _currentChat.Id,
+                    Role = MessageRole.Assistant,
+                    Content = partial,
+                    SequenceNumber = inFeed.SequenceNumber,
+                    CreatedAt = DateTime.UtcNow,
+                    GroupId = SwipeGroupId,
+                    GenerationSeconds = sw.Elapsed.TotalSeconds
+                };
+                var previousCount = SwipeCount;
+                await _db.AddVariantsBatchAsync(new[] { newVariant }, activeRelativeIndex: 0);
+                inFeed.Id = newVariant.Id;
+                inFeed.Content = newVariant.Content;
+                inFeed.VariantIndex = newVariant.VariantIndex;
+                inFeed.GenerationSeconds = newVariant.GenerationSeconds;
+                SwipeCount = previousCount + 1;
+                SwipePosition = previousCount;
+                UpdateSelectedChatMessageSummary();
+                UpdateContextStats();
+                StatusMessage = "Генерация остановлена (частичный вариант сохранён)";
+            }
+            else
+            {
+                if (startedStreaming)
+                {
+                    inFeed.Id = prevId;
+                    inFeed.Content = prevContent;
+                    inFeed.VariantIndex = prevVariantIndex;
+                    inFeed.GenerationSeconds = prevDuration;
+                    UpdateContextStats();
+                }
+                StatusMessage = "Генерация остановлена";
+            }
         }
         catch (Exception ex)
         {
+            if (startedStreaming && string.IsNullOrWhiteSpace(Volatile.Read(ref latestStreamed)))
+            {
+                inFeed.Id = prevId;
+                inFeed.Content = prevContent;
+                inFeed.VariantIndex = prevVariantIndex;
+                inFeed.GenerationSeconds = prevDuration;
+                UpdateContextStats();
+            }
             StatusMessage = ex.Message;
         }
         finally
@@ -462,6 +742,9 @@ public partial class MainWindowViewModel : ViewModelBase
         using var cts = new CancellationTokenSource();
         _generationCts = cts;
         var sw = Stopwatch.StartNew();
+        Message? streamingPlaceholder = null;
+        string? streamingGroupId = null;
+        var latestStreamed = string.Empty;
         try
         {
             ResetSwipeState();
@@ -483,30 +766,81 @@ public partial class MainWindowViewModel : ViewModelBase
 
             var genSettings = BuildGenerationSettings(includePromptModules: true);
             var preparedHistory = await PrepareMemoryAugmentedHistoryAsync(_currentChat, Messages.ToList(), genSettings, cts.Token);
-            var replies = await _llm.SendChatVariantsAsync(BuildActiveProfile(), genSettings, preparedHistory, BuildCharacterPrompt(_currentChat), cts.Token);
-            sw.Stop();
+            var charPrompt = BuildCharacterPrompt(_currentChat);
+            var profile = BuildActiveProfile();
 
             var groupId = Guid.NewGuid().ToString("N");
-            var elapsed = sw.Elapsed.TotalSeconds;
-            var now = DateTime.UtcNow;
+            List<Message> variants;
 
-            var variants = replies.Select((reply, i) => new Message
+            if (genSettings.StreamResponse && genSettings.SwipesPerGeneration <= 1)
             {
-                ChatId = _currentChat.Id,
-                Role = MessageRole.Assistant,
-                Content = reply,
-                SequenceNumber = nextSeq + 1,
-                CreatedAt = now,
-                GroupId = groupId,
-                VariantIndex = i,
-                IsSwipeTarget = i == 0,
-                GenerationSeconds = elapsed
-            }).ToList();
+                streamingGroupId = groupId;
+                streamingPlaceholder = new Message
+                {
+                    ChatId = _currentChat.Id,
+                    Role = MessageRole.Assistant,
+                    Content = string.Empty,
+                    SequenceNumber = nextSeq + 1,
+                    CreatedAt = DateTime.UtcNow,
+                    GroupId = groupId,
+                    VariantIndex = 0,
+                    IsSwipeTarget = true
+                };
+                Messages.Add(streamingPlaceholder);
 
-            await _db.AddVariantsBatchAsync(variants, activeRelativeIndex: 0);
+                var lastUiTick = Environment.TickCount64 - 100;
+                var reply = await _llm.StreamChatAsync(
+                    profile,
+                    genSettings,
+                    preparedHistory,
+                    charPrompt,
+                    accumulated =>
+                    {
+                        Volatile.Write(ref latestStreamed, accumulated);
+                        var nowTick = Environment.TickCount64;
+                        if (nowTick - Interlocked.Read(ref lastUiTick) < 40)
+                            return;
+                        Interlocked.Exchange(ref lastUiTick, nowTick);
+                        Dispatcher.UIThread.Post(() =>
+                        {
+                            if (!cts.IsCancellationRequested && streamingPlaceholder is not null)
+                                streamingPlaceholder.Content = Volatile.Read(ref latestStreamed);
+                        });
+                    },
+                    cts.Token);
 
-            var botMsg = variants[0];
-            Messages.Add(botMsg);
+                sw.Stop();
+                streamingPlaceholder.Content = reply;
+                streamingPlaceholder.GenerationSeconds = sw.Elapsed.TotalSeconds;
+                variants = new List<Message> { streamingPlaceholder };
+                await _db.AddVariantsBatchAsync(variants, activeRelativeIndex: 0);
+            }
+            else
+            {
+                var replies = await _llm.SendChatVariantsAsync(profile, genSettings, preparedHistory, charPrompt, cts.Token);
+                sw.Stop();
+
+                var elapsed = sw.Elapsed.TotalSeconds;
+                var now = DateTime.UtcNow;
+
+                variants = replies.Select((reply, i) => new Message
+                {
+                    ChatId = _currentChat.Id,
+                    Role = MessageRole.Assistant,
+                    Content = reply,
+                    SequenceNumber = nextSeq + 1,
+                    CreatedAt = now,
+                    GroupId = groupId,
+                    VariantIndex = i,
+                    IsSwipeTarget = i == 0,
+                    GenerationSeconds = elapsed
+                }).ToList();
+
+                await _db.AddVariantsBatchAsync(variants, activeRelativeIndex: 0);
+                Messages.Add(variants[0]);
+            }
+
+            UpdateSelectedChatMessageSummary();
             UpdateContextStats();
 
             SwipeGroupId = groupId;
@@ -526,10 +860,43 @@ public partial class MainWindowViewModel : ViewModelBase
         }
         catch (OperationCanceledException)
         {
-            StatusMessage = "Генерация остановлена";
+            sw.Stop();
+            var partial = Volatile.Read(ref latestStreamed);
+            if (streamingPlaceholder is not null && !string.IsNullOrWhiteSpace(partial))
+            {
+                streamingPlaceholder.Content = partial;
+                streamingPlaceholder.GenerationSeconds = sw.Elapsed.TotalSeconds;
+                await _db.AddVariantsBatchAsync(new[] { streamingPlaceholder }, activeRelativeIndex: 0);
+
+                SwipeGroupId = streamingGroupId ?? streamingPlaceholder.GroupId;
+                SwipeCount = 1;
+                SwipePosition = 0;
+
+                UpdateSelectedChatMessageSummary();
+                UpdateContextStats();
+                var updatedAt = await _db.TouchChatAsync(_currentChat.Id);
+                MoveCurrentChatToTop(updatedAt);
+                StatusMessage = "Генерация остановлена (частичный ответ сохранён)";
+            }
+            else
+            {
+                if (streamingPlaceholder is not null && Messages.Contains(streamingPlaceholder))
+                    Messages.Remove(streamingPlaceholder);
+                ResetSwipeState();
+                UpdateContextStats();
+                StatusMessage = "Генерация остановлена";
+            }
         }
         catch (Exception ex)
         {
+            var partial = Volatile.Read(ref latestStreamed);
+            if (streamingPlaceholder is not null && string.IsNullOrWhiteSpace(partial))
+            {
+                if (Messages.Contains(streamingPlaceholder))
+                    Messages.Remove(streamingPlaceholder);
+                ResetSwipeState();
+                UpdateContextStats();
+            }
             StatusMessage = ex.Message;
         }
         finally
@@ -636,7 +1003,7 @@ public partial class MainWindowViewModel : ViewModelBase
         catch
         {
             // Ошибка подсистемы памяти или сцены не должна срывать основной ответ модели.
-            return history;
+            return history.Where(m => m.Role == MessageRole.System || !m.IsHiddenFromContext).ToList();
         }
     }
 
@@ -690,9 +1057,17 @@ public partial class MainWindowViewModel : ViewModelBase
                 });
             }
         }
-        catch
+        catch (OperationCanceledException)
         {
-            // Фоновая консолидация памяти и сцены не прерывает работу чата.
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceWarning($"Ошибка фоновой консолидации памяти/сцены: {ex}");
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                if (!IsBusy && _currentChat?.Id == chat.Id)
+                    StatusMessage = $"Ошибка фоновой памяти: {ex.Message}";
+            });
         }
     }
 

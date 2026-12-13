@@ -127,6 +127,69 @@ public sealed partial class PromptWorkspaceViewModel : ObservableObject, IDispos
         get => _selectedEditorRole;
         set => SetProperty(ref _selectedEditorRole, value);
     }
+
+    private string _editorInjectionRole = "system";
+    private int _editorInjectionPosition = 0;
+    private int _editorInjectionDepth = 0;
+    private PromptInjectionPositionOption? _selectedEditorInjectionPosition;
+
+    public IReadOnlyList<string> EditorInjectionRoleOptions { get; } = ["system", "user", "assistant"];
+    public IReadOnlyList<PromptInjectionPositionOption> EditorInjectionPositionOptions { get; } =
+    [
+        new(0, "0 · В общем system-промпте"),
+        new(1, "1 · На глубине истории диалога"),
+        new(2, "2 · Перед историей отдельным сообщением"),
+        new(3, "3 · В конце истории отдельным сообщением")
+    ];
+
+    public string EditorInjectionRole
+    {
+        get => _editorInjectionRole;
+        set => SetProperty(ref _editorInjectionRole, value);
+    }
+
+    public int EditorInjectionPosition
+    {
+        get => _editorInjectionPosition;
+        set
+        {
+            if (SetProperty(ref _editorInjectionPosition, value))
+            {
+                _selectedEditorInjectionPosition = EditorInjectionPositionOptions.FirstOrDefault(o => o.Position == value)
+                    ?? EditorInjectionPositionOptions[0];
+                OnPropertyChanged(nameof(SelectedEditorInjectionPosition));
+            }
+        }
+    }
+
+    public int EditorInjectionDepth
+    {
+        get => _editorInjectionDepth;
+        set
+        {
+            if (SetProperty(ref _editorInjectionDepth, Math.Clamp(value, 0, 50)))
+                OnPropertyChanged(nameof(EditorInjectionDepthDecimal));
+        }
+    }
+
+    public decimal? EditorInjectionDepthDecimal
+    {
+        get => _editorInjectionDepth;
+        set => EditorInjectionDepth = Math.Clamp((int)(value ?? 0m), 0, 50);
+    }
+
+    public PromptInjectionPositionOption? SelectedEditorInjectionPosition
+    {
+        get => _selectedEditorInjectionPosition;
+        set
+        {
+            if (SetProperty(ref _selectedEditorInjectionPosition, value) && value is not null)
+            {
+                _editorInjectionPosition = value.Position;
+                OnPropertyChanged(nameof(EditorInjectionPosition));
+            }
+        }
+    }
     public PromptGroupModeOption? SelectedEditorGroupMode
     {
         get => _selectedEditorGroupMode;

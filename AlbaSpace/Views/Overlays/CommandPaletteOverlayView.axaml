@@ -20,7 +20,7 @@
                 CornerRadius="14"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Top"
-                BoxShadow="0 24 64 0 #1A000000"
+                BoxShadow="0 8 16 0 #38000000"
                 ClipToBounds="True">
             <Grid RowDefinitions="16, 48, *">
                 <Border Grid.Row="0" Background="Transparent" Cursor="SizeAll"

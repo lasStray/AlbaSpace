@@ -15,6 +15,9 @@ public sealed class MarkdownView : StackPanel
 {
     private const double ImageMaxWidth = 420;
     private const double ImageMaxHeight = 640;
+    private static readonly FontFamily MonoFontFamily = new("Cascadia Code, JetBrains Mono, Consolas, monospace");
+    private static readonly IBrush CodeBackgroundBrush = new SolidColorBrush(Color.FromArgb(70, 128, 128, 160));
+    private static readonly IBrush LinkBrush = new SolidColorBrush(Color.FromRgb(120, 170, 255));
 
     public static readonly StyledProperty<string?> SourceProperty =
         AvaloniaProperty.Register<MarkdownView, string?>("Source");
@@ -224,8 +227,8 @@ public sealed class MarkdownView : StackPanel
                     block ??= NewTextBlock();
                     block.Inlines!.Add(new Run(paragraph.Substring(index + 1, end - index - 1))
                     {
-                        FontFamily = new FontFamily("Cascadia Code, JetBrains Mono, Consolas, monospace"),
-                        Background = new SolidColorBrush(Color.FromArgb(70, 128, 128, 160)),
+                        FontFamily = MonoFontFamily,
+                        Background = CodeBackgroundBrush,
                         FontSize = FontSize * 0.92
                     });
                     index = end + 1;
@@ -277,7 +280,7 @@ public sealed class MarkdownView : StackPanel
                         block ??= NewTextBlock();
                         block.Inlines!.Add(new Run(url)
                         {
-                            Foreground = new SolidColorBrush(Color.FromRgb(120, 170, 255)),
+                            Foreground = LinkBrush,
                             TextDecorations = TextDecorations.Underline
                         });
                     }
@@ -355,7 +358,7 @@ public sealed class MarkdownView : StackPanel
                         Text = url,
                         TextWrapping = TextWrapping.Wrap,
                         FontSize = FontSize,
-                        Foreground = new SolidColorBrush(Color.FromRgb(120, 170, 255))
+                        Foreground = LinkBrush
                     };
                 }
 

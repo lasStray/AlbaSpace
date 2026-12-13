@@ -22,7 +22,7 @@
                 BorderBrush="{DynamicResource Theme.BorderBrush}"
                 BorderThickness="1"
                 CornerRadius="18"
-                BoxShadow="0 28 90 0 #99000000"
+                BoxShadow="0 8 18 0 #55000000"
                 ClipToBounds="True">
             <Grid DataContext="{Binding PromptWorkspace}"
                   x:DataType="vm:PromptWorkspaceViewModel"
@@ -52,7 +52,7 @@
 
                 <Border Grid.Row="1" Height="1" Background="{DynamicResource Theme.SurfaceBrush}"/>
 
-                <Grid Grid.Row="2" Margin="28,18,28,18" RowDefinitions="Auto,Auto,*" RowSpacing="16">
+                <Grid Grid.Row="2" Margin="28,14,28,14" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12">
                     <Grid ColumnDefinitions="1.3*,*,*" ColumnSpacing="14">
                         <StackPanel Spacing="6">
                             <TextBlock Text="НАЗВАНИЕ" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
@@ -108,7 +108,34 @@
                         </StackPanel>
                     </Grid>
 
-                    <Border Grid.Row="2" Background="{DynamicResource Theme.SurfaceBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14">
+                    <Grid Grid.Row="2" ColumnDefinitions="*,1.6*,Auto" ColumnSpacing="14">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="РОЛЬ В СООБЩЕНИИ" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                            <ComboBox ItemsSource="{Binding EditorInjectionRoleOptions}" SelectedItem="{Binding EditorInjectionRole, Mode=TwoWay}"
+                                      Background="{DynamicResource Theme.SurfaceBrush}" Foreground="{DynamicResource Theme.ForegroundBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1"
+                                      Padding="8,6" HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock Text="ПОЗИЦИЯ ИНЪЕКЦИИ" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                            <ComboBox ItemsSource="{Binding EditorInjectionPositionOptions}" SelectedItem="{Binding SelectedEditorInjectionPosition, Mode=TwoWay}"
+                                      Background="{DynamicResource Theme.SurfaceBrush}" Foreground="{DynamicResource Theme.ForegroundBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1"
+                                      Padding="8,6" HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PromptInjectionPositionOption">
+                                        <TextBlock Text="{Binding Label}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="6" Width="140">
+                            <TextBlock Text="ГЛУБИНА (0..50)" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Theme.MutedForegroundBrush}"/>
+                            <NumericUpDown Value="{Binding EditorInjectionDepthDecimal, Mode=TwoWay}" Minimum="0" Maximum="50" Increment="1" FormatString="0"
+                                           Background="{DynamicResource Theme.SurfaceBrush}" Foreground="{DynamicResource Theme.ForegroundBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1"
+                                           Padding="6,4" FontSize="12"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Grid.Row="3" Background="{DynamicResource Theme.SurfaceBrush}" BorderBrush="{DynamicResource Theme.BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14">
                         <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
                             <Grid ColumnDefinitions="*,Auto">
                                 <StackPanel Spacing="3">

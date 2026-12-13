@@ -131,8 +131,19 @@ public sealed class MemorySummarizerService
                     cancellationToken: cancellationToken);
 
                 var parsed = TryParseDto(raw);
-                if (parsed is not null && !string.IsNullOrWhiteSpace(parsed.ShortSummary))
+                var hasContent = parsed is not null &&
+                    (!string.IsNullOrWhiteSpace(parsed.ShortSummary) ||
+                     (parsed.Facts?.Any(f => !string.IsNullOrWhiteSpace(f.Content)) == true) ||
+                     (parsed.RoadmapEvents?.Any(e => !string.IsNullOrWhiteSpace(e.Title) || !string.IsNullOrWhiteSpace(e.Summary)) == true));
+
+                if (parsed is not null && hasContent)
                 {
+                    if (string.IsNullOrWhiteSpace(parsed.ShortSummary))
+                    {
+                        var firstFact = parsed.Facts?.FirstOrDefault(f => !string.IsNullOrWhiteSpace(f.Content))?.Content;
+                        var firstEvent = parsed.RoadmapEvents?.FirstOrDefault(e => !string.IsNullOrWhiteSpace(e.Summary))?.Summary;
+                        parsed.ShortSummary = firstFact ?? firstEvent ?? "События сцены сохранены.";
+                    }
                     var usedModel = modelOverride ?? summarizerProfile.ModelName ?? summarizerProfile.Name;
                     return MapFromDto(parsed, previousState, settings, charName, userLabel, $"API ({usedModel})", usedApi: true);
                 }
@@ -403,12 +414,67 @@ public sealed class MemorySummarizerService
     {
         if (string.IsNullOrWhiteSpace(raw))
             return string.Empty;
-        var start = raw.IndexOf('{');
-        var end = raw.LastIndexOf('}');
-        if (start < 0 || end <= start)
+
+        // Очищаем <think>...</think> и markdown code fence блоки
+        var clean = Regex.Replace(raw, @"<think>[\s\S]*?</think>", string.Empty, RegexOptions.IgnoreCase);
+        clean = Regex.Replace(clean, @"```(?:json)?|```", string.Empty, RegexOptions.IgnoreCase).Trim();
+
+        var start = clean.IndexOf('{');
+        if (start < 0)
             return string.Empty;
 
-        return raw.Substring(start, end - start + 1).Trim();
+        var depth = 0;
+        var inString = false;
+        var isEscaped = false;
+        var end = -1;
+
+        for (var i = start; i < clean.Length; i++)
+        {
+            var c = clean[i];
+            if (isEscaped)
+            {
+                isEscaped = false;
+                continue;
+            }
+
+            if (c == '\\')
+            {
+                isEscaped = true;
+                continue;
+            }
+
+            if (c == '"')
+            {
+                inString = !inString;
+                continue;
+            }
+
+            if (!inString)
+            {
+                if (c == '{')
+                {
+                    depth++;
+                }
+                else if (c == '}')
+                {
+                    depth--;
+                    if (depth == 0)
+                    {
+                        end = i;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (end > start)
+            return clean.Substring(start, end - start + 1).Trim();
+
+        var last = clean.LastIndexOf('}');
+        if (last > start)
+            return clean.Substring(start, last - start + 1).Trim();
+
+        return string.Empty;
     }
 
     private static ConsolidationPayload MapFromDto(

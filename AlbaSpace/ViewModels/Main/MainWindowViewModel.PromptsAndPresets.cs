@@ -23,12 +23,15 @@ public partial class MainWindowViewModel : ViewModelBase
 {
     private void UpdateContextStats()
     {
-        var sysTok = EstimateTokens(BuildEffectiveSystemPrompt())
-            + EstimateTokens(BuildCharacterPrompt(_currentChat))
-            + EstimateTokens(_currentChat?.FirstMessage);
-        var histTok = Messages.Sum(message => EstimateTokens(message.Content));
-        var total = sysTok + histTok;
-        SystemTokens = sysTok;
+        var parts = BuildPromptParts();
+        var sysTok = EstimateTokens(parts.System) + EstimateTokens(BuildCharacterPrompt(_currentChat));
+        var injTok = parts.Injections.Sum(i => EstimateTokens(i.Content) + 4);
+        var histTok = Messages
+            .Where(m => !m.IsHiddenFromContext && !string.IsNullOrWhiteSpace(m.Content))
+            .Sum(message => EstimateTokens(message.Content) + 4);
+        var total = sysTok + injTok + histTok;
+
+        SystemTokens = sysTok + injTok;
         HistoryTokens = histTok;
         EstimatedTokens = total;
         TokenUsagePercent = ContextLimit <= 0 ? 0 : Math.Clamp(total * 100.0 / ContextLimit, 0, 100);
@@ -46,13 +49,18 @@ public partial class MainWindowViewModel : ViewModelBase
     private (string System, List<PromptInjection> Injections) BuildPromptParts()
     {
         var ordered = PromptModules.OrderBy(m => m.SortOrder).ThenBy(m => m.Id).ToList();
-        var systemItems = ordered.Where(m => m.InjectionPosition == 0 && m.Role == "system").Cast<IPromptItem>();
+        var allItems = ordered.Cast<IPromptItem>().ToList();
         var vars = new Dictionary<string, string>(StringComparer.Ordinal);
         var rawDesc = _currentChat?.CharacterDescription ?? "";
-        SillyTavernMacroProcessor.Context["description"] = rawDesc;
-        SillyTavernMacroProcessor.Context["personality"] = ExtractCharacterSection(rawDesc, "Характер");
-        SillyTavernMacroProcessor.Context["scenario"] = ExtractCharacterSection(rawDesc, "Сценарий");
-        var system = SillyTavernMacroProcessor.Apply(_promptCompiler.Compile(systemItems, SystemPrompt).Text, vars);
+        var macroContext = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["description"] = rawDesc,
+            ["personality"] = ExtractCharacterSection(rawDesc, "Характер"),
+            ["scenario"] = ExtractCharacterSection(rawDesc, "Сценарий")
+        };
+
+        var compilation = _promptCompiler.Compile(allItems, SystemPrompt);
+        var system = SillyTavernMacroProcessor.Apply(compilation.Text, vars, macroContext);
         var htmlInstruction = BuildHtmlGenerationInstruction();
         if (!string.IsNullOrWhiteSpace(htmlInstruction))
         {
@@ -64,14 +72,21 @@ public partial class MainWindowViewModel : ViewModelBase
         var injections = new List<PromptInjection>();
         foreach (var m in ordered.Where(m => m.IsEnabled && (m.InjectionPosition != 0 || m.Role != "system")))
         {
-            var text = SillyTavernMacroProcessor.Apply(_promptMetadataProvider.RemoveMetadata(m.Content), vars);
+            var meta = _promptMetadataProvider.GetMetadata(m);
+            if (meta.Role is PromptItemRole.Container or PromptItemRole.Switch)
+                continue;
+
+            var rawContent = _promptMetadataProvider.RemoveMetadata(m.Content);
+            var rendered = _promptCompiler.RenderWithContext(rawContent, compilation.Context, allItems);
+            var text = SillyTavernMacroProcessor.Apply(rendered, vars, macroContext);
             if (!string.IsNullOrWhiteSpace(text))
                 injections.Add(new PromptInjection(m.Role, text, m.InjectionPosition, m.InjectionDepth, $"Архив: {m.Name}"));
         }
 
         if (!string.IsNullOrWhiteSpace(PostHistoryInstruction))
         {
-            var postText = SillyTavernMacroProcessor.Apply(PostHistoryInstruction.Trim(), vars);
+            var renderedPost = _promptCompiler.RenderWithContext(PostHistoryInstruction.Trim(), compilation.Context, allItems);
+            var postText = SillyTavernMacroProcessor.Apply(renderedPost, vars, macroContext);
             if (!string.IsNullOrWhiteSpace(postText))
             {
                 var role = PostHistoryRole?.Trim().ToLowerInvariant() switch
@@ -206,10 +221,18 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         try
         {
+            var ordered = PromptModules
+                .OrderBy(m => m.SortOrder)
+                .ThenBy(m => m.Id)
+                .ToList();
+
+            var preHistory = ordered.Where(m => m.InjectionPosition != 3).ToList();
+            var postHistory = ordered.Where(m => m.InjectionPosition == 3).ToList();
+
             var promptsList = new List<object>();
             var orderList = new List<object>();
 
-            foreach (var module in PromptModules)
+            void AddModuleEntry(PromptModule module)
             {
                 var id = $"prompt_{module.Id}";
                 promptsList.Add(new
@@ -231,9 +254,33 @@ public partial class MainWindowViewModel : ViewModelBase
                 });
             }
 
+            foreach (var module in preHistory)
+                AddModuleEntry(module);
+
+            promptsList.Add(new
+            {
+                identifier = "chatHistory",
+                name = "Chat History",
+                role = "system",
+                content = string.Empty,
+                injection_position = 0,
+                injection_depth = 0,
+                system_prompt = true,
+                marker = true
+            });
+            orderList.Add(new
+            {
+                identifier = "chatHistory",
+                enabled = true
+            });
+
+            foreach (var module in postHistory)
+                AddModuleEntry(module);
+
+            using var logitBiasDoc = ParseLogitBiasJsonForExport(LogitBiasData);
             var exportObj = new
             {
-                name = string.IsNullOrWhiteSpace(GenerationPresetName) ? "AlbaSpace-Preset" : GenerationPresetName,
+                name = string.IsNullOrWhiteSpace(GenerationPresetName) ? "AlbaSpace-Preset" : GenerationPresetName.Trim(),
                 temperature = Temperature,
                 top_p = TopP,
                 frequency_penalty = FrequencyPenalty,
@@ -255,6 +302,8 @@ public partial class MainWindowViewModel : ViewModelBase
                 request_reasoning = RequestReasoning,
                 reasoning_effort = ReasoningEffort,
                 verbosity = Verbosity,
+                logit_bias_preset = LogitBiasPreset,
+                logit_bias = logitBiasDoc.RootElement,
                 prompts = promptsList,
                 prompt_order = new[]
                 {
@@ -274,6 +323,26 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             StatusMessage = $"Не удалось экспортировать пресет: {ex.Message}";
         }
+    }
+
+    private static JsonDocument ParseLogitBiasJsonForExport(string? raw)
+    {
+        if (!string.IsNullOrWhiteSpace(raw))
+        {
+            try
+            {
+                return JsonDocument.Parse(raw, new JsonDocumentOptions
+                {
+                    AllowTrailingCommas = true,
+                    CommentHandling = JsonCommentHandling.Skip
+                });
+            }
+            catch
+            {
+            }
+        }
+
+        return JsonDocument.Parse("[]");
     }
 
     private Dictionary<string, bool> GetPromptStateRequests() => PromptModules
@@ -446,25 +515,87 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task RenameGenerationPresetAsync()
+    private Task RenameGenerationPresetAsync() => RenameGenerationPresetCoreAsync();
+
+    private async Task<bool> RenameGenerationPresetCoreAsync()
     {
-        if (SelectedGenerationPreset is null)
+        var current = SelectedGenerationPreset;
+        if (current is null)
         {
             StatusMessage = "Выберите пресет для переименования";
-            return;
+            return false;
         }
 
         var newName = GenerationPresetName.Trim();
         if (string.IsNullOrWhiteSpace(newName))
         {
             StatusMessage = "Введите новое имя пресета";
-            return;
+            return false;
         }
 
-        SelectedGenerationPreset.Name = newName;
-        await _db.SaveGenerationPresetAsync(SelectedGenerationPreset);
-        ActivePresetName = newName;
-        StatusMessage = $"Пресет переименован в «{newName}»";
+        var isDuplicate = GenerationPresets.Any(p =>
+            !ReferenceEquals(p, current) &&
+            (current.Id <= 0 || p.Id != current.Id) &&
+            string.Equals(p.Name.Trim(), newName, StringComparison.OrdinalIgnoreCase));
+        if (isDuplicate)
+        {
+            StatusMessage = $"Пресет с именем «{newName}» уже существует";
+            return false;
+        }
+
+        var renamed = new GenerationPreset
+        {
+            Id = current.Id,
+            Name = newName,
+            Temperature = current.Temperature,
+            MaxTokens = current.MaxTokens,
+            MaxContextTokens = current.MaxContextTokens,
+            EnableMediaSending = current.EnableMediaSending,
+            AllowModelMedia = current.AllowModelMedia,
+            EnableHtmlGeneration = current.EnableHtmlGeneration,
+            HtmlAggressiveness = current.HtmlAggressiveness,
+            HtmlGenerationMode = current.HtmlGenerationMode,
+            SystemPrompt = current.SystemPrompt,
+            TopP = current.TopP,
+            FrequencyPenalty = current.FrequencyPenalty,
+            PresencePenalty = current.PresencePenalty,
+            UncapContext = current.UncapContext,
+            SwipesPerGeneration = current.SwipesPerGeneration,
+            StreamResponse = current.StreamResponse,
+            Seed = current.Seed,
+            CharacterNameInsertion = current.CharacterNameInsertion,
+            ContinuePostfix = current.ContinuePostfix,
+            ContinuePrefill = current.ContinuePrefill,
+            MergeSystemMessages = current.MergeSystemMessages,
+            EnableTools = current.EnableTools,
+            InterleavedThinking = current.InterleavedThinking,
+            SendInlineMedia = current.SendInlineMedia,
+            InlineImageQuality = current.InlineImageQuality,
+            RequestReasoning = current.RequestReasoning,
+            ReasoningEffort = current.ReasoningEffort,
+            Verbosity = current.Verbosity,
+            LogitBiasPreset = current.LogitBiasPreset,
+            LogitBiasData = current.LogitBiasData
+        };
+
+        try
+        {
+            await _db.SaveGenerationPresetAsync(renamed);
+            var index = GenerationPresets.IndexOf(current);
+            if (index >= 0)
+            {
+                GenerationPresets[index] = renamed;
+            }
+            SelectedGenerationPreset = renamed;
+            ActivePresetName = newName;
+            StatusMessage = $"Пресет переименован в «{newName}»";
+            return true;
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Не удалось переименовать пресет: {ex.Message}";
+            return false;
+        }
     }
 
     [RelayCommand]
@@ -530,13 +661,13 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             SelectedGenerationPreset = null;
             await SaveGenerationPresetAsync();
+            IsPresetNameEditorOpen = false;
         }
         else
         {
-            await RenameGenerationPresetAsync();
+            if (await RenameGenerationPresetCoreAsync())
+                IsPresetNameEditorOpen = false;
         }
-
-        IsPresetNameEditorOpen = false;
     }
 
     [RelayCommand]
@@ -590,7 +721,7 @@ public partial class MainWindowViewModel : ViewModelBase
             ReasoningEffort = ReasoningEffort,
             Verbosity = Verbosity,
             LogitBiasPreset = LogitBiasPreset,
-            LogitBiasData = selected?.LogitBiasData ?? "[]",
+            LogitBiasData = string.IsNullOrWhiteSpace(LogitBiasData) ? "[]" : LogitBiasData.Trim(),
             EnableMediaSending = IsMediaSendingEnabled,
             AllowModelMedia = AllowModelMedia,
             EnableHtmlGeneration = IsHtmlGenerationEnabled,
@@ -859,7 +990,7 @@ public partial class MainWindowViewModel : ViewModelBase
             ReasoningEffort = ReasoningEffort,
             Verbosity = Verbosity,
             LogitBiasPreset = LogitBiasPreset,
-            LogitBiasData = preset?.LogitBiasData ?? "[]",
+            LogitBiasData = string.IsNullOrWhiteSpace(LogitBiasData) ? "[]" : LogitBiasData.Trim(),
             Injections = parts.Injections,
             Temperature = Temperature,
             MaxTokens = Math.Clamp((int)MaxTokens, 0, 2_000_000),

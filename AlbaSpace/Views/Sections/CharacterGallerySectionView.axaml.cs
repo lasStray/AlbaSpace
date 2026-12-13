@@ -40,10 +40,12 @@ public partial class CharacterGallerySectionView : UserControl
 
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(MainWindowViewModel.IsSectionPanelOpen))
+        if (e.PropertyName is not (nameof(MainWindowViewModel.IsSectionPanelOpen)
+            or nameof(MainWindowViewModel.IsSectionCharacters)
+            or nameof(MainWindowViewModel.ActiveRailSection)))
             return;
 
-        if (_subscribedVm?.IsSectionPanelOpen == true)
+        if (_subscribedVm?.IsSectionPanelOpen == true && _subscribedVm.IsSectionCharacters)
             StartCharacterMarquee();
         else
             StopCharacterMarquee();
@@ -51,7 +53,7 @@ public partial class CharacterGallerySectionView : UserControl
 
     private void StartCharacterMarquee()
     {
-        if (_subscribedVm?.IsSectionPanelOpen != true)
+        if (_subscribedVm?.IsSectionPanelOpen != true || !_subscribedVm.IsSectionCharacters)
             return;
 
         var loopWidth = _subscribedVm.CharacterMarqueeLoopWidth;

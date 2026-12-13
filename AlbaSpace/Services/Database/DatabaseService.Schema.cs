@@ -17,6 +17,7 @@ public partial class DatabaseService
     {
         await using var connection = await OpenConnectionAsync();
 
+        await connection.ExecuteAsync("PRAGMA journal_mode = WAL;");
         await connection.ExecuteAsync("""
             CREATE TABLE IF NOT EXISTS Chats (
                 Id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -32,9 +33,9 @@ public partial class DatabaseService
             CREATE TABLE IF NOT EXISTS GenerationPresets (
                 Id INTEGER PRIMARY KEY AUTOINCREMENT,
                 Name TEXT NOT NULL UNIQUE,
-                Temperature REAL NOT NULL,
-                MaxTokens INTEGER NOT NULL,
-                MaxContextTokens INTEGER NOT NULL,
+                Temperature REAL NOT NULL DEFAULT 0.60,
+                MaxTokens INTEGER NOT NULL DEFAULT 8192,
+                MaxContextTokens INTEGER NOT NULL DEFAULT 200000,
                 EnableMediaSending INTEGER NOT NULL,
                 AllowModelMedia INTEGER NOT NULL,
                 EnableHtmlGeneration INTEGER NOT NULL,
@@ -89,9 +90,9 @@ public partial class DatabaseService
         await connection.ExecuteAsync("""
             CREATE TABLE IF NOT EXISTS GenerationSettings (
                 Id INTEGER PRIMARY KEY,
-                Temperature REAL NOT NULL,
-                MaxTokens INTEGER NOT NULL,
-                MaxContextTokens INTEGER NOT NULL DEFAULT 8192,
+                Temperature REAL NOT NULL DEFAULT 0.60,
+                MaxTokens INTEGER NOT NULL DEFAULT 8192,
+                MaxContextTokens INTEGER NOT NULL DEFAULT 200000,
                 EnableMediaSending INTEGER NOT NULL DEFAULT 1,
                 AllowModelMedia INTEGER NOT NULL DEFAULT 0,
                 EnableHtmlGeneration INTEGER NOT NULL DEFAULT 0,
@@ -356,7 +357,7 @@ public partial class DatabaseService
                 INSERT INTO GenerationSettings
                     (Id, Temperature, MaxTokens, MaxContextTokens, EnableMediaSending, AllowModelMedia,
                      EnableHtmlGeneration, HtmlAggressiveness, HtmlGenerationMode, SystemPrompt, UserAvatarPath)
-                VALUES (1, 0.9, 512, 8192, 1, 0, 0, 10, 'Минимум', '', '');
+                VALUES (1, 0.60, 8192, 200000, 1, 0, 0, 50, 'Минимум', '', '');
                 """);
         }
 

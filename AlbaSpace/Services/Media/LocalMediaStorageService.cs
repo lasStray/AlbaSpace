@@ -7,14 +7,17 @@ namespace AlbaSpace.Services;
 /// <summary>Загрузка и локальное копирование изображений аватаров пользователей и персонажей.</summary>
 public static class LocalMediaStorageService
 {
-    public static Bitmap? TryLoadBitmap(string? path)
+    public static Bitmap? TryLoadBitmap(string? path, int maxDecodeWidth = 512)
     {
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
             return null;
 
         try
         {
-            return new Bitmap(path);
+            using var stream = File.OpenRead(path);
+            return maxDecodeWidth > 0
+                ? Bitmap.DecodeToWidth(stream, maxDecodeWidth)
+                : new Bitmap(stream);
         }
         catch
         {

@@ -16,3 +16,4 @@ public enum PromptSearchScope
 
 public sealed record PromptRoleOption(PromptItemRole Role, string Label);
 public sealed record PromptGroupModeOption(PromptGroupMode Mode, string Label);
+public sealed record PromptInjectionPositionOption(int Position, string Label);

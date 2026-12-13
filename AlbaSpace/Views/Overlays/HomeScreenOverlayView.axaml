@@ -4,6 +4,7 @@
              xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
              x:Class="AlbaSpace.Views.Overlays.HomeScreenOverlayView"
              x:DataType="vm:MainWindowViewModel"
+             ClipToBounds="True"
              Focusable="True">
     <UserControl.Styles>
         <!-- Карточка недавнего персонажа (176x194, PlayStation-фокус и hover) -->
@@ -12,7 +13,7 @@
             <Setter Property="Height" Value="194"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Background" Value="#C7172831"/>
+            <Setter Property="Background" Value="#CC172831"/>
             <Setter Property="BorderBrush" Value="#9936515C"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="16"/>
@@ -20,7 +21,7 @@
             <Setter Property="RenderTransform" Value="scale(1) translateY(0px)"/>
             <Setter Property="Transitions">
                 <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CubicEaseOut"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut"/>
                 </Transitions>
             </Setter>
             <Setter Property="Template">
@@ -30,14 +31,7 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="{TemplateBinding CornerRadius}"
-                            BoxShadow="0 5 12 0 #38000000"
                             ClipToBounds="False">
-                        <Border.Transitions>
-                            <Transitions>
-                                <BrushTransition Property="Background" Duration="0:0:0.18"/>
-                                <BrushTransition Property="BorderBrush" Duration="0:0:0.18"/>
-                            </Transitions>
-                        </Border.Transitions>
                         <ContentPresenter Content="{TemplateBinding Content}"
                                           HorizontalAlignment="Stretch"
                                           VerticalAlignment="Stretch"/>
@@ -49,22 +43,14 @@
         <Style Selector="Button.homeCharCard.active">
             <Setter Property="Background" Value="#F0203A43"/>
             <Setter Property="BorderBrush" Value="#EB8CCBD5"/>
-            <Setter Property="BorderThickness" Value="1.4"/>
-        </Style>
-
-        <Style Selector="Button.homeCharCard.active /template/ Border#CardBorder">
-            <Setter Property="BoxShadow" Value="0 7 16 0 #52000000"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
         </Style>
 
         <Style Selector="Button.homeCharCard:pointerover">
-            <Setter Property="Background" Value="#F0203A43"/>
-            <Setter Property="BorderBrush" Value="#EB8CCBD5"/>
-            <Setter Property="BorderThickness" Value="1.4"/>
+            <Setter Property="Background" Value="#F221404A"/>
+            <Setter Property="BorderBrush" Value="#F28CCBD5"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
             <Setter Property="RenderTransform" Value="scale(1.05) translateY(-4px)"/>
-        </Style>
-
-        <Style Selector="Button.homeCharCard:pointerover /template/ Border#CardBorder">
-            <Setter Property="BoxShadow" Value="0 10 22 0 #5C000000"/>
         </Style>
 
         <Style Selector="Button.homeCharCard:pressed">
@@ -83,21 +69,22 @@
             <Setter Property="BorderBrush" Value="#BF77B8C4"/>
         </Style>
 
-        <!-- Карточка быстрого доступа (329x140 -> 360x152 при наведении, строго по макету и CSS) -->
+        <!-- Карточка быстрого доступа (масштабирование через RenderTransform без пересчёта макета) -->
         <Style Selector="Button.homeActionCard">
             <Setter Property="Width" Value="329"/>
             <Setter Property="Height" Value="140"/>
             <Setter Property="Padding" Value="20,18,18,18"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Background" Value="#D617272F"/>
+            <Setter Property="Background" Value="#DB17272F"/>
             <Setter Property="BorderBrush" Value="#AD36515C"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="18"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="RenderTransformOrigin" Value="50%,50%"/>
+            <Setter Property="RenderTransform" Value="scale(1)"/>
             <Setter Property="Transitions">
                 <Transitions>
-                    <DoubleTransition Property="Width" Duration="0:0:0.22" Easing="CubicEaseOut"/>
-                    <DoubleTransition Property="Height" Duration="0:0:0.22" Easing="CubicEaseOut"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut"/>
                 </Transitions>
             </Setter>
             <Setter Property="Template">
@@ -107,14 +94,7 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="{TemplateBinding CornerRadius}"
-                            Padding="{TemplateBinding Padding}"
-                            BoxShadow="0 5 12 0 #33000000">
-                        <Border.Transitions>
-                            <Transitions>
-                                <BrushTransition Property="Background" Duration="0:0:0.18"/>
-                                <BrushTransition Property="BorderBrush" Duration="0:0:0.18"/>
-                            </Transitions>
-                        </Border.Transitions>
+                            Padding="{TemplateBinding Padding}">
                         <ContentPresenter Content="{TemplateBinding Content}"
                                           HorizontalAlignment="Center"
                                           VerticalAlignment="Center"/>
@@ -123,33 +103,22 @@
             </Setter>
         </Style>
 
-        <!-- Первая кнопка «Быстрый чат» выделена по умолчанию (State=Default из CSS) -->
+        <!-- Первая кнопка «Быстрый чат» выделена по умолчанию -->
         <Style Selector="Button.homeActionCard.primary">
             <Setter Property="Background" Value="#F5203C45"/>
             <Setter Property="BorderBrush" Value="#F28CCBD5"/>
             <Setter Property="BorderThickness" Value="1.5"/>
         </Style>
 
-        <Style Selector="Button.homeActionCard.primary /template/ Border#ActionBorder">
-            <Setter Property="BoxShadow" Value="0 5 12 0 #47000000"/>
-        </Style>
-
-        <!-- State=Hover для всех 4 кнопок карусели: 360x152, rgba(33,69,79,0.98), border 1.6px -->
         <Style Selector="Button.homeActionCard:pointerover">
-            <Setter Property="Width" Value="360"/>
-            <Setter Property="Height" Value="152"/>
             <Setter Property="Background" Value="#FA21454F"/>
-            <Setter Property="BorderBrush" Value="#F28CCBD5"/>
+            <Setter Property="BorderBrush" Value="#F58CCBD5"/>
             <Setter Property="BorderThickness" Value="1.6"/>
-        </Style>
-
-        <Style Selector="Button.homeActionCard:pointerover /template/ Border#ActionBorder">
-            <Setter Property="BoxShadow" Value="0 8 18 0 #57000000"/>
+            <Setter Property="RenderTransform" Value="scale(1.065)"/>
         </Style>
 
         <Style Selector="Button.homeActionCard:pressed">
-            <Setter Property="Width" Value="352"/>
-            <Setter Property="Height" Value="148"/>
+            <Setter Property="RenderTransform" Value="scale(1.02)"/>
         </Style>
 
         <!-- Контейнер иконки внутри кнопки быстрого доступа -->
@@ -181,14 +150,7 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="{TemplateBinding CornerRadius}"
-                            Padding="{TemplateBinding Padding}"
-                            BoxShadow="0 4 10 0 #47000000">
-                        <Border.Transitions>
-                            <Transitions>
-                                <BrushTransition Property="Background" Duration="0:0:0.16"/>
-                                <BrushTransition Property="BorderBrush" Duration="0:0:0.16"/>
-                            </Transitions>
-                        </Border.Transitions>
+                            Padding="{TemplateBinding Padding}">
                         <ContentPresenter Content="{TemplateBinding Content}"
                                           HorizontalAlignment="Center"
                                           VerticalAlignment="Center"/>
@@ -235,73 +197,76 @@
             <TranslateTransform X="0" Y="0"/>
         </Grid.RenderTransform>
 
-        <!-- 1. Базовый вертикальный градиент (#0E171F 0% -> #13242E 55% -> #09121A 100%) -->
-        <Border>
-            <Border.Background>
-                <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
-                    <GradientStop Color="#0E171F" Offset="0"/>
-                    <GradientStop Color="#13242E" Offset="0.55"/>
-                    <GradientStop Color="#09121A" Offset="1"/>
-                </LinearGradientBrush>
-            </Border.Background>
-        </Border>
+        <Panel x:Name="HomeLiveLayer">
+            <!-- Статический фон (градиент + SVG + обои + орбиты + звёзды) -->
+            <Panel x:Name="HomeBackdropHost" IsHitTestVisible="False">
+                <!-- 1. Базовый вертикальный градиент (#0E171F 0% -> #13242E 55% -> #09121A 100%) -->
+                <Border>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                            <GradientStop Color="#0E171F" Offset="0"/>
+                            <GradientStop Color="#13242E" Offset="0.55"/>
+                            <GradientStop Color="#09121A" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
 
-        <!-- 2. Atmosphere · mist garden (opacity 0.28) -->
-        <svg:Svg Path="avares://AlbaSpace/Assets/home-mist-garden.svg"
-                 Stretch="UniformToFill"
-                 Opacity="0.28"
-                 IsHitTestVisible="False"/>
+                <!-- 2. Atmosphere · mist garden (прозрачность 0.28 запечена прямо в SVG, без SaveLayer) -->
+                <svg:Svg Path="avares://AlbaSpace/Assets/home-mist-garden.svg"
+                         Stretch="UniformToFill"
+                         IsHitTestVisible="False"/>
 
-        <!-- Пользовательский фон (если выбран в настройках — мягко вплетается под вуалью) -->
-        <Image Source="{Binding BackgroundBitmap}"
-               Stretch="UniformToFill"
-               Opacity="0.24"
-               IsVisible="{Binding HasBackgroundImage}"
-               IsHitTestVisible="False"/>
+                    <!-- Пользовательский фон (если выбран в настройках — мягко вплетается под вуалью) -->
+                    <Image Source="{Binding BackgroundBitmap}"
+                           Stretch="UniformToFill"
+                           Opacity="0.24"
+                           IsVisible="{Binding HasBackgroundImage}"
+                           IsHitTestVisible="False"/>
 
-        <!-- 3. Deep teal veil rgba(11, 21, 28, 0.42) -->
-        <Border Background="#6B0B151C" IsHitTestVisible="False"/>
+                    <!-- 3. Deep teal veil rgba(11, 21, 28, 0.42) -->
+                    <Border Background="#6B0B151C" IsHitTestVisible="False"/>
 
-        <!-- 4. Орбитальные кольца и 11 звёздных искр (строгие координаты 1920x1080) -->
-        <Viewbox Stretch="UniformToFill" IsHitTestVisible="False">
-            <Canvas Width="1920" Height="1080" ClipToBounds="True">
-                <!-- Orbital ring · outer (1370x1370, left 275, top -330) -->
-                <Ellipse Width="1370"
-                         Height="1370"
-                         Canvas.Left="275"
-                         Canvas.Top="-330"
-                         Stroke="#1F8CCBD5"
-                         StrokeThickness="1"/>
+                    <!-- 4. Орбитальные кольца и 11 звёздных искр (строгие координаты 1920x1080) -->
+                    <Viewbox Stretch="UniformToFill" IsHitTestVisible="False">
+                        <Canvas Width="1920" Height="1080" ClipToBounds="True">
+                            <!-- Orbital ring · outer (1370x1370, left 275, top -330) -->
+                            <Ellipse Width="1370"
+                                     Height="1370"
+                                     Canvas.Left="275"
+                                     Canvas.Top="-330"
+                                     Stroke="#1F8CCBD5"
+                                     StrokeThickness="1"/>
 
-                <!-- Orbital ring · inner (880x880, left 520, top -185) -->
-                <Ellipse Width="880"
-                         Height="880"
-                         Canvas.Left="520"
-                         Canvas.Top="-185"
-                         Stroke="#178CCBD5"
-                         StrokeThickness="1"/>
+                            <!-- Orbital ring · inner (880x880, left 520, top -185) -->
+                            <Ellipse Width="880"
+                                     Height="880"
+                                     Canvas.Left="520"
+                                     Canvas.Top="-185"
+                                     Stroke="#178CCBD5"
+                                     StrokeThickness="1"/>
 
-                <!-- Star specks 1..11 (exact CSS coordinates, sizes and rgba colors) -->
-                <Ellipse Width="3" Height="3" Canvas.Left="230" Canvas.Top="250" Fill="#599DDCE3"/>
-                <Ellipse Width="2" Height="2" Canvas.Left="330" Canvas.Top="580" Fill="#599DDCE3"/>
-                <Ellipse Width="2" Height="2" Canvas.Left="470" Canvas.Top="180" Fill="#73D3A76B"/>
-                <Ellipse Width="2" Height="2" Canvas.Left="1415" Canvas.Top="255" Fill="#599DDCE3"/>
-                <Ellipse Width="3" Height="3" Canvas.Left="1590" Canvas.Top="585" Fill="#73D3A76B"/>
-                <Ellipse Width="2" Height="2" Canvas.Left="1680" Canvas.Top="360" Fill="#599DDCE3"/>
-                <Ellipse Width="2" Height="2" Canvas.Left="1280" Canvas.Top="720" Fill="#599DDCE3"/>
-                <Ellipse Width="2" Height="2" Canvas.Left="620" Canvas.Top="840" Fill="#73D3A76B"/>
-                <Ellipse Width="3" Height="3" Canvas.Left="1180" Canvas.Top="190" Fill="#599DDCE3"/>
-                <Ellipse Width="2" Height="2" Canvas.Left="970" Canvas.Top="885" Fill="#599DDCE3"/>
-                <Ellipse Width="2" Height="2" Canvas.Left="1530" Canvas.Top="790" Fill="#599DDCE3"/>
-            </Canvas>
-        </Viewbox>
+                            <!-- Star specks 1..11 (exact CSS coordinates, sizes and rgba colors) -->
+                            <Ellipse Width="3" Height="3" Canvas.Left="230" Canvas.Top="250" Fill="#599DDCE3"/>
+                            <Ellipse Width="2" Height="2" Canvas.Left="330" Canvas.Top="580" Fill="#599DDCE3"/>
+                            <Ellipse Width="2" Height="2" Canvas.Left="470" Canvas.Top="180" Fill="#73D3A76B"/>
+                            <Ellipse Width="2" Height="2" Canvas.Left="1415" Canvas.Top="255" Fill="#599DDCE3"/>
+                            <Ellipse Width="3" Height="3" Canvas.Left="1590" Canvas.Top="585" Fill="#73D3A76B"/>
+                            <Ellipse Width="2" Height="2" Canvas.Left="1680" Canvas.Top="360" Fill="#599DDCE3"/>
+                            <Ellipse Width="2" Height="2" Canvas.Left="1280" Canvas.Top="720" Fill="#599DDCE3"/>
+                            <Ellipse Width="2" Height="2" Canvas.Left="620" Canvas.Top="840" Fill="#73D3A76B"/>
+                            <Ellipse Width="3" Height="3" Canvas.Left="1180" Canvas.Top="190" Fill="#599DDCE3"/>
+                            <Ellipse Width="2" Height="2" Canvas.Left="970" Canvas.Top="885" Fill="#599DDCE3"/>
+                            <Ellipse Width="2" Height="2" Canvas.Left="1530" Canvas.Top="790" Fill="#599DDCE3"/>
+                        </Canvas>
+                    </Viewbox>
+            </Panel>
 
-        <!-- 5. Центральная композиция 1920x1080 (1:1 на Full HD, пропорционально сжимается на малых экранах) -->
-        <Viewbox Stretch="Uniform"
-                 StretchDirection="DownOnly"
-                 HorizontalAlignment="Center"
-                 VerticalAlignment="Center">
-            <Canvas Width="1920" Height="1080">
+            <!-- 5. Центральная композиция 1920x1080 (1:1 на Full HD, пропорционально сжимается на малых экранах) -->
+            <Viewbox Stretch="Uniform"
+                     StretchDirection="DownOnly"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center">
+                <Canvas Width="1920" Height="1080">
 
                 <!-- BRAND ZONE (top: 96px, height: 196px, centered, gap: 16px) -->
                 <StackPanel Canvas.Left="0"
@@ -707,5 +672,6 @@
                            VerticalAlignment="Center"/>
             </StackPanel>
         </Button>
+        </Panel>
     </Grid>
 </UserControl>

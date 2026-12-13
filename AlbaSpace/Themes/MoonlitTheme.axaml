@@ -8,12 +8,6 @@
     <Style Selector="Button">
         <Setter Property="Foreground" Value="{DynamicResource Theme.ForegroundBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderBrush}"/>
-        <Setter Property="Transitions">
-            <Transitions>
-                <BrushTransition Property="Background" Duration="0:0:0.14"/>
-                <BrushTransition Property="BorderBrush" Duration="0:0:0.14"/>
-            </Transitions>
-        </Setter>
     </Style>
     <Style Selector="Button:pointerover /template/ ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource Theme.HoverBrush}"/>
@@ -51,12 +45,6 @@
         <Setter Property="BorderThickness" Value="{DynamicResource Theme.HairlineThickness}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderBrush}"/>
         <Setter Property="CornerRadius" Value="{DynamicResource Theme.BorderRadius}"/>
-        <Setter Property="Transitions">
-            <Transitions>
-                <BrushTransition Property="Background" Duration="0:0:0.14"/>
-                <BrushTransition Property="BorderBrush" Duration="0:0:0.14"/>
-            </Transitions>
-        </Setter>
     </Style>
     <Style Selector="TextBox:focus">
         <Setter Property="BorderBrush" Value="{DynamicResource Theme.FocusBrush}"/>
@@ -110,7 +98,6 @@
         <Setter Property="Background" Value="{DynamicResource Theme.SurfaceBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderBrush}"/>
         <Setter Property="CornerRadius" Value="{DynamicResource Theme.BorderRadius}"/>
-        <Setter Property="BoxShadow" Value="{DynamicResource Theme.Shadow}"/>
     </Style>
     <Style Selector="Border.themeBadge">
         <Setter Property="Background" Value="{DynamicResource Theme.AccentSoftBrush}"/>
@@ -183,7 +170,7 @@
         <Setter Property="Background" Value="{DynamicResource Theme.SurfaceRaisedBrush}"/>
     </Style>
     <Style Selector="Border.inspCard, Border.chatItem, Border.galleryCard">
-        <Setter Property="BoxShadow" Value="0 4 18 0 #26000000"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderBrush}"/>
     </Style>
     <Style Selector="TextBox.modern:focus /template/ Border#PART_BorderElement, TextBox.inspectorBox:focus /template/ Border#PART_BorderElement">
         <Setter Property="BorderBrush" Value="{DynamicResource Theme.FocusBrush}"/>

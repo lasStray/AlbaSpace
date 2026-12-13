@@ -405,7 +405,12 @@ public partial class MainWindowViewModel : ViewModelBase
     partial void OnCharacterAvatarBitmapChanged(Bitmap? value) => OnPropertyChanged(nameof(HasCharacterAvatar));
     partial void OnUserAvatarBitmapChanged(Bitmap? value) => OnPropertyChanged(nameof(HasUserAvatar));
     partial void OnChatAvatarPreviewBitmapChanged(Bitmap? value) => OnPropertyChanged(nameof(HasChatAvatarPreview));
-    partial void OnBackgroundBitmapChanged(Bitmap? value) => OnPropertyChanged(nameof(HasBackgroundImage));
+    partial void OnBackgroundBitmapChanged(Bitmap? value)
+    {
+        OnPropertyChanged(nameof(HasBackgroundImage));
+        if (Avalonia.Application.Current is { } app)
+            AlbaSpace.Themes.ThemeManager.SetSurfaceTransparency(app, value is not null);
+    }
 
     public void ToggleChatAvatarPreview(Bitmap? bitmap)
     {

@@ -14,29 +14,44 @@ namespace AlbaSpace.Views.Overlays;
 
 /// <summary>
 /// Полноэкранный стартовый экран AlbaSpace (PlayStation-стиль):
-/// открывается при запуске, поддерживает плавное интерактивное сползание вверх
-/// (колесом мыши или перетягиванием с возможностью придержать на середине)
-/// и кинематографический glide-переход в рабочее пространство.
+/// VSync-синхронизированная физика скольжения/перетягивания без отключения живой верстки.
 /// </summary>
 public partial class HomeScreenOverlayView : UserControl
 {
-    private const double ProgrammaticSlideDurationMs = 800.0;
+    private const double ProgrammaticSlideDurationMs = 520.0;
+    private const double DefaultSpringOmega = 14.0;
+    private const double GlideSpringOmega = 11.5;
+    private const double TopAutoDismissRatio = 0.82;
+    private const double DragAutoDismissRatio = 0.72;
+
     private MainWindowViewModel? _vm;
 
-    private DispatcherTimer? _animTimer;
-    private readonly Stopwatch _animStopwatch = new();
-    private double _lastElapsedSeconds;
+    private DispatcherTimer? _fallbackTimer;
+    private int _frameGeneration;
+    private bool _isLoopRunning;
+    private bool _awaitingClockAnchor;
+    private bool _hasLastFrameTime;
+    private TimeSpan _animStartTime;
+    private TimeSpan _lastFrameTime;
+
     private double _animFromY;
     private double _animToY;
     private double _currentY;
     private double _targetY;
+    private double _velocityY;
+    private double _springOmega = DefaultSpringOmega;
     private bool _initialized;
 
     private bool _isDragging;
     private Point _dragStartPoint;
     private double _dragStartCurtainY;
+    private double _dragTargetY;
+    private double _lastDragSampleY;
+    private double _lastDragSampleSeconds;
+    private double _dragVelocityY;
+    private readonly Stopwatch _dragClock = new();
 
-    private enum AnimMode { None, Programmatic, Spring }
+    private enum AnimMode { None, Programmatic, Spring, Dragging }
     private AnimMode _currentMode = AnimMode.None;
 
     private TranslateTransform? _curtainTransform;
@@ -60,6 +75,7 @@ public partial class HomeScreenOverlayView : UserControl
         DataContextChanged += OnDataContextChanged;
         AttachedToVisualTree += OnAttached;
         DetachedFromVisualTree += OnDetached;
+        SizeChanged += OnOverlaySizeChanged;
     }
 
     private void OnAttached(object? sender, VisualTreeAttachmentEventArgs e)
@@ -74,7 +90,7 @@ public partial class HomeScreenOverlayView : UserControl
 
     private void OnDetached(object? sender, VisualTreeAttachmentEventArgs e)
     {
-        StopAnimationTimer();
+        StopAnimationLoop();
     }
 
     private void OnDataContextChanged(object? sender, EventArgs e)
@@ -84,6 +100,30 @@ public partial class HomeScreenOverlayView : UserControl
         {
             _initialized = true;
             ApplyInstantState(_vm.IsStartPageActive);
+        }
+    }
+
+    private void OnOverlaySizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        if (_currentMode != AnimMode.None)
+            return;
+
+        var distance = GetSlideDistance();
+        if (_vm is not null && !_vm.IsStartPageActive)
+        {
+            _currentY = -distance;
+            _targetY = -distance;
+            CurtainTransform.Y = _currentY;
+            UpdateCurtainVisuals(_currentY, distance);
+            return;
+        }
+
+        if (_currentY < 0 || _targetY < 0)
+        {
+            _currentY = Math.Clamp(_currentY, -distance, 0);
+            _targetY = Math.Clamp(_targetY, -distance, 0);
+            CurtainTransform.Y = _currentY;
+            UpdateCurtainVisuals(_currentY, distance);
         }
     }
 
@@ -100,24 +140,25 @@ public partial class HomeScreenOverlayView : UserControl
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(MainWindowViewModel.IsStartPageActive) || _vm is null)
-            return;
+        if (_vm is null) return;
 
-        AnimateCurtain(_vm.IsStartPageActive);
+        if (e.PropertyName == nameof(MainWindowViewModel.IsStartPageActive))
+            AnimateCurtain(_vm.IsStartPageActive);
     }
 
     private double GetSlideDistance()
     {
         var h = Bounds.Height;
-        if (h < 200 && TopLevel.GetTopLevel(this) is Window win && win.ClientSize.Height > 200)
+        if (h < 16 && TopLevel.GetTopLevel(this) is Window win && win.ClientSize.Height >= 16)
             h = win.ClientSize.Height;
-        return Math.Max(h, 1080);
+        return h >= 16 ? Math.Ceiling(h) : 900.0;
     }
 
     private void ApplyInstantState(bool visible)
     {
-        StopAnimationTimer();
+        StopAnimationLoop();
         _isDragging = false;
+        _velocityY = 0;
         var distance = GetSlideDistance();
         _currentY = visible ? 0 : -distance;
         _targetY = _currentY;
@@ -127,35 +168,23 @@ public partial class HomeScreenOverlayView : UserControl
 
     private void UpdateCurtainVisuals(double currentY, double distance)
     {
-        var progress = Math.Clamp(-currentY / distance, 0.0, 1.0);
-
-        // При удержании на середине (0% - 82%) шторка остаётся на 100% плотной и чёткой.
-        // Мягкое растворение происходит только на последних 18% перед полным уходом.
-        if (progress <= 0.82)
-        {
+        if (Math.Abs(HomeCurtainRoot.Opacity - 1.0) > 0.001)
             HomeCurtainRoot.Opacity = 1.0;
-        }
-        else
-        {
-            HomeCurtainRoot.Opacity = Math.Max(0.0, 1.0 - (progress - 0.82) / 0.18);
-        }
 
-        if (progress >= 0.999)
-        {
-            IsVisible = false;
-            IsHitTestVisible = false;
-        }
-        else
-        {
-            IsVisible = true;
-            IsHitTestVisible = true;
-        }
+        var isHidden = _currentMode == AnimMode.None && currentY <= -distance + 0.5;
+        var shouldBeVisible = !isHidden;
+
+        if (IsVisible != shouldBeVisible)
+            IsVisible = shouldBeVisible;
+        if (IsHitTestVisible != shouldBeVisible)
+            IsHitTestVisible = shouldBeVisible;
     }
 
     private void AnimateCurtain(bool show)
     {
         var distance = GetSlideDistance();
-        StopAnimationTimer();
+        var preservedVelocity = _velocityY;
+        StopAnimationLoop();
         _isDragging = false;
 
         if (show)
@@ -164,115 +193,289 @@ public partial class HomeScreenOverlayView : UserControl
             {
                 _currentY = -distance;
                 CurtainTransform.Y = _currentY;
-                HomeCurtainRoot.Opacity = 0.95;
+                preservedVelocity = 0;
             }
-            IsVisible = true;
-            IsHitTestVisible = true;
-            _animFromY = CurtainTransform.Y;
+
+            if (!IsVisible) IsVisible = true;
+            if (!IsHitTestVisible) IsHitTestVisible = true;
+            if (Math.Abs(HomeCurtainRoot.Opacity - 1.0) > 0.001) HomeCurtainRoot.Opacity = 1.0;
+
+            _animFromY = _currentY;
             _animToY = 0;
             _targetY = 0;
         }
         else
         {
             if (!IsVisible) return;
-            _animFromY = CurtainTransform.Y;
+            _animFromY = _currentY;
             _animToY = -distance;
             _targetY = -distance;
         }
 
-        _animStopwatch.Restart();
+        if (Math.Abs(_animFromY - _animToY) < 0.5)
+        {
+            _currentY = _animToY;
+            _targetY = _animToY;
+            _velocityY = 0;
+            CurtainTransform.Y = _currentY;
+            UpdateCurtainVisuals(_currentY, distance);
+            return;
+        }
+
+        // Если пользователь уже тянул/крутил вверх с заметной скоростью — мягко подхватываем инерцию без рывка и обратного отскока
+        if (!show && preservedVelocity < -80.0)
+        {
+            _velocityY = Math.Clamp(preservedVelocity, -1400.0, -120.0);
+            _springOmega = GlideSpringOmega;
+            _currentMode = AnimMode.Spring;
+            _awaitingClockAnchor = true;
+            _hasLastFrameTime = false;
+            EnsureAnimationLoop();
+            return;
+        }
+
+        if (show && preservedVelocity > 80.0)
+        {
+            _velocityY = Math.Clamp(preservedVelocity, 120.0, 1400.0);
+            _springOmega = GlideSpringOmega;
+            _currentMode = AnimMode.Spring;
+            _awaitingClockAnchor = true;
+            _hasLastFrameTime = false;
+            EnsureAnimationLoop();
+            return;
+        }
+
+        _velocityY = 0;
         _currentMode = AnimMode.Programmatic;
-        EnsureAnimationTimer();
+        _awaitingClockAnchor = true;
+        _hasLastFrameTime = false;
+        EnsureAnimationLoop();
     }
 
-    private void StartSpringAnimation()
+    private void StartOrContinueSpring(double omega = DefaultSpringOmega)
     {
+        _springOmega = omega;
+        if (_currentMode == AnimMode.Spring && _isLoopRunning)
+            return;
+
         _currentMode = AnimMode.Spring;
-        _animStopwatch.Restart();
-        _lastElapsedSeconds = 0;
-        EnsureAnimationTimer();
+        _awaitingClockAnchor = true;
+        _hasLastFrameTime = false;
+        EnsureAnimationLoop();
     }
 
-    private void EnsureAnimationTimer()
+    private void EnsureAnimationLoop()
     {
-        if (_animTimer is null)
-        {
-            _animTimer = new DispatcherTimer
-            {
-                Interval = TimeSpan.FromMilliseconds(10)
-            };
-            _animTimer.Tick += OnAnimationTick;
-            _animTimer.Start();
-        }
+        if (_isLoopRunning)
+            return;
+
+        _isLoopRunning = true;
+        ScheduleNextFrame(_frameGeneration);
     }
 
-    private void StopAnimationTimer()
+    private void StopAnimationLoop()
     {
-        if (_animTimer is not null)
-        {
-            _animTimer.Stop();
-            _animTimer.Tick -= OnAnimationTick;
-            _animTimer = null;
-        }
+        _frameGeneration++;
+        _isLoopRunning = false;
+        _awaitingClockAnchor = false;
+        _hasLastFrameTime = false;
         _currentMode = AnimMode.None;
+
+        if (_fallbackTimer is not null)
+        {
+            _fallbackTimer.Stop();
+            _fallbackTimer = null;
+        }
     }
 
-    private void OnAnimationTick(object? sender, EventArgs e)
+    private void ScheduleNextFrame(int expectedGeneration)
     {
+        if (!_isLoopRunning || expectedGeneration != _frameGeneration)
+            return;
+
+        var topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel is not null)
+        {
+            topLevel.RequestAnimationFrame(frameTime => OnVSyncFrame(frameTime, expectedGeneration));
+            return;
+        }
+
+        if (_fallbackTimer is null)
+        {
+            _fallbackTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromMilliseconds(16)
+            };
+            _fallbackTimer.Tick += (_, _) =>
+            {
+                if (!_isLoopRunning)
+                {
+                    _fallbackTimer?.Stop();
+                    _fallbackTimer = null;
+                    return;
+                }
+                var now = TimeSpan.FromTicks((long)(Stopwatch.GetTimestamp() * (TimeSpan.TicksPerSecond / (double)Stopwatch.Frequency)));
+                OnVSyncFrame(now, _frameGeneration);
+            };
+            _fallbackTimer.Start();
+        }
+    }
+
+    private void OnVSyncFrame(TimeSpan frameTime, int generation)
+    {
+        if (!_isLoopRunning || generation != _frameGeneration || _currentMode == AnimMode.None)
+            return;
+
+        double dt;
+        if (_awaitingClockAnchor)
+        {
+            _awaitingClockAnchor = false;
+            _animStartTime = frameTime;
+            _lastFrameTime = frameTime;
+            _hasLastFrameTime = true;
+
+            if (_currentMode == AnimMode.Programmatic)
+            {
+                ScheduleNextFrame(generation);
+                return;
+            }
+
+            dt = 1.0 / 60.0;
+        }
+        else
+        {
+            dt = _hasLastFrameTime ? (frameTime - _lastFrameTime).TotalSeconds : (1.0 / 60.0);
+            _lastFrameTime = frameTime;
+            _hasLastFrameTime = true;
+            dt = Math.Clamp(dt, 0.001, 0.033);
+        }
+
         var distance = GetSlideDistance();
 
         if (_currentMode == AnimMode.Programmatic)
         {
-            var elapsedMs = _animStopwatch.Elapsed.TotalMilliseconds;
+            var elapsedMs = (frameTime - _animStartTime).TotalMilliseconds;
             var t = Math.Clamp(elapsedMs / ProgrammaticSlideDurationMs, 0.0, 1.0);
-
-            // Мягкая и плавная Quartic-кривая (QuarticEaseOut)
-            var inv = 1.0 - t;
-            var eased = 1.0 - inv * inv * inv * inv;
+            var eased = EvalSmoothGlideCubicBezier(t);
+            var prevY = _currentY;
             _currentY = _animFromY + (_animToY - _animFromY) * eased;
+            _velocityY = dt > 0 ? (_currentY - prevY) / dt : 0;
 
             CurtainTransform.Y = _currentY;
-            UpdateCurtainVisuals(_currentY, distance);
 
             if (t >= 1.0)
             {
-                StopAnimationTimer();
                 _currentY = _animToY;
                 _targetY = _animToY;
+                _velocityY = 0;
                 CurtainTransform.Y = _currentY;
+                StopAnimationLoop();
                 UpdateCurtainVisuals(_currentY, distance);
+                return;
             }
+
+            UpdateCurtainVisuals(_currentY, distance);
+            ScheduleNextFrame(generation);
+            return;
         }
-        else if (_currentMode == AnimMode.Spring)
+
+        if (_currentMode == AnimMode.Dragging)
         {
-            var currentElapsedSeconds = _animStopwatch.Elapsed.TotalSeconds;
-            var dt = currentElapsedSeconds - _lastElapsedSeconds;
-            _lastElapsedSeconds = currentElapsedSeconds;
+            var followFactor = 1.0 - Math.Exp(-dt * 55.0);
+            _currentY += (_dragTargetY - _currentY) * followFactor;
+            if (Math.Abs(_dragTargetY - _currentY) < 0.25)
+                _currentY = _dragTargetY;
 
-            dt = Math.Clamp(dt, 0.001, 0.05);
+            CurtainTransform.Y = _currentY;
+            UpdateCurtainVisuals(_currentY, distance);
+            ScheduleNextFrame(generation);
+            return;
+        }
 
-            // Плавное бархатистое экспоненциальное сглаживание (lambda = 5.5 для роскошного скольжения)
-            var factor = 1.0 - Math.Exp(-dt * 5.5);
-            _currentY += (_targetY - _currentY) * factor;
+        if (_currentMode == AnimMode.Spring)
+        {
+            const double maxStep = 0.008;
+            var remaining = dt;
+            var stiffness = _springOmega * _springOmega;
+            var damping = 2.0 * _springOmega;
 
-            if (Math.Abs(_currentY - _targetY) < 0.6)
+            while (remaining > 0)
+            {
+                var h = Math.Min(remaining, maxStep);
+                var displacement = _currentY - _targetY;
+                var accel = -stiffness * displacement - damping * _velocityY;
+                _velocityY += accel * h;
+                _currentY += _velocityY * h;
+                remaining -= h;
+            }
+
+            if (_currentY > 0)
+            {
+                _currentY = 0;
+                if (_velocityY > 0) _velocityY = 0;
+            }
+            else if (_currentY < -distance)
+            {
+                _currentY = -distance;
+                if (_velocityY < 0) _velocityY = 0;
+            }
+
+            var settled = Math.Abs(_currentY - _targetY) < 0.35 && Math.Abs(_velocityY) < 6.0;
+            if (settled)
             {
                 _currentY = _targetY;
-                StopAnimationTimer();
+                _velocityY = 0;
+                CurtainTransform.Y = _currentY;
+                StopAnimationLoop();
+                UpdateCurtainVisuals(_currentY, distance);
 
-                // Если при прокрутке дошли до самого верха — переходим в рабочее окно
-                if (_targetY <= -distance + 15 && _vm is not null && _vm.IsStartPageActive)
+                if (_targetY <= -distance * TopAutoDismissRatio && _vm is not null && _vm.IsStartPageActive)
                 {
                     _vm.EnterWorkspaceCommand.Execute(null);
                 }
+                return;
             }
 
             CurtainTransform.Y = _currentY;
             UpdateCurtainVisuals(_currentY, distance);
+            ScheduleNextFrame(generation);
         }
     }
 
-    // --- Интерактивная прокрутка колесом мыши с фиксацией в любой точке («придержать на середине») ---
+    private static double EvalSmoothGlideCubicBezier(double x)
+    {
+        if (x <= 0.0) return 0.0;
+        if (x >= 1.0) return 1.0;
+
+        // Мягкая кривая скольжения cubic-bezier(0.25, 0.85, 0.25, 1.0) — ровный старт без резкого рывка и бархатная доводка
+        const double x1 = 0.25;
+        const double y1 = 0.85;
+        const double x2 = 0.25;
+        const double y2 = 1.00;
+
+        const double cx = 3.0 * x1;
+        const double bx = 3.0 * (x2 - x1) - cx;
+        const double ax = 1.0 - cx - bx;
+
+        const double cy = 3.0 * y1;
+        const double by = 3.0 * (y2 - y1) - cy;
+        const double ay = 1.0 - cy - by;
+
+        var u = x;
+        for (var i = 0; i < 5; i++)
+        {
+            var currentX = ((ax * u + bx) * u + cx) * u - x;
+            if (Math.Abs(currentX) < 1e-5)
+                break;
+            var dx = (3.0 * ax * u + 2.0 * bx) * u + cx;
+            if (Math.Abs(dx) < 1e-5)
+                break;
+            u = Math.Clamp(u - currentX / dx, 0.0, 1.0);
+        }
+
+        return Math.Clamp(((ay * u + by) * u + cy) * u, 0.0, 1.0);
+    }
+
     private void HomeCurtain_PointerWheelChanged(object? sender, PointerWheelEventArgs e)
     {
         if (_vm is null || !_vm.IsStartPageActive) return;
@@ -280,39 +483,49 @@ public partial class HomeScreenOverlayView : UserControl
         e.Handled = true;
         var distance = GetSlideDistance();
 
-        // Delta.Y < 0: прокрутка вниз — мягко приподнимает шторку, открывая рабочее окно
-        // Delta.Y > 0: прокрутка вверх — опускает шторку обратно
-        // Шаг 55px за щелчок обеспечивает полный контроль: можно плавно приподнять на 50% и остановиться!
-        var step = 55.0 * Math.Clamp(Math.Abs(e.Delta.Y), 0.5, 2.0);
+        if (_currentMode == AnimMode.Programmatic)
+            _targetY = _currentY;
 
-        if (e.Delta.Y < 0)
+        var step = Math.Clamp(e.Delta.Y * 78.0, -180.0, 180.0);
+        var nextTarget = Math.Clamp(_targetY + step, -distance, 0);
+
+        if (e.Delta.Y < 0 && nextTarget <= -distance * TopAutoDismissRatio)
         {
-            _targetY = Math.Clamp(_targetY - step, -distance, 0);
-        }
-        else if (e.Delta.Y > 0)
-        {
-            _targetY = Math.Clamp(_targetY + step, -distance, 0);
+            _velocityY = Math.Min(_velocityY, -450.0);
+            _vm.EnterWorkspaceCommand.Execute(null);
+            return;
         }
 
-        StartSpringAnimation();
+        _targetY = nextTarget;
+        StartOrContinueSpring(DefaultSpringOmega);
     }
 
-    // --- Интерактивное перетягивание шторки мышью / тачпадом ---
     private void HomeCurtain_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (_vm is null || !_vm.IsStartPageActive) return;
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
 
-        // Если нажали на кнопку или внутри кнопки — отдаём управление кнопке
         if (e.Source is Button || (e.Source is Visual v && v.FindAncestorOfType<Button>() is not null))
             return;
 
-        StopAnimationTimer();
+        StopAnimationLoop();
+
         _isDragging = true;
         _dragStartPoint = e.GetPosition(this);
         _dragStartCurtainY = CurtainTransform.Y;
         _currentY = _dragStartCurtainY;
+        _dragTargetY = _currentY;
         _targetY = _currentY;
+        _velocityY = 0;
+        _dragVelocityY = 0;
+        _lastDragSampleY = _dragStartPoint.Y;
+        _lastDragSampleSeconds = 0;
+        _dragClock.Restart();
+
+        _currentMode = AnimMode.Dragging;
+        _awaitingClockAnchor = true;
+        _hasLastFrameTime = false;
+        EnsureAnimationLoop();
 
         e.Pointer.Capture(HomeCurtainRoot);
         e.Handled = true;
@@ -326,12 +539,18 @@ public partial class HomeScreenOverlayView : UserControl
         var deltaY = currentPoint.Y - _dragStartPoint.Y;
         var distance = GetSlideDistance();
 
-        // 1:1 прямое плавное следование за курсором
-        _targetY = Math.Clamp(_dragStartCurtainY + deltaY, -distance, 0);
-        _currentY = _targetY;
+        _dragTargetY = Math.Clamp(_dragStartCurtainY + deltaY, -distance, 0);
 
-        CurtainTransform.Y = _currentY;
-        UpdateCurtainVisuals(_currentY, distance);
+        var nowSec = _dragClock.Elapsed.TotalSeconds;
+        var dt = nowSec - _lastDragSampleSeconds;
+        if (dt >= 0.004)
+        {
+            var instantVel = (currentPoint.Y - _lastDragSampleY) / dt;
+            _dragVelocityY = _dragVelocityY * 0.55 + Math.Clamp(instantVel, -1600.0, 1600.0) * 0.45;
+            _lastDragSampleY = currentPoint.Y;
+            _lastDragSampleSeconds = nowSec;
+        }
+
         e.Handled = true;
     }
 
@@ -344,19 +563,30 @@ public partial class HomeScreenOverlayView : UserControl
         e.Handled = true;
 
         var distance = GetSlideDistance();
+        _currentY = _dragTargetY;
+        CurtainTransform.Y = _currentY;
 
-        // Если вытянули шторку до самого верха (> 92%) — завершаем переход в рабочее окно
-        if (_currentY <= -distance * 0.92)
+        if (_dragClock.Elapsed.TotalSeconds - _lastDragSampleSeconds > 0.06)
+            _dragVelocityY = 0;
+
+        _velocityY = _dragVelocityY;
+
+        if (_dragVelocityY < -420.0 || _currentY <= -distance * DragAutoDismissRatio)
         {
             if (_vm is not null && _vm.EnterWorkspaceCommand.CanExecute(null))
                 _vm.EnterWorkspaceCommand.Execute(null);
             else
                 AnimateCurtain(false);
         }
+        else if (_dragVelocityY > 420.0 && _currentY > -distance * 0.55)
+        {
+            _targetY = 0;
+            StartOrContinueSpring(DefaultSpringOmega);
+        }
         else
         {
-            // Шторка остаётся ровно там, где её отпустил пользователь («придержать на середине»)
-            _targetY = _currentY;
+            _targetY = Math.Clamp(_currentY + _dragVelocityY * 0.08, -distance * DragAutoDismissRatio, 0);
+            StartOrContinueSpring(DefaultSpringOmega);
         }
     }
 
@@ -365,7 +595,11 @@ public partial class HomeScreenOverlayView : UserControl
         if (_isDragging)
         {
             _isDragging = false;
+            _currentY = _dragTargetY;
             _targetY = _currentY;
+            _velocityY = 0;
+            StopAnimationLoop();
+            UpdateCurtainVisuals(_currentY, GetSlideDistance());
         }
     }
 
@@ -377,14 +611,25 @@ public partial class HomeScreenOverlayView : UserControl
         if (e.Key is Key.Down or Key.PageDown)
         {
             e.Handled = true;
-            _targetY = Math.Clamp(_targetY - 140.0, -distance, 0);
-            StartSpringAnimation();
+            if (_currentMode == AnimMode.Programmatic)
+                _targetY = _currentY;
+            var nextTarget = Math.Clamp(_targetY - 140.0, -distance, 0);
+            if (nextTarget <= -distance * TopAutoDismissRatio)
+            {
+                _velocityY = -450.0;
+                _vm.EnterWorkspaceCommand.Execute(null);
+                return;
+            }
+            _targetY = nextTarget;
+            StartOrContinueSpring(DefaultSpringOmega);
         }
         else if (e.Key is Key.Up or Key.PageUp)
         {
             e.Handled = true;
+            if (_currentMode == AnimMode.Programmatic)
+                _targetY = _currentY;
             _targetY = Math.Clamp(_targetY + 140.0, -distance, 0);
-            StartSpringAnimation();
+            StartOrContinueSpring(DefaultSpringOmega);
         }
     }
 

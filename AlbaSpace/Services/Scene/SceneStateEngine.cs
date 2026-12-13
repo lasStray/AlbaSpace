@@ -357,6 +357,7 @@ public sealed class SceneStateEngine
         var userLabel = string.IsNullOrWhiteSpace(userName) ? "Игрок" : userName.Trim();
 
         var usedApi = false;
+        string? apiError = null;
         if (syncProfile is not null && !string.IsNullOrWhiteSpace(syncProfile.BaseUrl) && memSettings.SummarizerMode != SummarizerProviderMode.ProgrammaticOnly)
         {
             try
@@ -390,8 +391,9 @@ public sealed class SceneStateEngine
             {
                 throw;
             }
-            catch
+            catch (Exception ex)
             {
+                apiError = ex.Message;
                 // Плавный фолбэк на локальный экстрактор
             }
         }
@@ -406,9 +408,10 @@ public sealed class SceneStateEngine
         await _db.SaveChatSceneStateAsync(state);
         await MirrorSceneToMemoryStateAsync(chat.Id, state);
 
+        var errorNote = !usedApi && !string.IsNullOrWhiteSpace(apiError) ? $" (ошибка API: {apiError})" : "";
         return (usedApi, usedApi
             ? $"Сводка сцены обновлена через AI (по реплику #{state.LastSyncedSeq})."
-            : $"Сводка сцены обновлена локально (по реплику #{state.LastSyncedSeq}).");
+            : $"Сводка сцены обновлена локально (по реплику #{state.LastSyncedSeq}){errorNote}.");
     }
 
     /// <summary>Синхронизирует ключевые поля сцены (локация, присутствующие, атмосфера, сводка, открытые цели) в ChatMemoryState.</summary>

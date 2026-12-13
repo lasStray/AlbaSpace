@@ -376,13 +376,15 @@ public partial class MainWindowViewModel : ViewModelBase
             : CharacterPromptTemplate;
 
         var rendered = template
-            .Replace("{{char}}", charName, StringComparison.OrdinalIgnoreCase)
-            .Replace("{{user}}", string.IsNullOrWhiteSpace(ActivePersonaName) ? "Пользователь" : ActivePersonaName.Trim(), StringComparison.OrdinalIgnoreCase)
             .Replace("{{bio}}", bio, StringComparison.OrdinalIgnoreCase)
             .Replace("{{tags}}", tags, StringComparison.OrdinalIgnoreCase)
             .Replace("{{description}}", description, StringComparison.OrdinalIgnoreCase)
             .Replace("{{personality}}", personality, StringComparison.OrdinalIgnoreCase)
-            .Replace("{{scenario}}", scenario, StringComparison.OrdinalIgnoreCase);
+            .Replace("{{scenario}}", scenario, StringComparison.OrdinalIgnoreCase)
+            .Replace("{{char}}", charName, StringComparison.OrdinalIgnoreCase)
+            .Replace("{{user}}", string.IsNullOrWhiteSpace(ActivePersonaName) ? "Пользователь" : ActivePersonaName.Trim(), StringComparison.OrdinalIgnoreCase);
+
+        rendered = ChatMacroProcessor.Apply(rendered);
 
         // Убираем строки-заглушки с пустым значением (например, "Полное имя персонажа: " если Bio пусто)
         var cleanedLines = rendered
@@ -494,7 +496,7 @@ public partial class MainWindowViewModel : ViewModelBase
             var copiedPath = Path.Combine(backgroundFolder, $"background-{Guid.NewGuid():N}{extension}");
             File.Copy(sourcePath, copiedPath);
 
-            var bitmap = LocalMediaStorageService.TryLoadBitmap(copiedPath)
+            var bitmap = LocalMediaStorageService.TryLoadBitmap(copiedPath, maxDecodeWidth: 1920)
                 ?? throw new InvalidDataException("Не удалось прочитать выбранное изображение.");
             var previousPath = BackgroundImagePath;
             BackgroundImagePath = copiedPath;

@@ -16,7 +16,7 @@
             BorderThickness="1.2"
             CornerRadius="10"
             Padding="13,9"
-            BoxShadow="0 12 32 0 #1A000000"
+            BoxShadow="0 6 14 0 #30000000"
             IsVisible="{Binding HasStatusMessage}">
         <Grid ColumnDefinitions="*, Auto">
             <TextBlock Grid.Column="0"

@@ -844,8 +844,27 @@
                                         BorderBrush="#364C59"
                                         Padding="14,12"
                                         IsVisible="{Binding IsLogitBiasEditorExpanded}">
-                                    <TextBlock Text="Таблица смещений пуста. Добавьте токены или фразы со значениями веса (от -100 до +100)."
-                                               Classes="genRowDesc"/>
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Text="Задайте смещения логитов в формате JSON-объекта (ID токена : вес от -100 до +100) или массива ID для запрета:"
+                                                   Classes="genRowDesc"/>
+                                        <TextBox Text="{Binding LogitBiasData, Mode=TwoWay}"
+                                                 AcceptsReturn="True"
+                                                 TextWrapping="Wrap"
+                                                 MinHeight="90"
+                                                 MaxHeight="200"
+                                                 FontFamily="Consolas,Cascadia Code,Monospace"
+                                                 FontSize="12"
+                                                 PlaceholderText="{}{&#x0a;  &quot;50256&quot;: -100,&#x0a;  &quot;1234&quot;: 15&#x0a;}"
+                                                 Background="#152129"
+                                                 Foreground="#D1D5DB"
+                                                 BorderBrush="#364C59"
+                                                 BorderThickness="1"
+                                                 CornerRadius="6"
+                                                 Padding="10,8"/>
+                                        <TextBlock Text="Поддерживаются: { &quot;id&quot;: bias } и списки [id1, id2] (авто-бан с весом -100)."
+                                                   FontSize="11"
+                                                   Foreground="#9CA3AF"/>
+                                    </StackPanel>
                                 </Border>
                             </StackPanel>
                         </Border>

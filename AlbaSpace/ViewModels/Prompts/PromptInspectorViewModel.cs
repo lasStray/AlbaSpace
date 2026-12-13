@@ -385,6 +385,9 @@ public partial class PromptInspectorViewModel : ViewModelBase
             if (preview.PresencePenalty.HasValue) paramParts.Add($"Pres {preview.PresencePenalty.Value:0.00}");
             if (preview.Seed.HasValue) paramParts.Add($"Seed {preview.Seed.Value}");
             if (preview.VariantsCount > 1) paramParts.Add($"N={preview.VariantsCount}");
+            if (gen.RequestReasoning) paramParts.Add($"Thinking ({gen.ReasoningEffort})");
+            if (!string.IsNullOrWhiteSpace(gen.LogitBiasData) && gen.LogitBiasData.Trim() != "[]" && gen.LogitBiasData.Trim() != "{}")
+                paramParts.Add($"LogitBias ({gen.LogitBiasPreset})");
             ParametersSummary = string.Join(" · ", paramParts);
 
             var limitLabel = preview.MaxContextTokens > 0 ? $"{preview.MaxContextTokens:N0}" : "без лимита";

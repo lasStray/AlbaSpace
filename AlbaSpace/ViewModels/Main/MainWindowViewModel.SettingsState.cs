@@ -73,6 +73,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private string _reasoningEffort = "Авто";
     [ObservableProperty] private string _verbosity = "Auto";
     [ObservableProperty] private string _logitBiasPreset = "Default (none)";
+    [ObservableProperty] private string _logitBiasData = "[]";
     [ObservableProperty] private bool _isLogitBiasEditorExpanded;
     [ObservableProperty] private int _selectedGenerationTab;
     [ObservableProperty] private bool _isPresetNameEditorOpen;
@@ -300,7 +301,7 @@ public partial class MainWindowViewModel : ViewModelBase
         ? "API не настроен"
         : string.IsNullOrWhiteSpace(ModelName) ? "API · Connected" : $"{ModelName} · Connected";
 
-    public string ApiDotColor => string.IsNullOrWhiteSpace(BaseUrl) ? "#2B2B2B" : "#2B2B2B";
+    public string ApiDotColor => string.IsNullOrWhiteSpace(BaseUrl) ? "#9CA3AF" : "#16A34A";
     public string ApiPillBackground => "#FFFFFF";
     public string ApiPillBorder => "#6F4CC4";
     public string ApiPillTextColor => "#2B2B2B";
@@ -379,25 +380,46 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
-    partial void OnUncapContextChanged(bool value) => OnPropertyChanged(nameof(MaxContextSliderLimit));
+    private bool _isApplyingPreset;
+
+    private void OnManualGenerationSettingModified()
+    {
+        if (!_isInitializing && !_isApplyingPreset && SelectedGenerationPreset is not null)
+        {
+            SelectedGenerationPreset = null;
+        }
+    }
+
+    partial void OnUncapContextChanged(bool value)
+    {
+        OnManualGenerationSettingModified();
+        OnPropertyChanged(nameof(MaxContextSliderLimit));
+    }
+
     partial void OnFrequencyPenaltyChanged(double value)
     {
+        OnManualGenerationSettingModified();
         OnPropertyChanged(nameof(FrequencyPenaltyLabel));
         OnPropertyChanged(nameof(FrequencyPenaltyText));
     }
+
     partial void OnPresencePenaltyChanged(double value)
     {
+        OnManualGenerationSettingModified();
         OnPropertyChanged(nameof(PresencePenaltyLabel));
         OnPropertyChanged(nameof(PresencePenaltyText));
     }
+
     partial void OnTopPChanged(double value)
     {
+        OnManualGenerationSettingModified();
         OnPropertyChanged(nameof(TopPLabel));
         OnPropertyChanged(nameof(TopPText));
     }
 
     partial void OnTemperatureChanged(double value)
     {
+        OnManualGenerationSettingModified();
         OnPropertyChanged(nameof(TemperatureLabel));
         OnPropertyChanged(nameof(TemperatureText));
         OnPropertyChanged(nameof(PresetSummary));
@@ -405,6 +427,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnMaxTokensChanged(double value)
     {
+        OnManualGenerationSettingModified();
         OnPropertyChanged(nameof(MaxTokensLabel));
         OnPropertyChanged(nameof(PresetSummary));
         UpdateContextStats();
@@ -412,19 +435,45 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnContextLimitChanged(int value)
     {
+        OnManualGenerationSettingModified();
         OnPropertyChanged(nameof(ContextLimitLabel));
         UpdateContextStats();
     }
 
+    partial void OnSwipesPerGenerationChanged(int value) => OnManualGenerationSettingModified();
+    partial void OnStreamResponseChanged(bool value) => OnManualGenerationSettingModified();
+    partial void OnSeedChanged(long value) => OnManualGenerationSettingModified();
+    partial void OnCharacterNameInsertionChanged(string value) => OnManualGenerationSettingModified();
+    partial void OnContinuePostfixChanged(string value) => OnManualGenerationSettingModified();
+    partial void OnContinuePrefillChanged(bool value) => OnManualGenerationSettingModified();
+    partial void OnMergeSystemMessagesChanged(bool value) => OnManualGenerationSettingModified();
+    partial void OnEnableToolsChanged(bool value) => OnManualGenerationSettingModified();
+    partial void OnInterleavedThinkingChanged(string value) => OnManualGenerationSettingModified();
+    partial void OnSendInlineMediaChanged(bool value) => OnManualGenerationSettingModified();
+    partial void OnInlineImageQualityChanged(string value) => OnManualGenerationSettingModified();
+    partial void OnRequestReasoningChanged(bool value) => OnManualGenerationSettingModified();
+    partial void OnReasoningEffortChanged(string value) => OnManualGenerationSettingModified();
+    partial void OnVerbosityChanged(string value) => OnManualGenerationSettingModified();
+    partial void OnLogitBiasPresetChanged(string value) => OnManualGenerationSettingModified();
+    partial void OnLogitBiasDataChanged(string value) => OnManualGenerationSettingModified();
+    partial void OnIsMediaSendingEnabledChanged(bool value) => OnManualGenerationSettingModified();
+    partial void OnAllowModelMediaChanged(bool value) => OnManualGenerationSettingModified();
+
     partial void OnHtmlGenerationModeChanged(string value)
     {
+        OnManualGenerationSettingModified();
         HtmlAggressiveness = GetHtmlAggressivenessValue(value);
         OnPropertyChanged(nameof(ActiveHtmlPromptText));
         OnPropertyChanged(nameof(ActiveHtmlPromptHeading));
         UpdateContextStats();
     }
 
-    partial void OnIsHtmlGenerationEnabledChanged(bool value) => UpdateContextStats();
+    partial void OnIsHtmlGenerationEnabledChanged(bool value)
+    {
+        OnManualGenerationSettingModified();
+        UpdateContextStats();
+    }
+
     partial void OnCharacterPromptTemplateChanged(string value) => UpdateContextStats();
     partial void OnPostHistoryInstructionChanged(string value) => UpdateContextStats();
 
@@ -432,39 +481,48 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (value is null) return;
 
-        GenerationPresetName = value.Name;
-        ActivePresetName = value.Name;
-        Temperature = value.Temperature;
-        MaxTokens = Math.Clamp(value.MaxTokens, 0, 2_000_000);
-        ContextLimit = Math.Clamp(value.MaxContextTokens, 0, 2_000_000);
-        UncapContext = value.UncapContext;
-        SwipesPerGeneration = Math.Max(1, value.SwipesPerGeneration);
-        StreamResponse = value.StreamResponse;
-        TopP = value.TopP;
-        FrequencyPenalty = value.FrequencyPenalty;
-        PresencePenalty = value.PresencePenalty;
-        Seed = value.Seed;
-        CharacterNameInsertion = string.IsNullOrWhiteSpace(value.CharacterNameInsertion) ? "(По умолчанию)" : value.CharacterNameInsertion;
-        ContinuePostfix = string.IsNullOrWhiteSpace(value.ContinuePostfix) ? "(Пробел)" : value.ContinuePostfix;
-        ContinuePrefill = value.ContinuePrefill;
-        MergeSystemMessages = value.MergeSystemMessages;
-        EnableTools = value.EnableTools;
-        InterleavedThinking = string.IsNullOrWhiteSpace(value.InterleavedThinking) ? "С момента последнего сообщения пользователя" : value.InterleavedThinking;
-        SendInlineMedia = value.SendInlineMedia;
-        InlineImageQuality = string.IsNullOrWhiteSpace(value.InlineImageQuality) ? "Автоопределение" : value.InlineImageQuality;
-        RequestReasoning = value.RequestReasoning;
-        ReasoningEffort = string.IsNullOrWhiteSpace(value.ReasoningEffort) ? "Авто" : value.ReasoningEffort;
-        Verbosity = string.IsNullOrWhiteSpace(value.Verbosity) ? "Auto" : value.Verbosity;
-        LogitBiasPreset = string.IsNullOrWhiteSpace(value.LogitBiasPreset) ? "Default (none)" : value.LogitBiasPreset;
+        _isApplyingPreset = true;
+        try
+        {
+            GenerationPresetName = value.Name;
+            ActivePresetName = value.Name;
+            Temperature = value.Temperature;
+            MaxTokens = Math.Clamp(value.MaxTokens, 0, 2_000_000);
+            ContextLimit = Math.Clamp(value.MaxContextTokens, 0, 2_000_000);
+            UncapContext = value.UncapContext;
+            SwipesPerGeneration = Math.Max(1, value.SwipesPerGeneration);
+            StreamResponse = value.StreamResponse;
+            TopP = value.TopP;
+            FrequencyPenalty = value.FrequencyPenalty;
+            PresencePenalty = value.PresencePenalty;
+            Seed = value.Seed;
+            CharacterNameInsertion = string.IsNullOrWhiteSpace(value.CharacterNameInsertion) ? "(По умолчанию)" : value.CharacterNameInsertion;
+            ContinuePostfix = string.IsNullOrWhiteSpace(value.ContinuePostfix) ? "(Пробел)" : value.ContinuePostfix;
+            ContinuePrefill = value.ContinuePrefill;
+            MergeSystemMessages = value.MergeSystemMessages;
+            EnableTools = value.EnableTools;
+            InterleavedThinking = string.IsNullOrWhiteSpace(value.InterleavedThinking) ? "С момента последнего сообщения пользователя" : value.InterleavedThinking;
+            SendInlineMedia = value.SendInlineMedia;
+            InlineImageQuality = string.IsNullOrWhiteSpace(value.InlineImageQuality) ? "Автоопределение" : value.InlineImageQuality;
+            RequestReasoning = value.RequestReasoning;
+            ReasoningEffort = string.IsNullOrWhiteSpace(value.ReasoningEffort) ? "Авто" : value.ReasoningEffort;
+            Verbosity = string.IsNullOrWhiteSpace(value.Verbosity) ? "Auto" : value.Verbosity;
+            LogitBiasPreset = string.IsNullOrWhiteSpace(value.LogitBiasPreset) ? "Default (none)" : value.LogitBiasPreset;
+            LogitBiasData = string.IsNullOrWhiteSpace(value.LogitBiasData) ? "[]" : value.LogitBiasData;
 
-        IsMediaSendingEnabled = value.EnableMediaSending;
-        AllowModelMedia = value.AllowModelMedia;
-        IsHtmlGenerationEnabled = value.EnableHtmlGeneration;
-        HtmlAggressiveness = Math.Clamp(value.HtmlAggressiveness, 0, 100);
-        HtmlGenerationMode = NormalizeHtmlGenerationMode(value.HtmlGenerationMode, value.HtmlAggressiveness);
-        HtmlAggressiveness = GetHtmlAggressivenessValue(HtmlGenerationMode);
-        SystemPrompt = value.SystemPrompt;
-        UpdateContextStats();
+            IsMediaSendingEnabled = value.EnableMediaSending;
+            AllowModelMedia = value.AllowModelMedia;
+            IsHtmlGenerationEnabled = value.EnableHtmlGeneration;
+            HtmlAggressiveness = Math.Clamp(value.HtmlAggressiveness, 0, 100);
+            HtmlGenerationMode = NormalizeHtmlGenerationMode(value.HtmlGenerationMode, value.HtmlAggressiveness);
+            HtmlAggressiveness = GetHtmlAggressivenessValue(HtmlGenerationMode);
+            SystemPrompt = value.SystemPrompt;
+            UpdateContextStats();
+        }
+        finally
+        {
+            _isApplyingPreset = false;
+        }
     }
 
     partial void OnActivePresetNameChanged(string value)
@@ -475,6 +533,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnSystemPromptChanged(string value)
     {
+        OnManualGenerationSettingModified();
         OnPropertyChanged(nameof(SystemPromptPreview));
         UpdateContextStats();
     }
@@ -490,7 +549,8 @@ public partial class MainWindowViewModel : ViewModelBase
         ApiKey = value.ApiKey;
         ModelName = value.ModelName ?? string.Empty;
 
-        if (!string.IsNullOrWhiteSpace(ModelName) && !AvailableModels.Contains(ModelName))
+        AvailableModels.Clear();
+        if (!string.IsNullOrWhiteSpace(ModelName))
         {
             AvailableModels.Add(ModelName);
         }

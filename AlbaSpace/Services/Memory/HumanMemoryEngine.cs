@@ -697,6 +697,8 @@ public sealed class HumanMemoryEngine
 
         if (settings.SummarizerMode == SummarizerProviderMode.DedicatedCheapProfile && settings.SummarizerProfileId > 0)
         {
+            if (activeProfile is not null && activeProfile.Id == settings.SummarizerProfileId)
+                return activeProfile;
             var dedicated = profiles.FirstOrDefault(p => p.Id == settings.SummarizerProfileId);
             if (dedicated is not null && !string.IsNullOrWhiteSpace(dedicated.BaseUrl))
                 return dedicated;
@@ -715,6 +717,8 @@ public sealed class HumanMemoryEngine
 
         if (settings.EmbeddingProfileId > 0)
         {
+            if (activeProfile is not null && activeProfile.Id == settings.EmbeddingProfileId)
+                return activeProfile;
             var dedicated = profiles.FirstOrDefault(p => p.Id == settings.EmbeddingProfileId);
             if (dedicated is not null && !string.IsNullOrWhiteSpace(dedicated.BaseUrl))
                 return dedicated;

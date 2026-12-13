@@ -230,8 +230,8 @@ public partial class MainWindowViewModel : ViewModelBase
         Chats.Insert(0, chat);
         RebuildChatGroups();
         IsSectionPanelOpen = false;
-        IsStartPageActive = false;
         await LoadChatAsync(chat);
+        IsStartPageActive = false;
         StatusMessage = $"Начат быстрый чат с «{defaultCharName}»";
     }
 
@@ -262,11 +262,11 @@ public partial class MainWindowViewModel : ViewModelBase
     private async Task SelectChatTabAsync(WorkspaceTab? tab)
     {
         if (tab is null || IsBusy) return;
-        IsStartPageActive = false;
         if (SelectedChat?.Id != tab.Chat.Id)
         {
             await LoadChatAsync(tab.Chat);
         }
+        IsStartPageActive = false;
     }
 
     [RelayCommand]
@@ -303,7 +303,6 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (chat is null || IsBusy) return;
         IsSectionPanelOpen = false;
-        IsStartPageActive = false;
         if (SelectedChat?.Id != chat.Id)
         {
             await LoadChatAsync(chat);
@@ -312,6 +311,7 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             EnsureChatTabOpen(chat);
         }
+        IsStartPageActive = false;
     }
 
     [RelayCommand]
@@ -325,8 +325,8 @@ public partial class MainWindowViewModel : ViewModelBase
         if (existing is not null)
         {
             IsSectionPanelOpen = false;
-            IsStartPageActive = false;
             await LoadChatAsync(existing);
+            IsStartPageActive = false;
             StatusMessage = $"Открыт персонаж: {card.Name}";
             return;
         }
@@ -344,8 +344,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
         Chats.Insert(0, chat);
         RebuildChatGroups();
-        IsStartPageActive = false;
         await LoadChatAsync(chat);
+        IsStartPageActive = false;
         StatusMessage = $"Начат чат с персонажем «{card.Name}»";
     }
 

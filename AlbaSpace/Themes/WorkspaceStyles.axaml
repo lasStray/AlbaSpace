@@ -10,12 +10,6 @@
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="{DynamicResource Theme.BorderRadius}"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Transitions">
-            <Transitions>
-                <BrushTransition Property="Background" Duration="0:0:0.14"/>
-                <BrushTransition Property="BorderBrush" Duration="0:0:0.14"/>
-            </Transitions>
-        </Setter>
     </Style>
     <Style Selector="Border.chatTab:pointerover">
         <Setter Property="Background" Value="{DynamicResource Theme.HoverBrush}"/>
@@ -39,20 +33,9 @@
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="Transitions">
-            <Transitions>
-                <BrushTransition Property="Background" Duration="0:0:0.14"/>
-                <BrushTransition Property="BorderBrush" Duration="0:0:0.14"/>
-            </Transitions>
-        </Setter>
     </Style>
     <Style Selector="Button.newTabBtn Path">
         <Setter Property="Stroke" Value="{DynamicResource Theme.ForegroundBrush}"/>
-        <Setter Property="Transitions">
-            <Transitions>
-                <BrushTransition Property="Stroke" Duration="0:0:0.14"/>
-            </Transitions>
-        </Setter>
     </Style>
     <Style Selector="Button.newTabBtn:pointerover /template/ ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource Theme.HoverBrush}"/>
@@ -71,10 +54,7 @@
     </Style>
     <Style Selector="Border.galleryCard:pointerover">
         <Setter Property="BorderBrush" Value="{DynamicResource Theme.FocusBrush}"/>
-        <Setter Property="BoxShadow" Value="0 0 16 2 #40A8C8D0"/>
-        <Setter Property="RenderTransform">
-            <ScaleTransform ScaleX="1.03" ScaleY="1.03"/>
-        </Setter>
+        <Setter Property="BorderThickness" Value="1.4"/>
     </Style>
     <Style Selector="Border.galleryCard.active">
         <Setter Property="BorderBrush" Value="{DynamicResource Theme.AccentBrush}"/>
@@ -261,11 +241,6 @@
     <!-- Hover-инструменты сообщения -->
     <Style Selector="Border.msgRow StackPanel.msgActions">
         <Setter Property="Opacity" Value="0"/>
-        <Setter Property="Transitions">
-            <Transitions>
-                <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
-            </Transitions>
-        </Setter>
     </Style>
     <Style Selector="Border.msgRow:pointerover StackPanel.msgActions">
         <Setter Property="Opacity" Value="1"/>
@@ -373,7 +348,6 @@
     </Style>
     <Style Selector="Border.avatarDropZone:pointerover">
         <Setter Property="BorderBrush" Value="{DynamicResource Theme.FocusBrush}"/>
-        <Setter Property="BoxShadow" Value="0 0 18 0 #33A8C8D0"/>
     </Style>
 
     <Style Selector="Button.danger">

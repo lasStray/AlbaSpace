@@ -16,6 +16,26 @@ sealed class Program
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
+            .With(new SkiaOptions
+            {
+                MaxGpuResourceSizeBytes = 512L * 1024 * 1024
+            })
+            .With(new Win32PlatformOptions
+            {
+                RenderingMode = new[]
+                {
+                    Win32RenderingMode.AngleEgl,
+                    Win32RenderingMode.Wgl,
+                    Win32RenderingMode.Software
+                },
+                CompositionMode = new[]
+                {
+                    Win32CompositionMode.LowLatencyDxgiSwapChain,
+                    Win32CompositionMode.DirectComposition,
+                    Win32CompositionMode.WinUIComposition,
+                    Win32CompositionMode.RedirectionSurface
+                }
+            })
 #if DEBUG
             .WithDeveloperTools()
 #endif

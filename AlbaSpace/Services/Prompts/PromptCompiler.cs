@@ -51,6 +51,10 @@ public sealed class PromptCompiler
             if (item.Metadata.Role is PromptItemRole.Container or PromptItemRole.Switch)
                 continue;
 
+            // Только модули с InjectionPosition == 0 и Role == "system" входят в базовый системный промпт
+            if (item.Node.Item is PromptModule pm && (pm.InjectionPosition != 0 || !string.Equals(pm.Role, "system", StringComparison.OrdinalIgnoreCase)))
+                continue;
+
             var text = Render(item.Content, context, active).Trim();
             if (!string.IsNullOrWhiteSpace(text))
             {
@@ -63,6 +67,24 @@ public sealed class PromptCompiler
         }
 
         return new PromptCompilationResult(string.Join(Environment.NewLine + Environment.NewLine, parts), context, parts);
+    }
+
+    public string RenderWithContext(string text, PromptContextState context, IEnumerable<IPromptItem>? source = null)
+    {
+        if (string.IsNullOrEmpty(text))
+            return string.Empty;
+
+        IReadOnlyList<CompiledItem> active = Array.Empty<CompiledItem>();
+        if (source is not null)
+        {
+            var hierarchy = PromptHierarchy.Build(source, _metadataProvider);
+            active = hierarchy.OrderedNodes
+                .Where(node => node.Item.IsEnabled)
+                .Select(node => new CompiledItem(node, _metadataProvider.GetMetadata(node.Item), _metadataProvider.RemoveMetadata(node.Item.Content)))
+                .ToArray();
+        }
+
+        return Render(text, context, active);
     }
 
     private static string Render(string text, PromptContextState context, IReadOnlyList<CompiledItem> active) =>

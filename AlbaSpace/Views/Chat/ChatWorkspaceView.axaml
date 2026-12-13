@@ -560,7 +560,7 @@
                                                     <Button Classes="subtle" Content="Вернуть скрытые реплики в контекст" Command="{Binding UnhideAllMessagesCommand}"/>
                                                     <Separator/>
                                                     <Button Classes="subtle" Content="Быстрые ответы" Command="{Binding ToggleQuickRepliesCommand}"/>
-                                                    <Button Classes="subtle" Content="Продолжить / перегенерировать ответ" Command="{Binding ContinueGenerationCommand}"/>
+                                                    <Button Classes="subtle" Content="Продолжить ответ" Command="{Binding ContinueGenerationCommand}"/>
                                                     <Button Classes="subtle" Content="Очистить сообщения" Command="{Binding ClearChatCommand}"/>
                                                     <Button Classes="subtle" Content="Удалить карточку персонажа" Command="{Binding DeleteChatCommand}"/>
                                                     <Separator/>

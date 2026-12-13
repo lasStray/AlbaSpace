@@ -242,7 +242,13 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private void ScheduleToastDismiss(string value)
     {
-        _toastCts?.Cancel();
+        var previous = _toastCts;
+        _toastCts = null;
+        if (previous is not null)
+        {
+            previous.Cancel();
+            previous.Dispose();
+        }
 
         if (string.IsNullOrWhiteSpace(value) || IsBusy)
             return;
@@ -318,6 +324,7 @@ public partial class MainWindowViewModel : ViewModelBase
             ReasoningEffort = string.IsNullOrWhiteSpace(gen.ReasoningEffort) ? "Авто" : gen.ReasoningEffort;
             Verbosity = string.IsNullOrWhiteSpace(gen.Verbosity) ? "Auto" : gen.Verbosity;
             LogitBiasPreset = string.IsNullOrWhiteSpace(gen.LogitBiasPreset) ? "Default (none)" : gen.LogitBiasPreset;
+            LogitBiasData = string.IsNullOrWhiteSpace(gen.LogitBiasData) ? "[]" : gen.LogitBiasData;
             IsMediaSendingEnabled = gen.EnableMediaSending;
             AllowModelMedia = gen.AllowModelMedia;
             OfferStartupMessageTranslation = gen.OfferStartupMessageTranslation;
@@ -348,7 +355,7 @@ public partial class MainWindowViewModel : ViewModelBase
             UserAvatarBitmap = LocalMediaStorageService.TryLoadBitmap(gen.UserAvatarPath);
             InitializePersonaGallery(syncWithSettingsAvatar: true);
             BackgroundImagePath = gen.BackgroundImagePath;
-            BackgroundBitmap = LocalMediaStorageService.TryLoadBitmap(gen.BackgroundImagePath);
+            BackgroundBitmap = LocalMediaStorageService.TryLoadBitmap(gen.BackgroundImagePath, maxDecodeWidth: 1920);
             UserInterfaceFontFamily = string.IsNullOrWhiteSpace(gen.UserInterfaceFontFamily)
                 ? "Inter"
                 : gen.UserInterfaceFontFamily;

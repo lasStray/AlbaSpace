@@ -86,9 +86,17 @@ public static class SillyTavernPresetImporter
             var role = Str(p, "role").ToLowerInvariant();
             if (role is not ("user" or "assistant")) role = "system";
             // 0 — в общий system, 1 — на глубину, 2 — перед историей, 3 — после истории (prefill)
-            var position = Num(p, "injection_position", 0) >= 1 ? 1 : 0;
-            if (position == 0 && (afterHistory || role != "system"))
-                position = afterHistory ? 3 : 2;
+            int position;
+            if (p.TryGetProperty("injection_position", out var posEl) && posEl.TryGetInt32(out var rawPos) && rawPos is >= 0 and <= 3)
+            {
+                position = rawPos;
+            }
+            else
+            {
+                position = afterHistory ? 3 : (role != "system" ? 2 : 0);
+            }
+
+            var depth = position == 1 ? (int)Num(p, "injection_depth", 4) : 0;
             modules.Add(new PromptModule
             {
                 Name = string.IsNullOrWhiteSpace(name) ? id : name.Trim(),
@@ -97,8 +105,14 @@ public static class SillyTavernPresetImporter
                 SortOrder = modules.Count,
                 Role = role,
                 InjectionPosition = position,
-                InjectionDepth = position == 1 ? (int)Num(p, "injection_depth", 4) : 0
+                InjectionDepth = depth
             });
+        }
+
+        string logitBiasData = "[]";
+        if (root.TryGetProperty("logit_bias", out var lbEl))
+        {
+            logitBiasData = lbEl.GetRawText();
         }
 
         var preset = new GenerationPreset
@@ -124,7 +138,8 @@ public static class SillyTavernPresetImporter
             InlineImageQuality = Str(root, "inline_image_quality", "Автоопределение"),
             RequestReasoning = Bool(root, "request_reasoning", false),
             ReasoningEffort = Str(root, "reasoning_effort", "Авто"),
-            Verbosity = Str(root, "verbosity", "Auto")
+            Verbosity = Str(root, "verbosity", "Auto"),
+            LogitBiasData = logitBiasData
         };
         return new SillyTavernPresetImportResult(preset, modules);
     }
